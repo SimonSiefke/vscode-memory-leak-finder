@@ -2,8 +2,29 @@ import type { CreateParams } from '../CreateParams/CreateParams.ts'
 import * as KeyBindings from '../KeyBindings/KeyBindings.ts'
 import * as WellKnownCommands from '../WellKnownCommands/WellKnownCommands.ts'
 
-export const create = ({ expect, page, platform, VError }: CreateParams) => {
+export const create = ({ expect, ideVersion, page, platform, VError }: CreateParams) => {
   return {
+    async shouldHaveItem(text: string) {
+      await expect(page.locator('.quick-input-list .label-name', { hasExactText: text })).toBeVisible()
+    },
+    async shouldNotHaveItem(text: string) {
+      try {
+        await expect(page.locator('.quick-input-list .label-name', { hasExactText: text })).toBeHidden()
+      } catch (error) {
+        throw new VError(error, `Failed to verify that quick pick item "${text}" is not visible`)
+      }
+    },
+    async shouldBeHidden() {
+      try {
+        const quickPick = page.locator('.quick-input-widget')
+        await expect(quickPick).toBeHidden()
+        // Check again after pending renderer work settles so a delayed reopen is not missed.
+        await page.waitForIdle()
+        await expect(quickPick).toBeHidden()
+      } catch (error) {
+        throw new VError(error, `Failed to verify that quick pick is hidden`)
+      }
+    },
     async close() {
       try {
         await this.hide()
@@ -29,6 +50,15 @@ export const create = ({ expect, page, platform, VError }: CreateParams) => {
         }
       } catch (error) {
         throw new VError(error, `Failed to execute command "${command}"`)
+      }
+    },
+    async fill(value: string) {
+      try {
+        const quickPickInput = await this.waitForInputVisible()
+        await quickPickInput.fill(value)
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to fill quick pick with ${value}`)
       }
     },
     async focusNext() {
@@ -108,7 +138,7 @@ export const create = ({ expect, page, platform, VError }: CreateParams) => {
     async openFile(fileName: string) {
       try {
         await page.waitForIdle()
-        await this.show({ key: KeyBindings.getOpenQuickPickFiles(platform || '') })
+        await this.show({ key: KeyBindings.getOpenQuickPickFiles(platform || ''), pressKeyOnce: true })
         const quickPick = page.locator('.quick-input-widget')
         await expect(quickPick).toBeVisible()
         const quickPickInput = await this.waitForInputVisible()
@@ -270,7 +300,9 @@ export const create = ({ expect, page, platform, VError }: CreateParams) => {
     },
     async waitForInputVisible() {
       const quickPick = page.locator('.quick-input-widget')
-      const quickPickInput = quickPick.locator('.ibwrapper .input')
+      // VS Code 1.53 renamed the input box wrapper class.
+      const inputSelector = ideVersion.major === 1 && ideVersion.minor < 53 ? '.wrapper .input' : '.ibwrapper .input'
+      const quickPickInput = quickPick.locator(inputSelector)
       await expect(quickPickInput).toBeVisible()
       await expect(quickPickInput).toBeFocused({ timeout: 3000 })
       return quickPickInput

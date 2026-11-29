@@ -21,3 +21,8 @@ export const getCopy = (platform: string): string => {
 export const getCloseTab = (platform: string): string => {
   return IsMacos.isMacos(platform) ? 'Meta+w' : 'Control+w'
 }
+
+export const getCloseAllTabs = (platform: string): readonly string[] => {
+  const modifier = IsMacos.isMacos(platform) ? 'Meta' : 'Control'
+  return [`${modifier}+k`, getCloseTab(platform)]
+}

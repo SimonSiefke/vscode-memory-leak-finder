@@ -59,9 +59,14 @@
     ]
   },
   "dependencies": {
-    "@lvce-editor/assert": "^1.9.0",
-    "@lvce-editor/rpc": "^6.21.0",
-    "@lvce-editor/verror": "^1.7.0"
+    "@lvce-editor/assert": "^1.11.0",
+    "@lvce-editor/rpc": "^6.24.0",
+    "@lvce-editor/verror": "^1.7.0",
+    "acorn": "^8.19.0",
+    "eslint-scope": "^9.1.2",
+    "source-map": "^0.8.0"
   },
-  "devDependencies": {}
+  "devDependencies": {
+    "@types/estree": "^1.0.11"
+  }
 }

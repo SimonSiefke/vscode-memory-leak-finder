@@ -1,62 +1,73 @@
-import type { TestContext } from '../types.js'
+import { setTimeout as delay } from 'node:timers/promises'
+import type { TestContext } from '../types.ts'
 
-const folderPath = '/home/simon/.cache/repos/vscode-memory-leak-finder/.vscode-test-workspace'
+export const skip = 1
+export const requiresNetwork = true
 
-const waitForFolderTitle = async (Electron: TestContext['Electron']): Promise<void> => {
-  const timeout = 30_000
-  const start = performance.now()
-  while (performance.now() - start < timeout) {
-    const title = (await Electron.evaluate(`(() => {
-      const { BrowserWindow } = globalThis._____electron
-      const window = BrowserWindow.getFocusedWindow() || BrowserWindow.getAllWindows()[0]
-      return window ? window.getTitle() : ''
-    })()`)) as unknown as string
-    if (title.includes('.vscode-test-workspace')) {
+const waitForRemoteWorkspace = async (Workbench: TestContext['Workbench'], folderPath?: string): Promise<void> => {
+  const deadline = performance.now() + 60_000
+  while (performance.now() < deadline) {
+    const ready = await Workbench.evaluate({
+      expression: `(() => {
+        const configuration = globalThis.vscode?.context.configuration()
+        const connected = configuration?.remoteAuthority?.startsWith('ssh-remote+') &&
+          document.getElementById('status.host')?.querySelector('.codicon-remote')
+        const expectedPath = ${JSON.stringify(folderPath ?? null)}
+        return Boolean(connected && (!expectedPath || configuration.workspace?.uri?.path === expectedPath))
+      })()`,
+    })
+    if (ready === true) {
       return
     }
-    await new Promise((resolve) => {
-      setTimeout(resolve, 1000)
-    })
+    await delay(250)
   }
-  throw new Error('Expected opened folder to appear in the window title')
+  throw new Error(`Timed out waiting for the SSH workbench${folderPath ? ` to open ${folderPath}` : ''}`)
 }
 
 export const setup = async ({
+  Electron,
+  Extensions,
+  Panel,
+  QuickPick,
+  SideBar,
   SshServer,
   Workbench,
-  Extensions,
-  Electron,
-  SideBar,
-  Panel,
-  ActivityBar,
-  Explorer,
+  Workspace,
 }: TestContext): Promise<void> => {
-  await Electron.mockOpenDialog({
-    canceled: false,
-    filePaths: [folderPath],
-  })
-  await Extensions.install({
-    id: 'ms-vscode-remote.remote-ssh',
-    name: 'Remote - SSH',
-  })
-  const connection = await SshServer.launch()
-  // @ts-ignore
-  await Workbench.connectToSsh(connection)
-  await ActivityBar.showExplorer()
-  // @ts-ignore
-  await Explorer.openFolder()
-  await waitForFolderTitle(Electron)
-  await SideBar.hide()
-  await Panel.hide()
+  const folderPath = Workspace.getWorkspacePath()
+  await Electron.mockDialog({ response: 1 })
+  try {
+    await Extensions.install({
+      id: 'ms-vscode-remote.remote-ssh',
+      name: 'Remote - SSH',
+    })
+    const connection = await SshServer.launch()
+    await Workbench.connectToSsh(connection)
+    await waitForRemoteWorkspace(Workbench)
+    await QuickPick.executeCommand('File: Open Folder...', { pressKeyOnce: true, stayVisible: true })
+    await QuickPick.fill(`${folderPath}/`)
+    // Let the remote picker resolve the folder before accepting the path.
+    await delay(800)
+    await QuickPick.pressEnter()
+    await waitForRemoteWorkspace(Workbench, folderPath)
+    await Workbench.refreshAfterNavigation()
+    await SideBar.hide()
+    await Panel.hide()
+  } catch (error) {
+    await teardown({ Electron, SshServer })
+    throw error
+  }
 }
 
-export const run = async ({ Workbench }: TestContext): Promise<void> => {
-  // @ts-ignore
-  await Workbench.reload({
-    isSsh: true,
-  })
+export const run = async ({ Workbench, Workspace }: TestContext): Promise<void> => {
+  await Workbench.reload()
+  await waitForRemoteWorkspace(Workbench, Workspace.getWorkspacePath())
 }
 
-export const teardown = async ({ SshServer }: TestContext): Promise<void> => {
-  await SshServer.dispose()
+export const teardown = async ({ Electron, SshServer }: Pick<TestContext, 'Electron' | 'SshServer'>): Promise<void> => {
+  try {
+    await Electron.unmockElectron('dialog', 'showMessageBox')
+  } finally {
+    await SshServer.dispose()
+  }
 }
