@@ -54,6 +54,42 @@ export interface PageObjectWindowHandle extends NewWindowHandle {
   shouldBeVisible(): Promise<void>
 }
 
+export type AgentsWindowInboxSection = 'Inbox' | 'Working' | 'On hold' | 'Acknowledged' | 'Done'
+export type AgentsWindowInboxTriageAction = 'Acknowledge' | 'Put on Hold' | 'Return to Inbox' | 'Mark as Done'
+
+export interface AgentsWindow {
+  armCanvasObserver(): Promise<void>
+  keepCanvasObserver(title: string): Promise<void>
+  disposeCanvasObservers(): Promise<void>
+  showInboxEvidence(title: string): Promise<void>
+  presentInboxCanvas(): Promise<void>
+  hideInboxCanvas(): Promise<void>
+  closeInboxEvidence(): Promise<void>
+  selectWorkspace(path: string, readinessDirectory: string): Promise<void>
+  toggleInbox(): Promise<void>
+  shouldBeInInboxMode(enabled: boolean): Promise<void>
+  expandSection(section: AgentsWindowInboxSection): Promise<void>
+  shouldHaveSessionInSection(title: string, section: AgentsWindowInboxSection): Promise<void>
+  shouldHaveSectionCount(section: AgentsWindowInboxSection, count: number): Promise<void>
+  triageSession(title: string, action: AgentsWindowInboxTriageAction): Promise<void>
+  archiveChat(title: string): Promise<void>
+  selectNoWorkspace(): Promise<void>
+  shouldBeVisible(): Promise<void>
+  shouldHaveTitleBarAccountWidgetVisibility(visible: boolean): Promise<void>
+  newChat(): Promise<void>
+  shouldHaveNewChat(): Promise<void>
+  typeDraft(message: string): Promise<void>
+  clearDraft(): Promise<void>
+  shouldHaveSendDisabled(): Promise<void>
+  sendNewChat(message: string): Promise<void>
+  sendMessage(message: string): Promise<void>
+  shouldHaveRequest(message: string): Promise<void>
+  shouldHaveReply(text: string, count?: number): Promise<void>
+  shouldHaveSession(title: string): Promise<void>
+  openChat(title: string): Promise<void>
+  deleteChat(title: string): Promise<void>
+}
+
 export interface ActivityBar {
   hide(): Promise<void>
   hideTooltip(): Promise<void>
@@ -189,6 +225,8 @@ export interface DropDownContextMenu {
   shouldHaveItem(option: any): Promise<void>
 }
 export interface Editor {
+  shouldContainText(text: string): Promise<void>
+  typeCharacters(text: string): Promise<void>
   warmUpTextEditor(fileName?: any): Promise<void>
   acceptInlineCompletion(): Promise<void>
   acceptRename(): Promise<void>
@@ -201,6 +239,8 @@ export interface Editor {
   closeAll(): Promise<void>
   closeOthers(): Promise<void>
   closeAllEditorGroups(): Promise<void>
+  closeActiveEditorGroup(): Promise<void>
+  shouldHaveEditorGroupCount(count: number): Promise<void>
   closeAutoFix(): Promise<void>
   closeFind(): Promise<void>
   closeInspectedTokens(): Promise<void>
@@ -214,6 +254,7 @@ export interface Editor {
   disableVersionLens(): Promise<void>
   duplicateSelection(): Promise<void>
   enable2x2GridView(): Promise<void>
+  enableSingleColumnLayout(): Promise<void>
   enableReadonly(): Promise<void>
   enableStickyScroll(): Promise<void>
   enableVersionLens(): Promise<void>
@@ -260,9 +301,10 @@ export interface Editor {
   renameWithPreview(newText: any): Promise<void>
   replaceActiveLineAndSave(options: { replacement: string }): Promise<void>
   replaceText(options: any): Promise<void>
+  revertAndClose(): Promise<void>
   save(options: any): Promise<void>
   saveAll(): Promise<void>
-  scrollDown(): Promise<void>
+  scrollDown(options?: { viaKeyBoard?: boolean }): Promise<void>
   scrollUp(): Promise<void>
   select(text: any): Promise<void>
   selectAll(options?: any): Promise<void>
@@ -278,6 +320,7 @@ export interface Editor {
   shouldHaveCodeLens(options: any): Promise<void>
   shouldHaveCodeLensWithVersion(options: any): Promise<void>
   shouldHaveCursor(estimate: any): Promise<void>
+  shouldHaveDirtyTabs(names: readonly string[]): Promise<void>
   shouldHaveEmptySelection(): Promise<void>
   shouldHaveError(fileName: any): Promise<void>
   shouldHaveExceptionWidget(): Promise<void>
@@ -339,6 +382,7 @@ export interface Editor {
   waitForNewWindow(options: any, electron: any): Promise<number>
 }
 export interface EditorFind {
+  shouldHaveMatchesCount(text: string): Promise<void>
   openReplace(): Promise<void>
   replace(): Promise<void>
   setReplaceValue(value: any): Promise<void>
@@ -460,7 +504,7 @@ export interface Extensions {
   shouldHaveTitle(expectedTtitle: any): Promise<void>
   shouldHaveValue(value: any): Promise<void>
   show(): Promise<void>
-  waitForProgressToBeHidden(): Promise<void>
+  waitForProgressToBeHidden(options?: { timeout?: number }): Promise<void>
   readonly first: any
   readonly second: any
 }
@@ -493,10 +537,14 @@ export interface Git {
   closeRepository(relativePath?: any): Promise<void>
   commit(message: any): Promise<void>
   createBranch(branchName: any): Promise<void>
+  getHeadCommit(): Promise<string>
   init(): Promise<void>
   initRepository(relativePath: any): Promise<void>
   openRepository(relativePath: any): Promise<void>
   reopenClosedRepository(relativePath: any): Promise<void>
+  shouldHaveCommitCount(count: number): Promise<void>
+  shouldHaveHeadCommit(commit: string): Promise<void>
+  shouldHaveLastCommitMessage(message: string): Promise<void>
   shouldHaveNoStagedDiff(fileName: any): Promise<void>
   shouldHaveStagedDiffContaining(fileName: any, text: any): Promise<void>
   shouldHaveWorkingTreeDiffContaining(fileName: any, text: any): Promise<void>
@@ -547,14 +595,28 @@ export interface MCP {
   removeServer(serverName: any): Promise<void>
   selectCommand(text: any, stayVisible?: any): Promise<void>
 }
+export interface MergeEditor {
+  acceptAllIncoming(): Promise<void>
+  completeMerge(): Promise<void>
+  openFromSourceControl(fileName: string): Promise<void>
+  shouldBeClosed(): Promise<void>
+  shouldBeVisible(): Promise<void>
+  shouldHaveNoMergeChanges(): Promise<void>
+  shouldHaveRemainingConflicts(count: number): Promise<void>
+  shouldHaveResultContaining(text: string): Promise<void>
+}
 export interface MultiDiffEditor {
   close(): Promise<void>
   open(options: any): Promise<void>
   openSourceControlChanges(): Promise<void>
   shouldHaveFileCount(count: number): Promise<void>
   shouldBeVisible(): Promise<void>
+  shouldBeClosed(): Promise<void>
+  shouldHaveEntry(index: number, options: { fileName: string; modifiedText: string; originalText: string }): Promise<void>
+  shouldUseWebAssemblyDiff(options?: { timeout?: number }): Promise<void>
 }
 export interface Notebook {
+  focusReplInput(): Promise<void>
   addMarkdownCell(): Promise<void>
   clearAllOutputs(): Promise<void>
   createVenv(): Promise<void>
@@ -563,8 +625,11 @@ export interface Notebook {
   removeMarkdownCell(): Promise<void>
   scrollDown(): Promise<void>
   scrollUp(): Promise<void>
+  shouldHaveCellExecutionState(options: { index: number; state: 'error' | 'success' }): Promise<void>
+  shouldHaveKernel(expectedKernel: string): Promise<void>
   shouldHaveOutput(expectedOutput: string): Promise<void>
   splitCell(cellIndex?: any): Promise<void>
+  stopCellExecution(index: number): Promise<void>
 }
 export interface NotebookInlineChat {
   hide(): Promise<void>
@@ -575,9 +640,16 @@ export interface Notification {
   closeAll(options?: { force?: boolean }): Promise<void>
   shouldHaveItem(expectedMessage: any): Promise<void>
 }
+export interface Outline {
+  focus(): Promise<void>
+  select(name: string): Promise<void>
+  shouldHaveMessage(message: string): Promise<void>
+  shouldHaveSymbols(names: readonly string[]): Promise<void>
+}
 export interface Output {
+  shouldHaveText(text: RegExp, timeout?: number): Promise<void>
   clearFilter(): Promise<void>
-  filter(filterValue: any): Promise<void>
+  filter(filterValue: any, options?: { timeout?: number }): Promise<void>
   hide(): Promise<void>
   moveOutputToSidebar(): Promise<void>
   openEditor(): Promise<void>
@@ -626,6 +698,9 @@ export interface Profile {
   removeOtherProfiles(): Promise<void>
 }
 export interface QuickPick {
+  shouldHaveItem(text: string): Promise<void>
+  shouldNotHaveItem(text: string): Promise<void>
+  shouldBeHidden(): Promise<void>
   close(): Promise<void>
   executeCommand(command: any, options?: any): Promise<void>
   focusNext(): Promise<void>
@@ -655,13 +730,17 @@ export interface ReleaseNotes {
   show(): Promise<void>
 }
 export interface RunAndDebug {
+  addWatchExpression(expression: string): Promise<void>
   continue(): Promise<void>
   pause(): Promise<void>
   removeAllBreakpoints(): Promise<void>
+  removeAllWatchExpressions(): Promise<void>
   runAndWaitForDebugConsoleOutput(options: any): Promise<void>
   runAndWaitForPaused(options: any): Promise<void>
   setPauseOnExceptions(options: any): Promise<void>
   setValue(options?: any): Promise<void>
+  shouldHaveNoWatchExpressions(): Promise<void>
+  shouldHaveWatchExpression(options: { expression: string; value: string }): Promise<void>
   startRunAndDebug(options?: any): Promise<void>
   step(options?: any): Promise<void>
   stepInto(options: any): Promise<void>
@@ -674,12 +753,14 @@ export interface RunAndDebug {
 }
 export interface RunningExtensions {
   show(): Promise<void>
-  showAndWaitFor(name: any): Promise<void>
+  showAndWaitFor(name: string, ...extensionIds: string[]): Promise<void>
   startDebuggingExtensionHost(): Promise<void>
   startProfilingExtensionHost(): Promise<void>
   stopProfilingExtensionHost(): Promise<void>
 }
 export interface Search {
+  submit(): Promise<void>
+  shouldHaveSummary(text: string | RegExp): Promise<void>
   shouldBeVisible(): Promise<void>
   clear(): Promise<void>
   collapseFiles(): Promise<void>
@@ -706,6 +787,7 @@ export interface SettingsEditor {
   ensureIdle(): Promise<void>
   expand(groupName: any): Promise<void>
   focusOutline(name: any): Promise<void>
+  hasCheckBox(name: string): Promise<boolean>
   moveScrollBar(y: any, expectedScrollBarTop: any): Promise<void>
   open(): Promise<void>
   openSettingsContextMenu(name: any, options: any): Promise<void>
@@ -787,6 +869,10 @@ export interface SimpleBrowser {
   showLoadError(options: any): Promise<void>
   show(options?: any): Promise<void>
   shouldHaveLoadError(options: any): Promise<void>
+  shouldHaveAuthPrompt(options: { origin: string }): Promise<void>
+  submitAuthPrompt(options: { password: string; username: string }): Promise<void>
+  cancelAuthPrompt(): Promise<void>
+  shouldNotHaveAuthPrompt(): Promise<void>
 }
 export interface SingleIframeWebView {
   shouldHaveLoaded(options: any): Promise<{ readyAt: number }>
@@ -794,7 +880,9 @@ export interface SingleIframeWebView {
 }
 export interface SourceControl {
   checkoutBranch(branchName: any): Promise<void>
+  clearCommitMessage(): Promise<void>
   closeRepository(name: any): Promise<void>
+  commitFromInput(): Promise<void>
   disableInlineBlame(): Promise<void>
   doMoreAction(name: any): Promise<void>
   enableInlineBlame(options: any): Promise<void>
@@ -804,15 +892,19 @@ export interface SourceControl {
   selectBranch(branchName: any): Promise<void>
   openChange(name: any): Promise<void>
   show(): Promise<void>
-  shouldHaveHistoryItem(name: any): Promise<void>
+  shouldHaveCommitMessage(message: string): Promise<void>
+  shouldHaveHistoryItem(name: any, options?: { timeout?: number }): Promise<void>
   shouldHaveRepository(name: any): Promise<void>
   shouldHaveRepositoryCount(count: any): Promise<void>
   shouldHaveUnstagedFile(name: any): Promise<void>
-  shouldNotHaveHistoryItem(name: any): Promise<void>
+  shouldNotHaveUnstagedFile(name: string): Promise<void>
+  shouldNotHaveChange(name: string): Promise<void>
+  shouldNotHaveHistoryItem(name: any, options?: { timeout?: number }): Promise<void>
   shouldNotHaveRepository(name: any): Promise<void>
   showBranchPicker(): Promise<void>
   showGraph(): Promise<void>
   stageFile(name: any, parentFolder?: any): Promise<void>
+  typeCommitMessage(message: string): Promise<void>
   undoLastCommit(): Promise<void>
   unstageAllChanges(): Promise<void>
   unstageFile(name: any): Promise<void>
@@ -854,9 +946,13 @@ export interface Task {
   run(taskName: any, check?: any): Promise<void>
   runError(options: any): Promise<void>
   selectQuickPickItem(options: any): Promise<void>
+  shouldHaveNoRunningTasks(): Promise<void>
+  terminate(taskName: string): Promise<void>
   unpin(name: any): Promise<void>
 }
 export interface Terminal {
+  waitForShellPrompt(): Promise<void>
+  shouldHaveOutputLine(text: string): Promise<void>
   add(): Promise<void>
   clear(): Promise<void>
   clearFindInput(): Promise<void>
@@ -888,17 +984,28 @@ export interface TerminalInlineChat {
   show(): Promise<void>
 }
 export interface Testing {
+  shouldHaveSummary(text: string | RegExp, timeout?: number): Promise<void>
   clearAllResults(): Promise<void>
+  closeCoverage(): Promise<void>
   focusOnTestExplorerView(): Promise<void>
+  openCoverage(): Promise<void>
   runAllTests(options: any): Promise<void>
+  runAllTestsWithCoverage(): Promise<void>
+  shouldHaveCoverageDecorations(options: { hit: number; miss: number }): Promise<void>
+  shouldHaveCoverageRows(expectedRows: readonly { file: string; percent: string }[]): Promise<void>
+  shouldHaveNoCoverage(): Promise<void>
+  toggleInlineCoverage(options: { enabled: boolean }): Promise<void>
   runTask(taskName: any): Promise<void>
   shouldHaveTestFailure(): Promise<void>
   shouldHaveTestSuccess(): Promise<void>
 }
 export interface Timeline {
   open(fileName: any): Promise<void>
+  runItemAction(name: string, action: string): Promise<void>
   shouldBeVisible(): Promise<void>
   shouldHaveItem(name: any): Promise<void>
+  shouldHaveItemCount(count: number): Promise<void>
+  shouldNotHaveItem(name: string): Promise<void>
 }
 export interface Timeout {
   waitMinutes(minutes: any): Promise<void>
@@ -948,9 +1055,13 @@ export interface Window {
   focus(): Promise<void>
 }
 export interface Workbench {
+  collectGarbage(): Promise<void>
   connectToSsh(options: any): Promise<void>
   waitForNewWindow(options: any): Promise<void>
-  openNewWindow(): Promise<PageObjectApi & PageObjectWindowHandle>
+  openNewWindow(command?: string): Promise<PageObjectApi & PageObjectWindowHandle>
+  openChatWindow(): Promise<PageObjectApi & PageObjectWindowHandle>
+  waitForNewWindowReady(timeout?: number, url?: string): Promise<PageObjectApi & PageObjectWindowHandle>
+  connectWindow(sessionId: string): Promise<PageObjectApi & PageObjectWindowHandle>
   close(): Promise<void>
   evaluate(options: any): Promise<unknown>
   shouldBeVisible(): Promise<void>
@@ -960,6 +1071,7 @@ export interface Workbench {
   shouldHaveEditorBackground(color: any): Promise<void>
 }
 export interface Workspace {
+  getWorkspacePath(): string
   add(options: any): Promise<void>
   addExtension(name: any): Promise<void>
   initializeGitRepository(): Promise<void>
@@ -976,6 +1088,7 @@ export interface Workspace {
 }
 
 export interface PageObjectApi {
+  readonly AgentsWindow: AgentsWindow
   readonly ActivityBar: ActivityBar
   readonly AccessibilityHelp: AccessibilityHelp
   readonly CallHierarchy: CallHierarchy
@@ -1005,10 +1118,12 @@ export interface PageObjectApi {
   readonly LanguageModelEditor: LanguageModelEditor
   readonly MarkdownPreview: MarkdownPreview
   readonly MCP: MCP
+  readonly MergeEditor: MergeEditor
   readonly MultiDiffEditor: MultiDiffEditor
   readonly Notebook: Notebook
   readonly NotebookInlineChat: NotebookInlineChat
   readonly Notification: Notification
+  readonly Outline: Outline
   readonly Output: Output
   readonly Panel: Panel
   readonly PortsView: PortsView
