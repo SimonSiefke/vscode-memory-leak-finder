@@ -15,6 +15,7 @@ These entries identify what a collector measures, not a promise that every metri
 - [Long animation frames](./long-animation-frames)
 - [Idle CPU after scenario](./idle-cpu-after-scenario)
 - [Long renderer tasks](./long-renderer-tasks)
+- [Module loading](./module-loading)
 - [Module resolution](./module-resolution)
 - [Module resolution lookups](./module-resolution-lookups)
 - [Named function count 3](./named-function-count3)
@@ -146,6 +147,7 @@ These entries identify what a collector measures, not a promise that every metri
 | `memory-city`                                           | [MemoryCity](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureMemoryCity/MeasureMemoryCity.ts)                                                                                                             |
 | `message-port-count`                                    | [MessagePortCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureMessagePortCount/MeasureMessagePortCount.ts)                                                                                           |
 | `minimap-count`                                         | [MinimapCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureMinimapCount/MeasureMinimapCount.ts)                                                                                                       |
+| `module-loading`                                        | [ModuleLoading](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureModuleLoading/MeasureModuleLoading.ts)                                                                                                    |
 | `module-resolution-lookups`                             | [ModuleResolutionLookups](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureModuleResolutionLookups/MeasureModuleResolutionLookups.ts)                                                                      |
 | `module-resolution`                                     | [ModuleResolution](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureModuleResolution/MeasureModuleResolution.ts)                                                                                           |
 | `mutation-observer-count`                               | [MutationObserverCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureMutationObserverCount/MeasureMutationObserverCount.ts)                                                                            |
