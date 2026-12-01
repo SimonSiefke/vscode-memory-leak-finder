@@ -15,6 +15,6 @@
     "@lvce-editor/assert": "^1.11.0",
     "@lvce-editor/rpc": "^6.24.0",
     "@lvce-editor/verror": "^1.7.0",
-    "ws": "^8.23.0"
+    "ws": "^8.23.1"
   }
 }

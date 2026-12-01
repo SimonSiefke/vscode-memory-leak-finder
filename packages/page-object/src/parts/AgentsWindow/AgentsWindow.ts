@@ -2,6 +2,7 @@ import { basename } from 'node:path'
 import type { CreateParams } from '../CreateParams/CreateParams.ts'
 import * as QuickPick from '../QuickPick/QuickPick.ts'
 import * as InboxCanvasObserver from '../InboxCanvasObserver/InboxCanvasObserver.ts'
+import * as WellKnownCommands from '../WellKnownCommands/WellKnownCommands.ts'
 
 const workbench = '.agent-sessions-workbench'
 const composer = `${workbench} .sessions-chat-widget .new-chat-widget-container`
@@ -86,7 +87,7 @@ export const selectLocalEnvironment = async (page: any, expect: any): Promise<vo
 }
 
 export const create = (params: CreateParams) => {
-  const { expect, ideVersion, page, platform } = params
+  const { expect, ideVersion, page } = params
   const canvasObserver = InboxCanvasObserver.create(page)
   const rowFor = (title: string) => page.locator(sessionRows, { hasText: title })
   const focusInput = async (input: any) => {
@@ -210,14 +211,16 @@ export const create = (params: CreateParams) => {
     async clearDraft() {
       const input = page.locator(`${composer} .native-edit-context`)
       await focusInput(input)
-      await page.keyboard.press(platform === 'darwin' ? 'Meta+A' : 'Control+A')
-      await page.waitForIdle()
+      await QuickPick.create(params).executeCommand(WellKnownCommands.SelectAll, { pressKeyOnce: true })
       await page.keyboard.press('Backspace')
       await page.waitForIdle()
       await expect(page.locator(`${composer} .monaco-editor[role="code"] .view-lines`)).toHaveText('')
     },
     async shouldHaveSendDisabled() {
-      await expect(page.locator(`${composer} .sessions-chat-send-button .monaco-button`)).toHaveClass('disabled')
+      const send = page.locator(
+        `${composer} .sessions-chat-send-button .monaco-button, ${composer} .chat-execute-toolbar .action-label.codicon-arrow-up-compact`,
+      )
+      await expect(send).toHaveClass('disabled')
     },
     async sendNewChat(message: string) {
       await this.typeDraft(message)

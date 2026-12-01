@@ -1,7 +1,9 @@
 import { beforeEach, expect, jest, test } from '@jest/globals'
+import type { PrepareTestsAndAttachOptions } from '../src/parts/PrepareTestsOrAttach/PrepareTestsOrAttach.ts'
 
 const workers: any[] = []
-const prepare = jest.fn(async () => {
+let scenarios: string[]
+const prepare = jest.fn(async (_options: PrepareTestsAndAttachOptions) => {
   const rpc = () => ({ dispose: jest.fn(async () => {}) })
   const worker = {
     devtoolsWebSocketUrl: 'ws://localhost/devtools',
@@ -26,7 +28,7 @@ jest.unstable_mockModule('../src/parts/PrepareTestsOrAttach/PrepareTestsOrAttach
 }))
 jest.unstable_mockModule('../src/parts/GetTestToRun/GetTestsToRun.ts', () => ({
   getTestsToRun: async () =>
-    ['first', 'second', 'third'].map((name) => ({
+    scenarios.map((name) => ({
       absolutePath: '/test/src/' + name + '.ts',
       relativeDirname: 'src',
       relativePath: 'src/' + name + '.ts',
@@ -99,6 +101,7 @@ const options = () => ({
 beforeEach(() => {
   jest.clearAllMocks()
   workers.length = 0
+  scenarios = ['first', 'second', 'third']
   setup.mockReset().mockResolvedValue({ skipped: false, wasOriginallySkipped: false, error: null })
   run.mockReset().mockResolvedValue(undefined)
   teardown.mockReset().mockResolvedValue(undefined)
@@ -151,4 +154,42 @@ test('an ordinary skipped scenario does not restart the app', async () => {
   const result = await runTestsWithCallback(options())
   expect(result).toMatchObject({ failed: 0, skipped: 1, passed: 2 })
   expect(prepare).toHaveBeenCalledTimes(1)
+})
+
+const agentsOptions = () => ({ ...options(), commit: '', launchAgentWindow: true, useProxyMock: true, vscodeVersion: '1.148.0' })
+
+test('skips Agents scenarios pinned to other builds before launching VS Code', async () => {
+  scenarios = ['agents-window-chat-terminal-lifecycle', 'agents-window-delete-chat', 'agents-window-inbox-canvas-subscriptions']
+  const result = await runTestsWithCallback(agentsOptions())
+  expect(result).toMatchObject({ failed: 0, passed: 1, skipped: 2, total: 3 })
+  expect(prepare.mock.calls).toEqual([[expect.objectContaining({ proxyTestFolderName: 'agents-window-delete-chat' })]])
+})
+
+test('runs the Inbox canvas fixture and skips triage on VS Code 1.145.0', async () => {
+  scenarios = ['agents-window-inbox-canvas-subscriptions', 'agents-window-inbox-mode-triage']
+  const result = await runTestsWithCallback({ ...agentsOptions(), vscodeVersion: '1.145.0' })
+  expect(result).toMatchObject({ failed: 0, passed: 1, skipped: 1, total: 2 })
+  expect(prepare.mock.calls).toEqual([[expect.objectContaining({ proxyTestFolderName: 'agents-window-inbox-canvas-subscriptions' })]])
+})
+
+test('relaunches the mocked Agents window when its launch fixture changes', async () => {
+  scenarios = ['agents-window-delete-chat', 'agents-window-inbox-mode-triage', 'agents-window-new-chat', 'agents-window-open']
+  const result = await runTestsWithCallback(agentsOptions())
+  expect(result).toMatchObject({ failed: 0, passed: 4, skipped: 0 })
+  expect(prepare.mock.calls).toEqual([
+    [expect.objectContaining({ proxyTestFolderName: 'agents-window-delete-chat' })],
+    [expect.objectContaining({ proxyTestFolderName: 'agents-window-inbox-mode-triage' })],
+    [expect.objectContaining({ proxyTestFolderName: 'agents-window-new-chat' })],
+  ])
+})
+
+test('runs a focused Agents regression against an explicitly selected local build', async () => {
+  scenarios = ['agents-window-inbox-canvas-subscriptions']
+  const result = await runTestsWithCallback({
+    ...agentsOptions(),
+    filterValue: 'agents-window-inbox-canvas-subscriptions.ts',
+    vscodePath: '/custom/code',
+  })
+  expect(result).toMatchObject({ failed: 0, passed: 1, skipped: 0 })
+  expect(prepare).toHaveBeenCalledWith(expect.objectContaining({ vscodePath: '/custom/code' }))
 })
