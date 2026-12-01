@@ -9,6 +9,7 @@ export * as MeasureArrayElementCount from '../MeasureArrayElementCount/MeasureAr
 export * as MeasureAttachedDomNodeCount from '../MeasureAttachedDomNodeCount/MeasureAttachedDomNodeCount.ts'
 export * as MeasureBlobCount from '../MeasureBlobCount/MeasureBlobCount.ts'
 export * as MeasureBooleanCount from '../MeasureBooleanCount/MeasureBooleanCount.ts'
+export * as MeasureBroadcastChannelCount from '../MeasureBroadcastChannelCount/MeasureBroadcastChannelCount.ts'
 export * as MeasureBrowserPerformanceCounters from '../MeasureBrowserPerformanceCounters/MeasureBrowserPerformanceCounters.ts'
 export * as MeasureEmptyMapCount from '../MeasureEmptyMapCount/MeasureEmptyMapCount.ts'
 export * as MeasureEmptySetCount from '../MeasureEmptySetCount/MeasureEmptySetCount.ts'

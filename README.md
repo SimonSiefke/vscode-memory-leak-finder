@@ -325,6 +325,16 @@ Measures the total number of elements in all arrays.
 node packages/cli/bin/test.js --cwd packages/e2e  --check-leaks --measure-after --measure array-element-count --only base
 ```
 
+### BroadcastChannelCount
+
+Counts live `BroadcastChannel` instances in the inspected browser, Node or worker realm. An unclosed `BroadcastChannel` stays registered with its channel and keeps its listeners alive, so a growing count usually means a missing `close()`. Prototype objects and non-instances are skipped, and temporary inspector references are released after each reading.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure broadcast-channel-count
+```
+
+Linux CI collects this measure and publishes `broadcast-channel-count.svg` on the main GitHub Pages charts page.
+
 ### ClassCount
 
 Measures the total number of classes.
