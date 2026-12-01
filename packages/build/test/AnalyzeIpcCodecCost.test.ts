@@ -55,6 +55,8 @@ test('classifyFrame recognizes codec and transport frames', () => {
   expect(classifyFrame(frame('serialize', ipc))).toBe('channel.serialize')
   expect(classifyFrame(frame('deserialize', ipc))).toBe('channel.deserialize')
   expect(classifyFrame(frame('onPromise', ipc))).toBeUndefined()
+  expect(classifyFrame(frame('transformStructuredCloneData', ipc))).toBe('channel.serialize')
+  expect(classifyFrame(frame('deserializeStructuredCloneMessage', ipc))).toBe('channel.deserialize')
   expect(classifyFrame(frame('_serializeReplyOKJSON', rpc))).toBe('rpc.serialize')
   expect(classifyFrame(frame('parseJsonAndRestoreBufferRefs', rpc))).toBe('rpc.deserialize')
   expect(classifyFrame(frame('_receiveOneMessage', rpc))).toBeUndefined()
@@ -108,4 +110,15 @@ test('getSampleDurationsUs does not add a clock backstep to the next interval', 
 
   // timestamps 100, 200, 150 -> 200, 300; end 400
   expect(durations).toEqual([100, 0, 100, 100])
+})
+
+test('compareSamples reports change of medians with a bootstrap interval', async () => {
+  const { compareSamples } = await import('../src/compareIpcCodecCost.ts')
+  const result = compareSamples([100, 102, 98, 101, 99], [90, 92, 88, 91, 89], 2000)
+
+  expect(result.baselineMedian).toBe(100)
+  expect(result.candidateMedian).toBe(90)
+  expect(result.change).toBeCloseTo(-0.1)
+  expect(result.low).toBeLessThan(result.change + 1e-9)
+  expect(result.high).toBeLessThan(0)
 })

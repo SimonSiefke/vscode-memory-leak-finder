@@ -1,11 +1,18 @@
 import { spawn, type ChildProcess } from 'node:child_process'
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 import { analyzeDirectory, formatMarkdown } from './analyzeIpcCodecCost.ts'
+import {
+  createInstrumentedOverlay,
+  formatCommandsMarkdown,
+  readStatsExpression,
+  summarizeCommands,
+  type ProcessStats,
+} from './ipcCodecInstrumentation.ts'
 
 /**
  * Launches a VS Code dev build (`out/`, unminified) with every process paused
@@ -18,6 +25,11 @@ import { analyzeDirectory, formatMarkdown } from './analyzeIpcCodecCost.ts'
  *
  * Usage:
  *   xvfb-run -a node src/measureIpcCodecCost.ts --vscode-path <repo> --runs 10 --out <dir>
+ *
+ * With `--instrument`, runs an overlay copy of the checkout whose codec
+ * modules record per-command encode/decode time (see ipcCodecInstrumentation).
+ * The instrumentation adds overhead, so do not compare its CPU profiles with
+ * uninstrumented runs.
  */
 
 export interface Options {
@@ -28,6 +40,11 @@ export interface Options {
   readonly samplingIntervalUs: number
   readonly workspace?: string | undefined
   readonly label: string
+  readonly instrument: boolean
+  /** First run number; lets a shell loop interleave variants into the same output directory. */
+  readonly startIndex: number
+  /** App directory to launch; the checkout itself or an instrumented overlay. */
+  readonly appPath?: string | undefined
 }
 
 export const parseArgs = (argv: readonly string[]): Options => {
@@ -42,10 +59,12 @@ export const parseArgs = (argv: readonly string[]): Options => {
   const label = get('--label') ?? 'run'
   return {
     durationMs: Number(get('--duration') ?? 20_000),
+    instrument: argv.includes('--instrument'),
     label,
     outDir: resolve(get('--out') ?? join(tmpdir(), `ipc-codec-cost-${label}-${Date.now()}`)),
     runs: Number(get('--runs') ?? 5),
     samplingIntervalUs: Number(get('--sampling-interval') ?? 100),
+    startIndex: Number(get('--start-index') ?? 1),
     vscodePath: resolve(vscodePath),
     workspace: get('--workspace'),
   }
@@ -279,9 +298,10 @@ export const runOnce = async (options: Options, runId: string): Promise<{ writte
     getFreePort(),
     getFreePort(),
   ])
+  const appPath = options.appPath ?? options.vscodePath
   const electron = join(options.vscodePath, '.build', 'electron', 'code-oss')
   const args = [
-    options.vscodePath,
+    appPath,
     '--disable-extension=vscode.vscode-api-tests',
     `--inspect-brk=${portMain}`,
     `--remote-debugging-port=${portRenderer}`,
@@ -302,7 +322,7 @@ export const runOnce = async (options: Options, runId: string): Promise<{ writte
   ]
   const startedAt = Date.now()
   const child = spawn(electron, args, {
-    cwd: options.vscodePath,
+    cwd: appPath,
     detached: true,
     env: {
       ...process.env,
@@ -316,7 +336,7 @@ export const runOnce = async (options: Options, runId: string): Promise<{ writte
   })
   let stderr = ''
   child.stderr?.on('data', (chunk) => {
-    stderr = (stderr + chunk).slice(-20_000)
+    stderr = (stderr + chunk).slice(-2_000_000)
   })
   let exited = false
   child.on('exit', () => {
@@ -347,6 +367,11 @@ export const runOnce = async (options: Options, runId: string): Promise<{ writte
   const written: string[] = []
   const missing: string[] = []
   const save = async (name: string, cdp: Cdp, sessionId?: string): Promise<void> => {
+    if (options.instrument) {
+      const { result } = await cdp.send('Runtime.evaluate', { expression: readStatsExpression, returnByValue: true }, sessionId)
+      const statsPath = join(options.outDir, `${runId}.${name}.ipc-stats.json`)
+      await writeFile(statsPath, typeof result?.value === 'string' ? result.value : 'null')
+    }
     const { profile } = await cdp.send('Profiler.stop', {}, sessionId)
     const path = join(options.outDir, `${runId}.${name}.cpuprofile`)
     await writeFile(path, JSON.stringify(profile))
@@ -407,20 +432,63 @@ export const runOnce = async (options: Options, runId: string): Promise<{ writte
 }
 
 const main = async (): Promise<void> => {
-  const options = parseArgs(process.argv.slice(2))
-  await mkdir(options.outDir, { recursive: true })
+  const parsed = parseArgs(process.argv.slice(2))
+  await mkdir(parsed.outDir, { recursive: true })
+  let overlay: string | undefined
+  if (parsed.instrument) {
+    overlay = await createInstrumentedOverlay(parsed.vscodePath, join(tmpdir(), `ipc-codec-overlay-${parsed.label}-${process.pid}`))
+    console.error(`instrumented overlay: ${overlay}`)
+  }
+  const options: Options = { ...parsed, appPath: overlay }
   const metas: object[] = []
   for (let i = 0; i < options.runs; i++) {
-    const runId = `${options.label}-${String(i + 1).padStart(2, '0')}`
+    const runId = `${options.label}-${String(options.startIndex + i).padStart(2, '0')}`
     const { meta, written } = await runOnce(options, runId)
     metas.push(meta)
     console.error(
       `[${runId}] wrote ${written.length} profiles${(meta as any).missing.length ? `, missing: ${(meta as any).missing.join(', ')}` : ''}`,
     )
   }
-  await writeFile(join(options.outDir, 'runs.json'), JSON.stringify({ options, runs: metas }, null, 2) + '\n')
+  // Append to an existing runs.json so interleaved single-run invocations accumulate.
+  let previousRuns: object[] = []
+  try {
+    previousRuns = JSON.parse(await readFile(join(options.outDir, 'runs.json'), 'utf8')).runs ?? []
+  } catch {
+    // first invocation
+  }
+  const metaIds = new Set((metas as { runId: string }[]).map((meta) => meta.runId))
+  const allRuns = [...(previousRuns as { runId: string }[]).filter((meta) => !metaIds.has(meta.runId)), ...metas]
+  await writeFile(join(options.outDir, 'runs.json'), JSON.stringify({ options, runs: allRuns }, null, 2) + '\n')
   const { costsByRun, summary } = await analyzeDirectory(options.outDir)
-  const markdown = formatMarkdown(summary, `IPC codec cost: ${options.label}`)
+  let markdown = formatMarkdown(summary, `IPC codec cost: ${options.label}`)
+  if (options.instrument) {
+    const statsByRun: ProcessStats[][] = []
+    const errors = new Set<string>()
+    for (const meta of allRuns as { runId: string }[]) {
+      const processes: ProcessStats[] = []
+      for (const name of ['main', 'renderer', 'sharedProcess', 'extHost', 'ptyHost']) {
+        try {
+          const stats = JSON.parse(await readFile(join(options.outDir, `${meta.runId}.${name}.ipc-stats.json`), 'utf8'))
+          if (stats) {
+            processes.push(stats)
+            for (const error of stats.errors ?? []) {
+              errors.add(`${name}: ${error}`)
+            }
+          }
+        } catch {
+          // process not captured in this run
+        }
+      }
+      statsByRun.push(processes)
+    }
+    const rows = summarizeCommands(statsByRun)
+    await writeFile(join(options.outDir, 'commands.json'), JSON.stringify(rows, null, 2) + '\n')
+    markdown += '\n' + formatCommandsMarkdown(rows, statsByRun.length)
+    if (errors.size > 0) {
+      markdown += `\nInstrumentation errors: ${[...errors].join('; ')}\n`
+    }
+    await rm(overlay!, { force: true, recursive: true })
+  }
   await writeFile(join(options.outDir, 'summary.json'), JSON.stringify({ perRun: Object.fromEntries(costsByRun), summary }, null, 2) + '\n')
   await writeFile(join(options.outDir, 'summary.md'), markdown)
   process.stdout.write(markdown)
