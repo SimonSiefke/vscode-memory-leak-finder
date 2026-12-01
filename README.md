@@ -309,6 +309,16 @@ Bytes are the union of the retained sizes of dead variable values, with overlapp
 
 The context classification is adapted from [Chrome DevTools ContextAnalyzer](https://github.com/ChromeDevTools/devtools-frontend/blob/main/front_end/entrypoints/heap_snapshot_worker/ContextAnalyzer.ts), under its BSD license.
 
+### AdoptedStyleSheetCount
+
+Sums `adoptedStyleSheets.length` over `document` and every `ShadowRoot` in the renderer. `document.styleSheets` (CssStyleSheetCount) does not include adopted sheets, so constructed `CSSStyleSheet`s that keep being adopted and are never removed only show up here. Shadow roots are found with `Runtime.queryObjects`, so closed and detached roots that JavaScript still references are included. A root that nothing in JavaScript references can lose its V8 wrapper to garbage collection and is then not counted. The `adoptedStyleSheets` getters are read from `Document.prototype` and `ShadowRoot.prototype`, so getters overridden on instances or subclasses are not invoked. Temporary inspector references are released after each reading.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure adopted-style-sheet-count
+```
+
+Linux CI collects this measure and publishes `adopted-style-sheet-count.svg` on the main GitHub Pages charts page.
+
 ### ArrayCount
 
 Measures the total number of arrays.

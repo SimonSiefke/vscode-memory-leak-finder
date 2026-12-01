@@ -3,6 +3,7 @@ export * as MeasureAbortSignalCount from '../MeasureAbortSignalCount/MeasureAbor
 export * as MeasureActiveAsyncResourcesWithStackTraces from '../MeasureActiveAsyncResourcesWithStackTraces/MeasureActiveAsyncResourcesWithStackTraces.ts'
 export * as MeasureActiveIntervalCount from '../MeasureActiveIntervalCount/MeasureActiveIntervalCount.ts'
 export * as MeasureActiveTimeoutCount from '../MeasureActiveTimeoutCount/MeasureActiveTimeoutCount.ts'
+export * as MeasureAdoptedStyleSheetCount from '../MeasureAdoptedStyleSheetCount/MeasureAdoptedStyleSheetCount.ts'
 export * as MeasureArrayBufferBytes from '../MeasureArrayBufferBytes/MeasureArrayBufferBytes.ts'
 export * as MeasureArrayCount from '../MeasureArrayCount/MeasureArrayCount.ts'
 export * as MeasureArrayElementCount from '../MeasureArrayElementCount/MeasureArrayElementCount.ts'
