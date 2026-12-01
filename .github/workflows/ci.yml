@@ -234,6 +234,8 @@ jobs:
             args: --measure detached-dom-node-count --timeout-between 10000
           - name: pending-promise-count
             args: --measure pending-promise-count
+          - name: accessibility-node-count
+            args: --measure accessibility-node-count
           - name: active-interval-count
             args: --measure active-interval-count
           - name: active-timeout-count
@@ -819,6 +821,11 @@ jobs:
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
+          name: vscode-memory-leak-finder-results-linux-accessibility-node-count
+          path: ./vscode-memory-leak-finder-results-linux-accessibility-node-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
           name: vscode-memory-leak-finder-results-linux-active-interval-count
           path: ./vscode-memory-leak-finder-results-linux-active-interval-count
       - uses: actions/download-artifact@v8
@@ -1205,6 +1212,11 @@ jobs:
         continue-on-error: true
         with:
           name: vscode-memory-leak-finder-results-linux-empty-set-count
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-accessibility-node-count
       - name: Delete individual artifacts
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true

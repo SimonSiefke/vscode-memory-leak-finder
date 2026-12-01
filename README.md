@@ -309,6 +309,18 @@ Bytes are the union of the retained sizes of dead variable values, with overlapp
 
 The context classification is adapted from [Chrome DevTools ContextAnalyzer](https://github.com/ChromeDevTools/devtools-frontend/blob/main/front_end/entrypoints/heap_snapshot_worker/ContextAnalyzer.ts), under its BSD license.
 
+### AccessibilityNodeCount
+
+Counts the nodes in the renderer's accessibility tree using `Accessibility.getFullAXTree`. Nodes marked as ignored are included, because Blink still creates and retains an accessibility object for them. A growing count points at leaked or duplicated UI, such as views, widgets or list rows that stay in the DOM.
+
+The `Accessibility` domain is enabled before the first reading and disabled after the last one. Enabling it makes Blink build and maintain the accessibility tree, so both readings are taken under the same conditions. Only the main frame is counted: iframes such as webviews are not included. Each reading transfers the whole tree, about 200 KB for an idle workbench.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure accessibility-node-count
+```
+
+Linux CI collects this measure and publishes `accessibility-node-count.svg` on the main GitHub Pages charts page.
+
 ### ArrayCount
 
 Measures the total number of arrays.
