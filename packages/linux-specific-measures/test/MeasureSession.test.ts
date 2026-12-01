@@ -16,15 +16,15 @@ test('a session runs create, start, stop and release against a real process', as
 })
 
 test('releasing twice or releasing an unknown session is a no-op', async () => {
-  MeasureSession.create('session-2', 'LinuxSlabMemory', {})
+  MeasureSession.create('session-2', 'LinuxProcessIo', { pid: process.pid })
   expect(await MeasureSession.releaseResources('session-2')).toBe(null)
   expect(await MeasureSession.releaseResources('session-2')).toBe(null)
   expect(() => MeasureSession.stop('session-2')).toThrow('session not found')
 })
 
 test('duplicate sessions and unknown measures are rejected', () => {
-  MeasureSession.create('session-3', 'LinuxSlabMemory', {})
-  expect(() => MeasureSession.create('session-3', 'LinuxSlabMemory', {})).toThrow('already exists')
+  MeasureSession.create('session-3', 'LinuxProcessIo', { pid: process.pid })
+  expect(() => MeasureSession.create('session-3', 'LinuxProcessIo', { pid: process.pid })).toThrow('already exists')
   expect(() => MeasureSession.create('session-4', 'Nope', {})).toThrow('Unknown linux specific measure: Nope')
   expect(() => MeasureSession.create('session-5', 'toString', {})).toThrow('Unknown linux specific measure')
 })
