@@ -286,6 +286,8 @@ jobs:
             args: --measure named-function-count3 --runs 37 --restart-between --run-skipped-tests-anyway --inspect-ptyhost
           - name: mutation-observer-count
             args: --measure mutation-observer-count
+          - name: require-cache-count
+            args: --measure require-cache-count --measure-node
           - name: resize-observer-count
             args: --measure resize-observer-count
           - name: intersection-observer-count
@@ -674,6 +676,11 @@ jobs:
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
+          name: vscode-memory-leak-finder-results-linux-require-cache-count
+          path: ./vscode-memory-leak-finder-results-linux-require-cache-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
           name: vscode-memory-leak-finder-results-linux-resize-observer-count
           path: ./vscode-memory-leak-finder-results-linux-resize-observer-count
       - uses: actions/download-artifact@v8
@@ -850,6 +857,11 @@ jobs:
           name: vscode-memory-leak-finder-results-linux
           path: ./.vscode-memory-leak-finder-results
           include-hidden-files: true
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-require-cache-count
       - name: Delete individual artifacts
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true

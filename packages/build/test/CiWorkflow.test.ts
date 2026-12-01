@@ -63,6 +63,14 @@ test('ci measures frontend object URLs for 37 runs and downloads the results for
   expect(workflow).toContain('path: ./vscode-memory-leak-finder-results-linux-object-url-count')
 })
 
+test('ci measures the Node main-process require cache and downloads the results for Pages charts', async () => {
+  const workflow = await readFile(getWorkflowPath(), 'utf8')
+
+  expect(workflow).toContain('args: --measure require-cache-count --measure-node')
+  expect(workflow).toContain('name: vscode-memory-leak-finder-results-linux-require-cache-count')
+  expect(workflow).toContain('path: ./vscode-memory-leak-finder-results-linux-require-cache-count')
+})
+
 test('ci measures total array length and downloads the results for Pages charts', async () => {
   const workflow = await readFile(getWorkflowPath(), 'utf8')
 
