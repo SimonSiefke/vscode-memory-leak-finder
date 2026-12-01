@@ -456,3 +456,49 @@ test('paint events chart renders document paint groups, selector breakdowns, and
   expect(result).toContain('2.500 ms avg')
   expect(result).toContain('<title>div.slider 4x5 @ 1,2</title>')
 })
+
+test('log-scale bar charts keep small bars visible next to a large outlier', async () => {
+  const data = [
+    { name: 'huge', value: 31_408_168_799 },
+    { name: 'medium', value: 9_414_336_444 },
+    { name: 'small', value: 4_758_485 },
+    { name: 'none', value: 0 },
+  ]
+  // Rounded bars render as paths: "M<left>,<y>A... <left+2>,<y>H<right-2>A...".
+  const barPaths = (svg: string): string[] =>
+    [...svg.match(/<g aria-label="rect"[\s\S]*?<\/g>/)![0].matchAll(/<path d="([^"]+)"/g)].map((match) => match[1])
+  const widthOf = (svg: string, name: string): number => {
+    const path = barPaths(svg)[['huge', 'medium', 'small'].indexOf(name)]
+    const [, left, right] = path.match(/^M([\d.]+),[\d.]+A[^H]*H([\d.]+)/)!
+    return Number(right) + 2 - Number(left)
+  }
+  const linear = await createChart(data, { type: 'bar-chart', width: 1000, marginLeft: 100, marginRight: 100 })
+  const log = await createChart(data, {
+    type: 'bar-chart',
+    width: 1000,
+    marginLeft: 100,
+    marginRight: 100,
+    xLabel: 'Instructions',
+    xScale: 'log',
+  })
+
+  // On a linear scale the smallest bar is a sliver; on a log scale it is clearly visible.
+  expect(widthOf(linear, 'small') / widthOf(linear, 'huge')).toBeLessThan(0.01)
+  expect(widthOf(log, 'small') / widthOf(log, 'huge')).toBeGreaterThan(0.1)
+  expect(log).toContain('aria-label="x-axis tick label"')
+  expect(log).toContain('>1M<')
+  expect(log).toContain('>100B<')
+  expect(log).toContain('Instructions (log scale) →')
+  // The zero row gets no bar but keeps its label.
+  expect(barPaths(log)).toHaveLength(3)
+  expect(log).toMatch(/>0<\/text>/)
+  expect(linear).not.toContain('aria-label="x-axis tick label"')
+})
+
+test('formatCompact abbreviates large axis values', async () => {
+  const { formatCompact } = await import('../src/parts/CreateBarChart/CreateBarChart.ts')
+  expect(formatCompact(1_000_000)).toBe('1M')
+  expect(formatCompact(10_000_000_000)).toBe('10B')
+  expect(formatCompact(2_500)).toBe('2.5K')
+  expect(formatCompact(7)).toBe('7')
+})
