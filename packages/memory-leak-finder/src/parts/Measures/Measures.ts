@@ -199,6 +199,7 @@ export * as MeasureWeakMapCount from '../MeasureWeakMapCount/MeasureWeakMapCount
 export * as MeasureWeakRefCount from '../MeasureWeakRefCount/MeasureWeakRefCount.ts'
 export * as MeasureWeakSetCount from '../MeasureWeakSetCount/MeasureWeakSetCount.ts'
 export * as MeasureWebGl2RenderingContextCount from '../MeasureWebGl2RenderingContextCount/MeasureWebGl2RenderingContextCount.ts'
+export * as MeasureWebSocketCount from '../MeasureWebSocketCount/MeasureWebSocketCount.ts'
 export * as MeasureWidgetCount from '../MeasureWidgetCount/MeasureWidgetCount.ts'
 export * as MeasureWindowsHandles from '../MeasureWindowsHandles/MeasureWindowsHandles.ts'
 export * as MeasureWorkerCount from '../MeasureWorkerCount/MeasureWorkerCount.ts'

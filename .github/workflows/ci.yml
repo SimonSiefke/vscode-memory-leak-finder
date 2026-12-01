@@ -310,6 +310,8 @@ jobs:
             args: --measure gpu-canvas-context-count
           - name: image-bitmap-count
             args: --measure image-bitmap-count
+          - name: web-socket-count
+            args: --measure web-socket-count
           - name: webgl2-rendering-context-count
             args: --measure webgl2-rendering-context-count
           - name: iframe-count
@@ -734,6 +736,11 @@ jobs:
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
+          name: vscode-memory-leak-finder-results-linux-web-socket-count
+          path: ./vscode-memory-leak-finder-results-linux-web-socket-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
           name: vscode-memory-leak-finder-results-linux-webgl2-rendering-context-count
           path: ./vscode-memory-leak-finder-results-linux-webgl2-rendering-context-count
       - uses: actions/download-artifact@v8
@@ -875,6 +882,11 @@ jobs:
         continue-on-error: true
         with:
           name: vscode-memory-leak-finder-results-linux-weak-set-count
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-web-socket-count
       - name: Delete individual artifacts
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true
