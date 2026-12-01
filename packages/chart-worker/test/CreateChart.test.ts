@@ -456,3 +456,27 @@ test('paint events chart renders document paint groups, selector breakdowns, and
   expect(result).toContain('2.500 ms avg')
   expect(result).toContain('<title>div.slider 4x5 @ 1,2</title>')
 })
+
+test('cpu profile flame chart keeps axis tick labels below the subtitle', async () => {
+  const frame = {
+    colorKey: 'a',
+    depth: 0,
+    durationMs: 4,
+    hitCount: 1,
+    location: 'file:///a.js:1:1',
+    name: 'a',
+    selfTimeMs: 4,
+    startMs: 0,
+    totalTimeMs: 4,
+  }
+  for (const headerHeight of [undefined, 72]) {
+    const result = await createChart([frame], { headerHeight, rowHeight: 18, type: 'cpu-profile-flame-chart', width: 400 })
+    const subtitleY = Number(result.match(/<text x="\d+" y="(\d+)"[^>]*>Total time/)![1])
+    const tickYs = [...result.matchAll(/<text x="[\d.]+" y="([\d.]+)"[^>]*>[\d.]+ ms<\/text>/g)].map((match) => Number(match[1]))
+    expect(tickYs).toHaveLength(5)
+    for (const tickY of tickYs) {
+      // 11px tick labels need their top edge below the 12px subtitle baseline.
+      expect(tickY - 11).toBeGreaterThan(subtitleY)
+    }
+  }
+})
