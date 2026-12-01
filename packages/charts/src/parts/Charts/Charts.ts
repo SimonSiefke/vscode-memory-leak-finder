@@ -51,6 +51,7 @@ export * as ModuleResolution from '../CreateModuleResolutionChart/CreateModuleRe
 export * as MutationObserverCount from '../CreateMutationObserverCountChart/CreateMutationObserverCountChart.ts'
 export * as NamedArrayCountDifference from '../CreateNamedArrayCountDifferenceChart/CreateNamedArrayCountDifferenceChart.ts'
 export * as NamedFunctionCount3 from '../CreateNamedFunctionCountChart3/CreateNamedFunctionCountChart3.ts'
+export * as NativeContextCount from '../CreateNativeContextCountChart/CreateNativeContextCountChart.ts'
 export * as NumberCount from '../CreateNumberCountChart/CreateNumberCountChart.ts'
 export * as ObjectCount from '../CreateObjectCountChart/CreateObjectCountChart.ts'
 export * as ObjectShapeCount from '../CreateObjectShapeCountChart/CreateObjectShapeCountChart.ts'
