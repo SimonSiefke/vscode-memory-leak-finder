@@ -1,18 +1,18 @@
 import { expect, jest, test } from '@jest/globals'
-import * as MeasurePoolmon from '../src/parts/MeasurePoolmon/MeasurePoolmon.ts'
+import * as Poolmon from '../src/parts/Poolmon/Poolmon.ts'
 
-const createSnapshot = (raw: string, processes: readonly MeasurePoolmon.ProcessMemoryRow[] = []): MeasurePoolmon.PoolmonSnapshot => ({
+const createSnapshot = (raw: string, processes: readonly Poolmon.ProcessMemoryRow[] = []): Poolmon.PoolmonSnapshot => ({
   capturedAt: '2026-09-23T00:00:00.000Z',
   poolmonPath: 'poolmon.exe',
   pooltagPath: 'pooltag.txt',
   processError: '',
   processes,
   raw,
-  rows: MeasurePoolmon.parsePoolmonRows(raw),
+  rows: Poolmon.parsePoolmonRows(raw),
 })
 
 test('parsePoolmonRows parses pool tags and mapped drivers', () => {
-  const rows = MeasurePoolmon.parsePoolmonRows(`
+  const rows = Poolmon.parsePoolmonRows(`
  Tag  Type     Allocs            Frees               Diff            Bytes                 Per Alloc       Mapped_Driver
  ConT Nonp                3097               2409               688       42770432            62166        Unknown Driver
  Thre Nonp              180351             176602              3749       13179648              3515        [nt!ps - Thread objects]
@@ -43,7 +43,7 @@ test('parsePoolmonRows parses pool tags and mapped drivers', () => {
 })
 
 test('parseTasklist parses process memory rows', () => {
-  expect(MeasurePoolmon.parseTasklist('"Code.exe","1234","Console","1","1,024 K"\r\n"other.exe","42","Services","0","512 K"')).toEqual([
+  expect(Poolmon.parseTasklist('"Code.exe","1234","Console","1","1,024 K"\r\n"other.exe","42","Services","0","512 K"')).toEqual([
     { imageName: 'Code.exe', memoryKb: 1024, pid: 1234 },
     { imageName: 'other.exe', memoryKb: 512, pid: 42 },
   ])
@@ -53,7 +53,7 @@ test('compareSnapshots reports growing pool tags and process memory', () => {
   const before = createSnapshot(' Leak Nonp 10 8 2 65536 32768 [driver.sys - test]', [{ imageName: 'Code.exe', memoryKb: 1000, pid: 1234 }])
   const after = createSnapshot(' Leak Nonp 12 8 4 196608 49152 [driver.sys - test]', [{ imageName: 'Code.exe', memoryKb: 1400, pid: 1234 }])
 
-  const result = MeasurePoolmon.compareSnapshots(before, after)
+  const result = Poolmon.compareSnapshots(before, after)
 
   expect(result.isLeak).toBe(true)
   expect(result.pool.deltaBytes).toBe(131072)
@@ -85,17 +85,17 @@ const processIdentity = {
 test('parseProcessList preserves identities, Unicode and unavailable metadata', () => {
   const restricted = { ...processIdentity, pid: 42, createdAt: null, commandLine: null, executablePath: null, privateMemoryKb: null }
   const unicode = { ...processIdentity, commandLine: 'Code.exe --folder=日本語' }
-  expect(MeasurePoolmon.parseProcessList(JSON.stringify([unicode, restricted]))).toEqual([unicode, restricted])
-  expect(MeasurePoolmon.parseProcessList('\uFEFF' + JSON.stringify(processIdentity))).toEqual([processIdentity])
-  expect(MeasurePoolmon.parseProcessList('[]')).toEqual([])
-  expect(() => MeasurePoolmon.parseProcessList(JSON.stringify([{ ...processIdentity, memoryKb: null }]))).toThrow('Invalid process')
-  expect(() => MeasurePoolmon.parseProcessList('not json')).toThrow()
+  expect(Poolmon.parseProcessList(JSON.stringify([unicode, restricted]))).toEqual([unicode, restricted])
+  expect(Poolmon.parseProcessList('\uFEFF' + JSON.stringify(processIdentity))).toEqual([processIdentity])
+  expect(Poolmon.parseProcessList('[]')).toEqual([])
+  expect(() => Poolmon.parseProcessList(JSON.stringify([{ ...processIdentity, memoryKb: null }]))).toThrow('Invalid process')
+  expect(() => Poolmon.parseProcessList('not json')).toThrow()
 })
 
 test('compareSnapshots treats a reused PID as an exit and a new process', () => {
   const before = createSnapshot('', [processIdentity])
   const replacement = { ...processIdentity, createdAt: '2026-09-24T12:01:00.0000000Z', memoryKb: 2048 }
-  const result = MeasurePoolmon.compareSnapshots(before, createSnapshot('', [replacement]))
+  const result = Poolmon.compareSnapshots(before, createSnapshot('', [replacement]))
   expect(result.processMemoryRows).toEqual([
     expect.objectContaining({ createdAt: replacement.createdAt, beforeMemoryKb: 0, afterMemoryKb: 2048, status: 'started' }),
     expect.objectContaining({ createdAt: processIdentity.createdAt, beforeMemoryKb: 1024, afterMemoryKb: 0, status: 'exited' }),
@@ -109,7 +109,7 @@ test('compareSnapshots preserves unchanged working sets, private growth, and mor
     '',
     processes.map((row) => ({ ...row, privateMemoryKb: 768 })),
   )
-  const result = MeasurePoolmon.compareSnapshots(before, after)
+  const result = Poolmon.compareSnapshots(before, after)
   expect(result.processMemoryRows).toHaveLength(125)
   expect(result.processMemoryRows[0]).toMatchObject({ deltaMemoryKb: 0, deltaPrivateMemoryKb: 256, status: 'running' })
   expect(result.snapshots.before.processes).toHaveLength(125)
@@ -123,7 +123,7 @@ test('failed queries are reported without fabricating process starts or exits', 
     [healthy, failed],
     [failed, healthy],
   ]) {
-    const result = MeasurePoolmon.compareSnapshots(before, after)
+    const result = Poolmon.compareSnapshots(before, after)
     expect(result.processMemoryRows).toEqual([])
     expect(result.processSnapshotErrors).toEqual(['CIM query timed out'])
   }
@@ -132,7 +132,7 @@ test('failed queries are reported without fabricating process starts or exits', 
 test('idle comparisons retain the immediate result and show recovery against the baseline', () => {
   const before = createSnapshot('', [processIdentity])
   const after = createSnapshot('', [{ ...processIdentity, memoryKb: 2048 }])
-  const result = MeasurePoolmon.compareSnapshots(before, {
+  const result = Poolmon.compareSnapshots(before, {
     ...after,
     idleSnapshots: [{ idleSeconds: 5, elapsedMs: 5100, snapshot: before }],
   })
@@ -150,7 +150,7 @@ test('idle snapshot offsets are not cumulative and include actual collection tim
       await new Promise<void>((resolve) => setTimeout(resolve, 1000))
       return createSnapshot('')
     }
-    const pending = MeasurePoolmon.captureAfterSnapshots(capture, [5, 30, 60])
+    const pending = Poolmon.captureAfterSnapshots(capture, [5, 30, 60])
     await jest.advanceTimersByTimeAsync(62_000)
     const result = await pending
     expect(times).toEqual([0, 6000, 31000, 61000])
@@ -162,15 +162,15 @@ test('idle snapshot offsets are not cumulative and include actual collection tim
 
 test('idle snapshot scheduling can be disabled', async () => {
   const capture = jest.fn(async () => createSnapshot(''))
-  const result = await MeasurePoolmon.captureAfterSnapshots(capture, [])
+  const result = await Poolmon.captureAfterSnapshots(capture, [])
   expect(capture).toHaveBeenCalledTimes(1)
   expect(result.idleSnapshots).toEqual([])
 })
 
 test('idle delay configuration rejects invalid or unordered offsets', () => {
-  expect(MeasurePoolmon.parseIdleSeconds('5,30,60')).toEqual([5, 30, 60])
-  expect(MeasurePoolmon.parseIdleSeconds('0')).toEqual([])
+  expect(Poolmon.parseIdleSeconds('5,30,60')).toEqual([5, 30, 60])
+  expect(Poolmon.parseIdleSeconds('0')).toEqual([])
   for (const value of ['', '5,', '-1', '30,5', '5,5', '61', 'NaN', 'Infinity']) {
-    expect(() => MeasurePoolmon.parseIdleSeconds(value)).toThrow('POOLMON_IDLE_SECONDS')
+    expect(() => Poolmon.parseIdleSeconds(value)).toThrow('POOLMON_IDLE_SECONDS')
   }
 })

@@ -11,6 +11,8 @@ export const createChart = () => ({
   marginRight: 40,
   x: 'runIndex',
   xLabel: 'Scenario run (0 = baseline)',
+  xTickOffset: 0,
   y: 'value',
   yLabel: 'Renderer heap self-size (bytes)',
+  valueUnit: 'bytes',
 })

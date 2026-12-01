@@ -52,6 +52,15 @@ export const create = ({ expect, ideVersion, page, platform, VError }: CreatePar
         throw new VError(error, `Failed to execute command "${command}"`)
       }
     },
+    async fill(value: string) {
+      try {
+        const quickPickInput = await this.waitForInputVisible()
+        await quickPickInput.fill(value)
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to fill quick pick with ${value}`)
+      }
+    },
     async focusNext() {
       try {
         // TODO verify that aria active descendant has changed

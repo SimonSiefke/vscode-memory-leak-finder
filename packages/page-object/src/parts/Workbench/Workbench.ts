@@ -304,6 +304,9 @@ export const createWithDependencies = (
         waitForIdle: () => getNewWindowPage().waitForIdle(),
       })
     },
+    async refreshAfterNavigation(): Promise<void> {
+      await page.rebind(await page.refresh())
+    },
     async reload(): Promise<void> {
       let timer: ReturnType<typeof setTimeout> | undefined
       let onCleared: ((message: any) => void) | undefined
@@ -327,7 +330,7 @@ export const createWithDependencies = (
         const deadline = Date.now() + 30_000
         while (true) {
           try {
-            await page.rebind(await page.refresh())
+            await this.refreshAfterNavigation()
             await this.shouldBeVisible()
             return
           } catch (error) {
