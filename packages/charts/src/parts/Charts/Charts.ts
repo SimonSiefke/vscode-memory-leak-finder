@@ -34,6 +34,7 @@ export * as HeapSnapshotMemory from '../CreateHeapSnapshotMemoryChart/CreateHeap
 export * as HeapSnapshotMemoryOverview from '../CreateHeapSnapshotMemoryOverviewChart/CreateHeapSnapshotMemoryOverviewChart.ts'
 export * as FunctionCount from '../CreateFunctionCountChart/CreateFunctionCountChart.ts'
 export * as GpuCanvasContextCount from '../CreateGpuCanvasContextCountChart/CreateGpuCanvasContextCountChart.ts'
+export * as IdleCallbackCount from '../CreateIdleCallbackCountChart/CreateIdleCallbackCountChart.ts'
 export * as IframeCount from '../CreateIframeCountChart/CreateIframeCountChart.ts'
 export * as ImageBitmapCount from '../CreateImageBitmapCountChart/CreateImageBitmapCountChart.ts'
 export * as IntersectionObserverCount from '../CreateIntersectionObserverCountChart/CreateIntersectionObserverCountChart.ts'

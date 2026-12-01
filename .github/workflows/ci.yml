@@ -312,6 +312,8 @@ jobs:
             args: --measure image-bitmap-count
           - name: webgl2-rendering-context-count
             args: --measure webgl2-rendering-context-count
+          - name: idle-callback-count
+            args: --measure idle-callback-count
           - name: iframe-count
             args: --measure iframe-count
           - name: ipc-messages-from-start
@@ -739,6 +741,11 @@ jobs:
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
+          name: vscode-memory-leak-finder-results-linux-idle-callback-count
+          path: ./vscode-memory-leak-finder-results-linux-idle-callback-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
           name: vscode-memory-leak-finder-results-linux-iframe-count
           path: ./vscode-memory-leak-finder-results-linux-iframe-count
       - uses: actions/download-artifact@v8
@@ -1055,6 +1062,11 @@ jobs:
         continue-on-error: true
         with:
           name: vscode-memory-leak-finder-results-linux-image-bitmap-count
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-idle-callback-count
       - name: Delete individual artifacts
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true

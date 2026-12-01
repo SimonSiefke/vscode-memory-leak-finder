@@ -557,6 +557,16 @@ Besides the formatted `usedBefore`, `usedAfter`, `totalBefore` and `totalAfter` 
 
 On Node.js targets, for example with `--inspect-extensions`, `node.before` and `node.after` hold selected `v8.getHeapStatistics()` fields, including `number_of_detached_contexts` and `malloced_memory`, plus per-space `v8.getHeapSpaceStatistics()` sizes. `peak_malloced_memory` is a lifetime peak of the process, not a peak for the measured interval. `node` is `null` for renderer targets and whenever these statistics are unavailable.
 
+### IdleCallbackCount
+
+Wraps `requestIdleCallback` and `cancelIdleCallback` in the renderer during a test and reports how many idle callbacks were requested, completed and cancelled, plus how many are still pending. Before reading, the measure waits for one idle period so callbacks that are only waiting for the next idle period can run. A callback that keeps rescheduling itself and is never cancelled stays pending and is reported as a leak. The original functions are restored after each run.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure idle-callback-count --only base
+```
+
+Linux CI collects this measure and publishes `idle-callback-count.svg` on the main GitHub Pages charts page.
+
 ### InstanceCounts
 
 Measures the number of instances of each class.
