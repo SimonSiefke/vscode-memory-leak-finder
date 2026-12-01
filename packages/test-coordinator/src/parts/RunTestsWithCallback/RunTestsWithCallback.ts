@@ -41,6 +41,12 @@ interface WorkerMap {
   webSocketUrl: string
 }
 
+const agentsFixtures = new Map<string, { build?: string; platform?: string; minimumMinor?: number }>([
+  ['agents-window-chat-terminal-lifecycle', { build: 'insiders:d9cccddf6b34357c58b5bbfb60ea03d4c4d1df65', platform: 'linux' }],
+  ['agents-window-inbox-canvas-subscriptions', { build: '1.145.0' }],
+  ['agents-window-inbox-mode-triage', { minimumMinor: 148 }],
+])
+
 const WorkerDisposeTimeout = 10_000
 
 const disposeWorker = async (name: string, rpc: Rpc): Promise<void> => {
@@ -353,7 +359,6 @@ export const runTestsWithCallback = async ({
       }
     }
     const initialStart = Time.now()
-    const first = formattedPaths[0]
     await callback(TestWorkerEventType.HandleInitializing)
 
     const preparedVscodePath =
@@ -382,7 +387,27 @@ export const runTestsWithCallback = async ({
 
     const testStart = getTimeStamp()
     await callback(TestWorkerEventType.TestsStarting, total)
-    await callback(TestWorkerEventType.TestRunning, first.absolutePath, first.relativeDirname, first.dirent, /* isFirst */ true)
+
+    const agentsBuild = vscodePath || (insidersCommit ? `insiders:${insidersCommit}` : commit || process.env.VSCODE_PATH || vscodeVersion)
+    const stableVersion = /^(\d+)\.(\d+)\.\d+$/.exec(agentsBuild)
+    const runnablePaths: typeof formattedPaths = []
+    for (const test of formattedPaths) {
+      const { absolutePath, dirent, relativeDirname } = test
+      const name = GetProxyTestFolderName.getProxyTestFolderName(absolutePath)
+      const fixture = launchAgentWindow ? agentsFixtures.get(name) : undefined
+      const focused = filterValue === name || filterValue === dirent
+      const incompatible =
+        (fixture?.build && fixture.build !== agentsBuild) ||
+        (fixture?.platform && fixture.platform !== platform) ||
+        (fixture?.minimumMinor && stableVersion?.[1] === '1' && Number(stableVersion[2]) < fixture.minimumMinor)
+      if (incompatible && !focused && !runSkippedTestsAnyway) {
+        await callback(TestWorkerEventType.TestRunning, absolutePath, relativeDirname, dirent, /* isFirst */ true)
+        await callback(TestWorkerEventType.TestSkipped, absolutePath, relativeDirname, dirent, 0)
+        skipped++
+      } else {
+        runnablePaths.push(test)
+      }
+    }
 
     let workers: WorkerMap = {
       devtoolsWebSocketUrl: '',
@@ -397,15 +422,13 @@ export const runTestsWithCallback = async ({
 
     const startupMeasureInfo = StartupMeasure.getStartupMeasureInfo(measure)
     if (startupMeasureInfo && startupRuns > 1) {
-      for (let i = 0; i < formattedPaths.length; i++) {
-        const formattedPath = formattedPaths[i]
+      for (let i = 0; i < runnablePaths.length; i++) {
+        const formattedPath = runnablePaths[i]
         const { absolutePath, dirent, relativeDirname, relativePath } = formattedPath
         const proxyTestFolderName = GetProxyTestFolderName.getProxyTestFolderName(absolutePath)
         const forceRun = runSkippedTestsAnyway || dirent === `${filterValue}.js`
         const start = i === 0 ? initialStart : Time.now()
-        if (i !== 0) {
-          await callback(TestWorkerEventType.TestRunning, absolutePath, relativeDirname, dirent, /* isFirst */ true)
-        }
+        await callback(TestWorkerEventType.TestRunning, absolutePath, relativeDirname, dirent, /* isFirst */ true)
         let wasOriginallySkipped = false
         try {
           const samples: any[] = []
@@ -594,14 +617,19 @@ export const runTestsWithCallback = async ({
 
     let restartAfterFailure = false
     let stopAfterCrash = false
-    for (let i = 0; i < formattedPaths.length; i++) {
+    let activeAgentsFixture = ''
+    for (let i = 0; i < runnablePaths.length; i++) {
       if (stopAfterCrash) break
-      const formattedPath = formattedPaths[i]
+      const formattedPath = runnablePaths[i]
       const { absolutePath, dirent, relativeDirname, relativePath } = formattedPath
       const proxyTestFolderName = GetProxyTestFolderName.getProxyTestFolderName(absolutePath)
       const forceRun = runSkippedTestsAnyway || dirent === `${filterValue}.js`
 
-      const needsSetup = i === 0 || restartBetween || restartAfterFailure
+      await callback(TestWorkerEventType.TestRunning, absolutePath, relativeDirname, dirent, /* isFirst */ true)
+
+      // These scenarios apply their mock settings and install fixtures before VS Code starts.
+      const agentsFixture = launchAgentWindow && useProxyMock && agentsFixtures.has(proxyTestFolderName) ? proxyTestFolderName : ''
+      const needsSetup = i === 0 || restartBetween || restartAfterFailure || agentsFixture !== activeAgentsFixture
 
       if (needsSetup) {
         if (i > 0 && recordVideo) {
@@ -665,6 +693,7 @@ export const runTestsWithCallback = async ({
           webSocketUrl,
         }
         restartAfterFailure = false
+        activeAgentsFixture = agentsFixture
       }
 
       if (enableProxy) {
@@ -674,9 +703,6 @@ export const runTestsWithCallback = async ({
       const { testWorkerRpc, videoRpc } = workers
 
       let wasOriginallySkipped = false
-      if (i !== 0) {
-        await callback(TestWorkerEventType.TestRunning, absolutePath, relativeDirname, dirent, /* isFirst */ true)
-      }
 
       const start = i === 0 ? initialStart : Time.now()
       try {
@@ -936,7 +962,7 @@ export const runTestsWithCallback = async ({
     }
     const end = Time.now()
     const duration = end - testStart
-    if (recordVideo) {
+    if (recordVideo && runnablePaths.length) {
       await VideoRecording.finalize(workers.videoRpc)
     }
     // TODO when in watch mode, dispose all workers except initialization worker to keep the application running

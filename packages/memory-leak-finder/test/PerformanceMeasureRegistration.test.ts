@@ -5,6 +5,8 @@ test('registers performance measures with kebab-case and camelCase names', () =>
   const module = loadMemoryLeakFinder()
   expect(getMeasure(module, 'forced-layout-count').id).toBe('forcedLayoutCount')
   expect(getMeasure(module, 'forcedLayoutCount').id).toBe('forcedLayoutCount')
+  expect(getMeasure(module, 'module-loading').id).toBe('moduleLoading')
+  expect(getMeasure(module, 'moduleLoading').id).toBe('moduleLoading')
   expect(getMeasure(module, 'script-compilation-evaluation').id).toBe('scriptCompilationEvaluation')
   expect(getMeasure(module, 'scriptCompilationEvaluation').id).toBe('scriptCompilationEvaluation')
   expect(getMeasure(module, 'synchronous-dom-read-count-with-stack-traces').id).toBe('synchronousDomReadCountWithStackTraces')

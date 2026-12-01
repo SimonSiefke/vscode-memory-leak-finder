@@ -598,6 +598,14 @@ Measures the total number of MediaQueryLists.
 node packages/cli/bin/test.js --cwd packages/e2e  --check-leaks --measure-after --measure media-query-list-count --only base
 ```
 
+### Module loading
+
+See [the module-loading measure](packages/docs/site/measures/module-loading.md) for coverage, result fields, and limitations.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after --measure-node --measure module-loading --only base
+```
+
 ### Module resolution lookups
 
 See [the module-resolution-lookups measure](packages/docs/site/measures/module-resolution-lookups.md) for coverage, result fields, and limitations.
@@ -1058,15 +1066,18 @@ Use [`--measure trackedAllocationBytes`](packages/docs/site/measures/tracked-all
 
 ## Agents window e2e tests
 
-Run the native VS Code Agents window suite with a build that supports `--agents`:
+Run the native VS Code Agents window suite with the default VS Code build.
 
 ```sh
-npm run e2e:agents -- --vscode-path /path/to/vscode/scripts/code.sh
+npm run e2e:agents
 ```
 
+Use `--vscode-path /path/to/vscode/scripts/code.sh` to test a local build that supports `--agents`.
 On Linux without a desktop display, prefix the command with `xvfb-run -a`.
 Use `--only agents-window-send-message` to select a scenario, or `--runs 5`
-to repeat it. The suite covers startup with only one Agents window, new chat
+to repeat it. Whole-suite runs skip regressions pinned to a different build.
+See the [Agents scenarios README](packages/agents-e2e/README.md) for the pinned commands.
+The suite covers startup with only one Agents window, new chat
 and draft input, sending a message and a follow-up, reopening a saved chat,
 and deleting active and inactive chats. Each completed chat is deleted so
 repeated memory measurements do not accumulate conversation history.

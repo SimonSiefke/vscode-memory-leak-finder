@@ -14,7 +14,7 @@
     "tunnel": "cloudflared tunnel --url http://localhost:3000"
   },
   "devDependencies": {
-    "nock": "^15.0.6",
+    "nock": "^15.0.7",
     "smee-client": "^5.0.0"
   },
   "dependencies": {

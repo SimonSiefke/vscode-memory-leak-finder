@@ -1,5 +1,12 @@
 # Agents window regression scenarios
 
+Run `npm run e2e:agents` from the repository root. Whole-suite runs skip the
+canvas and terminal lifecycle scenarios unless the selected version matches their
+pins, and skip Inbox triage on stable releases older than 1.148. Pass the full
+scenario name to `--only` to run it against a specific local or packaged build.
+
+## Inbox canvas subscriptions
+
 The Inbox canvas subscription scenario uses the real agent host, bundled SDK,
 renderer and native canvas presentation. Its SDK extension serves a loopback-only
 HTML page. The existing HTTP fixture supplies model metadata and text responses;
@@ -51,8 +58,8 @@ to delete every conversation on failure as well as success. The launcher restore
 settings and removes its SDK extension; the SDK owns the extension processes and
 their loopback servers.
 
-The UI selectors and canvas protocol target VS Code 1.145.0. Other versions must
-pass the readiness assertions rather than silently skipping unsupported paths.
+The UI selectors and canvas protocol target VS Code 1.145.0. When selected with
+`--only`, the scenario runs its readiness assertions on the requested build.
 CI keeps this scenario pinned to 1.145.0 because VS Code 1.146 changes the Inbox
 UI and no longer exposes the notification list this scenario exercises.
 
@@ -86,3 +93,13 @@ reader passes that reversal, so the retained-reader fixture is essential.
 This validates canvas subscription gating, including its session/chat observation
 path. It does not assert that unrelated consumers release every session/chat
 channel, or substitute for a general heap-retention measurement.
+
+## Chat window terminal lifecycle
+
+This scenario uses Linux `/proc` to track the fixture shells. Run it with the
+same VS Code Insiders commit used by CI.
+
+```sh
+npm run e2e:agents -- --only agents-window-chat-terminal-lifecycle.ts \
+  --vscode-version insiders:d9cccddf6b34357c58b5bbfb60ea03d4c4d1df65 --runs 2
+```
