@@ -53,6 +53,18 @@ test('ci runs promises-with-stack-trace in two shards and downloads both results
   expect(workflow).toContain('name: vscode-memory-leak-finder-results-linux-promises-with-stack-trace-shard-2')
 })
 
+test('ci measures font face count and downloads and deletes the results for Pages charts', async () => {
+  const workflow = await readFile(getWorkflowPath(), 'utf8')
+
+  expect(workflow).toContain(`          - name: font-face-count
+            args: --measure font-face-count`)
+  expect(workflow).toContain('path: ./vscode-memory-leak-finder-results-linux-font-face-count')
+  expect(workflow).toContain(`        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-font-face-count`)
+})
+
 test('ci measures frontend object URLs for 37 runs and downloads the results for Pages', async () => {
   const workflow = await readFile(getWorkflowPath(), 'utf8')
 
