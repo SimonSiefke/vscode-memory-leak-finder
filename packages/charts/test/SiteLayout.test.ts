@@ -21,7 +21,7 @@ test('every report can reach every available page, including from nested paths a
     for (const page of pages) {
       const html = await readFile(join(root, page), 'utf8')
       const document = new JSDOM(html, { url: `https://example.com/repository/${page}` }).window.document
-      const expectedTitle = page === pages[2] ? 'Nested & "report"' : 'Report'
+      const expectedTitle = page === 'index.html' ? 'Charts' : page === pages[2] ? 'Nested & "report"' : 'Report'
       expect(document.title).toBe(`${expectedTitle} | VScode Memory Leak Finder`)
       expect(document.title.match(/\| VScode Memory Leak Finder/g)).toHaveLength(1)
       const links = [...document.querySelectorAll<HTMLAnchorElement>('.SiteMenu nav a')]
