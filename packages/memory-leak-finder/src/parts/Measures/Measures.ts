@@ -7,6 +7,7 @@ export * as MeasureArrayBufferBytes from '../MeasureArrayBufferBytes/MeasureArra
 export * as MeasureArrayCount from '../MeasureArrayCount/MeasureArrayCount.ts'
 export * as MeasureArrayElementCount from '../MeasureArrayElementCount/MeasureArrayElementCount.ts'
 export * as MeasureAttachedDomNodeCount from '../MeasureAttachedDomNodeCount/MeasureAttachedDomNodeCount.ts'
+export * as MeasureAudioContextCount from '../MeasureAudioContextCount/MeasureAudioContextCount.ts'
 export * as MeasureBlobCount from '../MeasureBlobCount/MeasureBlobCount.ts'
 export * as MeasureBooleanCount from '../MeasureBooleanCount/MeasureBooleanCount.ts'
 export * as MeasureBrowserPerformanceCounters from '../MeasureBrowserPerformanceCounters/MeasureBrowserPerformanceCounters.ts'
