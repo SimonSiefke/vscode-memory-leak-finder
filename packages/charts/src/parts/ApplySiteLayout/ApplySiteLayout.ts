@@ -5,6 +5,7 @@ import * as Root from '../Root/Root.ts'
 
 const siteUrl = 'https://simonsiefke.github.io/vscode-memory-leak-finder/'
 const titleSuffix = ' | VScode Memory Leak Finder'
+const homeTitle = 'Charts'
 const pageUrl = (page: string): string =>
   siteUrl +
   page
@@ -64,7 +65,8 @@ export const applySiteLayout = async (basePath = join(Root.root, '.vscode-charts
     // The generator owns these documents; keeping this pass idempotent is useful for local previews.
     if (html.includes('class="SiteHeader"')) continue
     html = html.replace(/<title>([\s\S]*?)<\/title>/, (_match, title: string) => {
-      const pageTitle = title.replace(/(?:\s*\|\s*VScode Memory Leak Finder)+$/, '')
+      // The suffix already names the project, so the home page only needs to say what it lists.
+      const pageTitle = page === 'index.html' ? homeTitle : title.replace(/(?:\s*\|\s*VScode Memory Leak Finder)+$/, '')
       return `<title>${pageTitle}${titleSuffix}</title>`
     })
     const description =

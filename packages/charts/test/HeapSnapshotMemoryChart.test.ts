@@ -49,3 +49,12 @@ test('heap snapshot memory chart labels its run axis and byte units', () => {
     }),
   )
 })
+
+test('heap snapshot memory chart labels points in bytes from a zero-based baseline', () => {
+  expect(CreateHeapSnapshotMemoryChart.createChart()).toEqual(
+    expect.objectContaining({
+      valueUnit: 'bytes',
+      xTickOffset: 0,
+    }),
+  )
+})

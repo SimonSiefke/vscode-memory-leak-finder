@@ -179,8 +179,14 @@ jobs:
         timeout-minutes: 3
         run: |
           node --input-type=module -e "
-            import { start } from './packages/memory-leak-finder/src/parts/MeasurePoolmon/MeasurePoolmon.ts';
-            const snapshot = await start({ poolmonPath: process.env.POOLMON_PATH, pooltagPath: '' });
+            import { create, start, releaseResources } from './packages/memory-leak-finder/src/parts/MeasurePoolmon/MeasurePoolmon.ts';
+            const [state] = create();
+            let snapshot;
+            try {
+              snapshot = await start(state);
+            } finally {
+              await releaseResources(state);
+            }
             if (snapshot.rows.length === 0) throw new Error('PoolMon snapshot contains no pool tags');
             if (snapshot.processError) throw new Error(snapshot.processError);
             const self = snapshot.processes.find(row => row.pid === process.pid);
