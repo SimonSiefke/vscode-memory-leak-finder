@@ -1,8 +1,13 @@
 import type { Dynamic } from '../Types/Types.ts'
 import type { Session } from '../Session/Session.ts'
+import {
+  compareInV8SpecificMeasuresWorker,
+  createLazyV8SpecificMeasuresWorker,
+  getV8SpecificMeasureSummary,
+  type V8SpecificMeasuresWorker,
+} from '../LaunchV8SpecificMeasuresWorker/LaunchV8SpecificMeasuresWorker.ts'
 import * as DevtoolsEventType from '../DevtoolsEventType/DevtoolsEventType.ts'
 import * as ForceGarbageCollection from '../ForceGarbageCollection/ForceGarbageCollection.ts'
-import * as GcStatistics from '../GcStatistics/GcStatistics.ts'
 import * as GetHeapUsage from '../GetHeapUsage/GetHeapUsage.ts'
 import * as MeasureId from '../MeasureId/MeasureId.ts'
 import * as TargetId from '../TargetId/TargetId.ts'
@@ -13,6 +18,11 @@ interface TraceState {
   dataLossOccurred: boolean
   dispose: () => void
   events: Dynamic[]
+}
+
+interface GcStatisticsState {
+  trace: TraceState
+  readonly worker: V8SpecificMeasuresWorker
 }
 
 export const id = MeasureId.GcStatistics
@@ -99,55 +109,52 @@ const getFinalHeapStatistics = async (session: Session): Promise<{ readonly garb
 }
 
 export const create = (session: Session) => {
-  const state = {
+  const state: GcStatisticsState = {
     trace: emptyTraceState(),
+    worker: createLazyV8SpecificMeasuresWorker(),
   }
   return [session, state]
 }
 
-export const start = async (session: Session, state: { trace: TraceState }) => {
+export const start = async (session: Session, state: GcStatisticsState) => {
   state.trace = createTraceState(session)
   await DevtoolsProtocolTracing.start(session, getTraceOptions())
   return {
     dataLossOccurred: false,
-    metrics: GcStatistics.getGcStatistics([], 0, 0),
+    metrics: await state.worker.invoke('GcStatistics.getGcStatistics', [], 0, 0),
     rawEvents: [],
   }
 }
 
-export const stop = async (session: Session, state: { trace: TraceState }) => {
+export const stop = async (session: Session, state: GcStatisticsState) => {
   await DevtoolsProtocolTracing.end(session, {})
   await state.trace.complete
   const finalHeapStatistics = await getFinalHeapStatistics(session)
   return {
     dataLossOccurred: state.trace.dataLossOccurred,
-    metrics: GcStatistics.getGcStatistics(state.trace.events, finalHeapStatistics.usedHeapBytes, finalHeapStatistics.garbageBytes),
+    metrics: await state.worker.invoke(
+      'GcStatistics.getGcStatistics',
+      state.trace.events,
+      finalHeapStatistics.usedHeapBytes,
+      finalHeapStatistics.garbageBytes,
+    ),
     rawEvents: state.trace.events,
   }
 }
 
-export const releaseResources = async (_session: Session, state: { trace: TraceState }) => {
+export const releaseResources = async (_session: Session, state: GcStatisticsState) => {
   state.trace.dispose()
+  await state.worker[Symbol.asyncDispose]()
 }
 
 export const compare = (before: Dynamic, after: Dynamic) => {
-  const metrics = after.metrics
-  const rows = GcStatistics.toGcStatisticsRows(metrics)
-  return {
-    isLeak: false,
-    metrics,
-    raw: {
-      after,
-      before,
-    },
-    rows,
-  }
+  return compareInV8SpecificMeasuresWorker('GcStatistics.compare', before, after)
 }
 
 export const isLeak = () => {
   return false
 }
 
-export const summary = ({ rows }: Dynamic) => {
-  return GcStatistics.formatGcStatisticsSummary(rows || [])
+export const summary = (result: Dynamic) => {
+  return getV8SpecificMeasureSummary(result)
 }
