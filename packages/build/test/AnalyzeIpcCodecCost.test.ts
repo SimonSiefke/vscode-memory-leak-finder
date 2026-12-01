@@ -57,6 +57,8 @@ test('classifyFrame recognizes codec and transport frames', () => {
   expect(classifyFrame(frame('onPromise', ipc))).toBeUndefined()
   expect(classifyFrame(frame('transformStructuredCloneData', ipc))).toBe('channel.serialize')
   expect(classifyFrame(frame('deserializeStructuredCloneMessage', ipc))).toBe('channel.deserialize')
+  expect(classifyFrame(frame('encodeStructuredCloneBody', ipc))).toBe('channel.serialize')
+  expect(classifyFrame(frame('decodeStructuredCloneBody', ipc))).toBe('channel.deserialize')
   expect(classifyFrame(frame('_serializeReplyOKJSON', rpc))).toBe('rpc.serialize')
   expect(classifyFrame(frame('parseJsonAndRestoreBufferRefs', rpc))).toBe('rpc.deserialize')
   expect(classifyFrame(frame('_receiveOneMessage', rpc))).toBeUndefined()

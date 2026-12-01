@@ -92,13 +92,22 @@ export const classifyFrame = (frame: CallFrame): BucketId | undefined => {
       functionName === 'createOneByteBuffer' ||
       functionName === 'writeInt32VQL' ||
       // structured-clone transport (microsoft/vscode#330439): JS graph walk before the native clone
-      functionName === 'transformStructuredCloneData'
+      functionName === 'transformStructuredCloneData' ||
+      // structured-clone transport without a walk (SimonSiefke/vscode perf/ipc-structured-clone)
+      functionName === 'encodeStructuredCloneBody' ||
+      functionName === 'encodeBufferMessage' ||
+      functionName === 'toExactBytes'
     ) {
       return 'channel.serialize'
     }
     // deserializeStructuredCloneMessage is outermost on the receive path, so its
     // nested transformStructuredCloneData calls count as decode.
-    if (functionName === 'deserialize' || functionName === 'readIntVQL' || functionName === 'deserializeStructuredCloneMessage') {
+    if (
+      functionName === 'deserialize' ||
+      functionName === 'readIntVQL' ||
+      functionName === 'deserializeStructuredCloneMessage' ||
+      functionName === 'decodeStructuredCloneBody'
+    ) {
       return 'channel.deserialize'
     }
     return undefined
