@@ -118,6 +118,10 @@ export const DomDebuggerGetEventListeners = 'DOMDebugger.getEventListeners'
 
 export const RuntimeReleaseObjectGroup = 'Runtime.releaseObjectGroup'
 
+export const LayerTreeEnable = 'LayerTree.enable'
+
+export const LayerTreeDisable = 'LayerTree.disable'
+
 export const MemoryGetDomCounters = 'Memory.getDOMCounters'
 
 export const MemoryGetSamplingProfile = 'Memory.getSamplingProfile'
