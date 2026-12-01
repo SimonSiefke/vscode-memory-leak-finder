@@ -480,3 +480,33 @@ test('cpu profile flame chart keeps axis tick labels below the subtitle', async 
     }
   }
 })
+
+test('byte line charts label the baseline size and later growth instead of milliseconds', async () => {
+  const result = await createChart(
+    [
+      { runIndex: 0, value: 120_000_000 },
+      { runIndex: 1, value: 121_400_000 },
+      { runIndex: 2, value: 119_999_488 },
+    ],
+    { type: 'line-chart', valueUnit: 'bytes', x: 'runIndex', xTickOffset: 0, y: 'value' },
+  )
+  expect(result).not.toContain(' ms<')
+  expect(result).toContain('>114.44 MiB<')
+  expect(result).toContain('>+1.34 MiB<')
+  expect(result).toContain('>-512 B<')
+  expect(result).toMatch(/>0<\/text>/)
+})
+
+test('millisecond line charts keep their labels and one-based run ticks', async () => {
+  const result = await createChart(
+    [
+      { runIndex: 0, value: 1.5 },
+      { runIndex: 1, value: 2.25 },
+    ],
+    { type: 'line-chart', x: 'runIndex', y: 'value' },
+  )
+  expect(result).toContain('>1.5 ms<')
+  expect(result).toContain('>2.25 ms<')
+  expect(result).toMatch(/>1<\/text>/)
+  expect(result).not.toMatch(/>0<\/text>/)
+})

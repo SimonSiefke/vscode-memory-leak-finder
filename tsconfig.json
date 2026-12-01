@@ -45,6 +45,7 @@
     { "path": "./packages/large-benchmark" },
     { "path": "./packages/video-recording-worker" },
     { "path": "./packages/visualizations" },
-    { "path": "./packages/websites-e2e" }
+    { "path": "./packages/websites-e2e" },
+    { "path": "./packages/windows-specific-measures" }
   ]
 }
