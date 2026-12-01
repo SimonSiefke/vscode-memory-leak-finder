@@ -309,6 +309,16 @@ Bytes are the union of the retained sizes of dead variable values, with overlapp
 
 The context classification is adapted from [Chrome DevTools ContextAnalyzer](https://github.com/ChromeDevTools/devtools-frontend/blob/main/front_end/entrypoints/heap_snapshot_worker/ContextAnalyzer.ts), under its BSD license.
 
+### AnimationCount
+
+Counts live Web Animations in the renderer with `document.getAnimations()`: CSS animations, CSS transitions and `element.animate()` animations, including those targeting elements inside shadow trees. Infinite or never-cancelled animations keep their target elements and keyframe effects alive, so a growing count points at animations that are started but never stopped. Reports 0 when the page has no `document` or the API is unavailable.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure animation-count
+```
+
+Linux CI collects this measure and publishes `animation-count.svg` on the main GitHub Pages charts page.
+
 ### ArrayCount
 
 Measures the total number of arrays.
