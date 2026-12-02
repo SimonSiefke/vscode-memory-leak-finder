@@ -53,6 +53,14 @@ test('ci runs promises-with-stack-trace in two shards and downloads both results
   expect(workflow).toContain('name: vscode-memory-leak-finder-results-linux-promises-with-stack-trace-shard-2')
 })
 
+test('ci measures broadcast channel counts, downloads the results for Pages and deletes the artifact', async () => {
+  const workflow = await readFile(getWorkflowPath(), 'utf8')
+
+  expect(workflow).toContain('args: --measure broadcast-channel-count\n')
+  expect(workflow).toContain('path: ./vscode-memory-leak-finder-results-linux-broadcast-channel-count')
+  expect(workflow.split('name: vscode-memory-leak-finder-results-linux-broadcast-channel-count\n')).toHaveLength(3)
+})
+
 test('ci measures frontend object URLs for 37 runs and downloads the results for Pages', async () => {
   const workflow = await readFile(getWorkflowPath(), 'utf8')
 

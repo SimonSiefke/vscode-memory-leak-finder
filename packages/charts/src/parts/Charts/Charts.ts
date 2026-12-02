@@ -7,6 +7,7 @@ export * as ArrayBufferBytes from '../CreateArrayBufferBytesChart/CreateArrayBuf
 export * as ArrayCount from '../CreateArrayCountChart/CreateArrayCountChart.ts'
 export * as ArrayElementCount from '../CreateArrayElementCountChart/CreateArrayElementCountChart.ts'
 export * as AttachedDomNodeCount from '../CreateAttachedDomNodeCountChart/CreateAttachedDomNodeCountChart.ts'
+export * as BroadcastChannelCount from '../CreateBroadcastChannelCountChart/CreateBroadcastChannelCountChart.ts'
 export * as BrowserPerformanceCounters from '../CreateBrowserPerformanceCountersChart/CreateBrowserPerformanceCountersChart.ts'
 export * as CanvasCount from '../CreateCanvasCountChart/CreateCanvasCountChart.ts'
 export * as CanvasRenderingContext2dCount from '../CreateCanvasRenderingContext2dCountChart/CreateCanvasRenderingContext2dCountChart.ts'
