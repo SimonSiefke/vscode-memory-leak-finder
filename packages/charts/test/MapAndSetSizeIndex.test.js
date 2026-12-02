@@ -18,7 +18,7 @@ test('writes Map and Set size charts into their dedicated detail page directory'
 test('links the detail page from the overview without adding Map/Set comparison charts to it', () => {
   const html = getOverviewHtml(['heap-size.svg', 'styles.css'], true, false)
 
-  expect(html).toContain('<img class="ChartImage" src="./heap-size.svg" alt="heap-size.svg">')
+  expect(html).toContain('<img class="ChartImage" src="./heap-size.svg" alt="Heap size chart">')
   expect(html).toContain('<a href="./map-and-set-size/index.html">Map and Set size charts</a>')
   expect(html).not.toContain('Before iterations')
   expect(html).not.toContain('main-map-size-before-after.svg')
