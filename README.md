@@ -770,6 +770,16 @@ Measures the total number of WeakSets.
 node packages/cli/bin/test.js --cwd packages/e2e  --check-leaks --measure-after --measure weak-set-count --only base
 ```
 
+### WebSocketCount
+
+Measures the number of live `WebSocket` instances that are not closed (`readyState` other than `CLOSED`) in the inspected page, Node.js process, or worker. Sockets that are still connecting, open, or closing count; closed sockets do not, because a closed socket no longer holds a connection, and a retained closed object shows up in the instance-count measures instead. The native `readyState` getter is used, so application-defined getters never run; prototypes and other non-socket objects are skipped. Targets without a global `WebSocket` (Node.js before 22) report `0`. Temporary inspector references are released after each reading. A rising count after repeated scenarios points to sockets that are opened but never closed.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after --measure web-socket-count --only base
+```
+
+Linux CI collects this measure and publishes `web-socket-count.svg` on the main GitHub Pages charts page.
+
 ### WindowCount
 
 Measures the total number of Windows.

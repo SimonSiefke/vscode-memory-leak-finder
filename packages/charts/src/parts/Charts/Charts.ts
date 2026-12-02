@@ -83,5 +83,6 @@ export * as WeakMapCount from '../CreateWeakMapCountChart/CreateWeakMapCountChar
 export * as WeakRefCount from '../CreateWeakRefCountChart/CreateWeakRefCountChart.ts'
 export * as WeakSetCount from '../CreateWeakSetCountChart/CreateWeakSetCountChart.ts'
 export * as Webgl2RenderingContextCount from '../CreateWebgl2RenderingContextCountChart/CreateWebgl2RenderingContextCountChart.ts'
+export * as WebSocketCount from '../CreateWebSocketCountChart/CreateWebSocketCountChart.ts'
 export * as WindowsHandles from '../CreateWindowsHandlesChart/CreateWindowsHandlesChart.ts'
 export * as WorkerCount from '../CreateWorkerCountChart/CreateWorkerCountChart.ts'
