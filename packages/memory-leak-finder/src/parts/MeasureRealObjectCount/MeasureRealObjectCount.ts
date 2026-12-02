@@ -6,7 +6,7 @@ import * as MeasureId from '../MeasureId/MeasureId.ts'
 import * as ObjectGroupId from '../ObjectGroupId/ObjectGroupId.ts'
 import * as TargetId from '../TargetId/TargetId.ts'
 
-export const id = MeasureId.ObjectCount
+export const id = MeasureId.RealObjectCount
 
 export const targets = [TargetId.Browser, TargetId.Node, TargetId.Worker]
 
