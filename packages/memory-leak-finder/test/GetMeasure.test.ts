@@ -160,3 +160,35 @@ test('getMeasure resolves retained substrings public measure id', () => {
 test.each(['trackedAllocationBytes', 'tracked-allocation-bytes'])('getMeasure resolves %s', (id) => {
   expect(GetMeasure.getMeasure({ Measures }, id)).toBe(Measures.MeasureTrackedAllocationBytes)
 })
+
+test('getMeasure resolves dom node count public measure id', () => {
+  expect(GetMeasure.getMeasure({ Measures }, 'dom-node-count')).toBe(Measures.MeasureDomNodeCount)
+})
+
+test('getMeasure resolves detached dom node count public measure id', () => {
+  expect(GetMeasure.getMeasure({ Measures }, 'detached-dom-node-count')).toBe(Measures.MeasureDetachedDomNodeCount)
+})
+
+test('measure ids are unique', () => {
+  const seen = new Map<string, string>()
+  const duplicates: string[] = []
+  for (const [exportName, measure] of Object.entries(Measures)) {
+    const { id } = measure as { id: string }
+    const existing = seen.get(id)
+    if (existing) {
+      duplicates.push(`${id}: ${existing}, ${exportName}`)
+    } else {
+      seen.set(id, exportName)
+    }
+  }
+  expect(duplicates).toEqual([])
+})
+
+test.each([
+  ['real-object-count', 'MeasureRealObjectCount'],
+  ['object-count', 'MeasureObjectCount'],
+  ['url-count', 'MeasureUrlCount'],
+  ['canvas-count', 'MeasureCanvasCount'],
+] as const)('getMeasure resolves %s to %s', (id, exportName) => {
+  expect(GetMeasure.getMeasure({ Measures }, id)).toBe(Measures[exportName])
+})

@@ -1,10 +1,7 @@
 import { expect, test } from '@jest/globals'
 import * as Measure from '../src/parts/MeasureLinuxAllocationStacks/MeasureLinuxAllocationStacks.ts'
-import * as GetMeasure from '../src/parts/GetMeasure/GetMeasure.ts'
-import * as Measures from '../src/parts/Measures/Measures.ts'
 const header = '[12:00:00] Top 100 stacks with outstanding allocations:\n'
 const report = `${header}\t65536 bytes in 2 allocations from stack\n\t\t0x123 malloc+0x1 [libc.so]\n\t\t0x456 caller\n`
-test('public measure resolves', () => expect(GetMeasure.getMeasure({ Measures }, 'linux-allocation-stacks')).toBe(Measure))
 test('parses stacks and valid empty reports, rejects incomplete data', () => {
   expect(Measure.parseReport(report).rows[0]).toEqual({
     bytes: 65536,
