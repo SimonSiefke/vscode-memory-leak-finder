@@ -154,6 +154,7 @@ export * as MeasurePromisesWithStackTrace from '../MeasurePromisesWithStackTrace
 export * as MeasureProxyCount from '../MeasureProxyCount/MeasureProxyCount.ts'
 export * as MeasureRealObjectCount from '../MeasureRealObjectCount/MeasureRealObjectCount.ts'
 export * as MeasureRegexCount from '../MeasureRegexCount/MeasureRegexCount.ts'
+export * as MeasureRequireCacheCount from '../MeasureRequireCacheCount/MeasureRequireCacheCount.ts'
 export * as MeasureResizeObserverCount from '../MeasureResizeObserverCount/MeasureResizeObserverCount.ts'
 export * as MeasureResizeObserversWithStackTraces from '../MeasureResizeObserversWithStackTraces/MeasureResizeObserversWithStackTraces.ts'
 export * as MeasureRetainedBytesBySource from '../MeasureRetainedBytesBySource/MeasureRetainedBytesBySource.ts'

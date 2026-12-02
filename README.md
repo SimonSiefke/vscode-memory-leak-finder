@@ -694,6 +694,16 @@ Measures the total number of Regex instances.
 node packages/cli/bin/test.js --cwd packages/e2e  --check-leaks --measure-after --measure regex-count --only base
 ```
 
+### RequireCacheCount
+
+Counts the entries in Node's CommonJS module cache (`Module._cache`, the same object as `require.cache`) of a Node.js target such as the main process or the extension host. The cache is reached through `process.getBuiltinModule('module')`, falling back to `process.mainModule` and the inspector command line API `require`; the measure reports 0 when none of them is available. Growth across runs means modules are being loaded or re-registered repeatedly, for example by cache-busting re-requires. Only the CommonJS cache is covered, not the ESM loader cache.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after --measure require-cache-count --measure-node --only base
+```
+
+Linux CI collects this measure for the Electron main process (`--measure-node`) and publishes `node/require-cache-count.svg` on the GitHub Pages Node charts page.
+
 ### ResizeObserverCount
 
 Measures the total number of ResizeObservers.
