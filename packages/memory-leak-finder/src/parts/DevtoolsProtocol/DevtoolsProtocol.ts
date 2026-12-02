@@ -2,6 +2,7 @@ const url = new URL('../../../../devtools-protocol/src/index.js', import.meta.ur
 const module = await import(url)
 
 const {
+  DevtoolsProtocolAccessibility,
   DevtoolsProtocolDomDebugger,
   DevtoolsProtocolErrorCodes,
   DevtoolsProtocolHeapProfiler,
@@ -16,6 +17,7 @@ const {
 } = module
 
 export {
+  DevtoolsProtocolAccessibility,
   DevtoolsProtocolHeapProfiler,
   DevtoolsProtocolLayerTree,
   DevtoolsProtocolPage,

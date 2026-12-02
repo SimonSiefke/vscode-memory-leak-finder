@@ -234,6 +234,8 @@ jobs:
             args: --measure detached-dom-node-count --timeout-between 10000
           - name: pending-promise-count
             args: --measure pending-promise-count
+          - name: accessibility-node-count
+            args: --measure accessibility-node-count
           - name: active-interval-count
             args: --measure active-interval-count
           - name: active-timeout-count
@@ -286,6 +288,8 @@ jobs:
             args: --measure named-function-count3 --runs 37 --restart-between --run-skipped-tests-anyway --inspect-ptyhost
           - name: mutation-observer-count
             args: --measure mutation-observer-count
+          - name: require-cache-count
+            args: --measure require-cache-count --measure-node
           - name: resize-observer-count
             args: --measure resize-observer-count
           - name: intersection-observer-count
@@ -302,6 +306,8 @@ jobs:
             args: --measure map-size
           - name: set-size
             args: --measure set-size
+          - name: broadcast-channel-count
+            args: --measure broadcast-channel-count
           - name: canvas-count
             args: --measure canvas-count
           - name: canvas-rendering-context-2d-count
@@ -312,6 +318,8 @@ jobs:
             args: --measure gpu-canvas-context-count
           - name: image-bitmap-count
             args: --measure image-bitmap-count
+          - name: web-socket-count
+            args: --measure web-socket-count
           - name: webgl2-rendering-context-count
             args: --measure webgl2-rendering-context-count
           - name: iframe-count
@@ -336,6 +344,8 @@ jobs:
             args: --measure disposable-count
           - name: worker-count
             args: --measure worker-count
+          - name: native-context-count
+            args: --measure native-context-count
           - name: detached-dom-nodes-with-stack-traces
             args: --measure detached-dom-nodes-with-stack-traces --runs 37 --restart-between --run-skipped-tests-anyway
           - name: file-descriptor-count
@@ -475,7 +485,7 @@ jobs:
           sudo apt-get install -y linux-tools-common linux-tools-generic "linux-tools-$(uname -r)"
           sudo sysctl -w kernel.perf_event_paranoid=1
       - name: Verify hardware instruction counters
-        run: node packages/memory-leak-finder/src/verifyCpuPerformanceCounters.ts
+        run: node packages/linux-specific-measures/src/verifyCpuPerformanceCounters.ts
       - name: Measure instruction counts
         timeout-minutes: 350
         continue-on-error: true
@@ -676,6 +686,11 @@ jobs:
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
+          name: vscode-memory-leak-finder-results-linux-require-cache-count
+          path: ./vscode-memory-leak-finder-results-linux-require-cache-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
           name: vscode-memory-leak-finder-results-linux-resize-observer-count
           path: ./vscode-memory-leak-finder-results-linux-resize-observer-count
       - uses: actions/download-artifact@v8
@@ -716,6 +731,11 @@ jobs:
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
+          name: vscode-memory-leak-finder-results-linux-broadcast-channel-count
+          path: ./vscode-memory-leak-finder-results-linux-broadcast-channel-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
           name: vscode-memory-leak-finder-results-linux-canvas-count
           path: ./vscode-memory-leak-finder-results-linux-canvas-count
       - uses: actions/download-artifact@v8
@@ -738,6 +758,11 @@ jobs:
         with:
           name: vscode-memory-leak-finder-results-linux-image-bitmap-count
           path: ./vscode-memory-leak-finder-results-linux-image-bitmap-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-web-socket-count
+          path: ./vscode-memory-leak-finder-results-linux-web-socket-count
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
@@ -796,6 +821,11 @@ jobs:
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
+          name: vscode-memory-leak-finder-results-linux-native-context-count
+          path: ./vscode-memory-leak-finder-results-linux-native-context-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
           name: vscode-memory-leak-finder-results-linux-detached-dom-nodes-with-stack-traces
           path: ./vscode-memory-leak-finder-results-linux-detached-dom-nodes-with-stack-traces
       - uses: actions/download-artifact@v8
@@ -823,6 +853,11 @@ jobs:
         with:
           name: vscode-memory-leak-finder-results-linux-empty-set-count
           path: ./vscode-memory-leak-finder-results-linux-empty-set-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-accessibility-node-count
+          path: ./vscode-memory-leak-finder-results-linux-accessibility-node-count
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
@@ -861,6 +896,11 @@ jobs:
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true
         with:
+          name: vscode-memory-leak-finder-results-linux-require-cache-count
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
           name: vscode-memory-leak-finder-results-linux-resize-observer-count
       - name: Delete individual artifacts
         uses: geekyeggo/delete-artifact@v6
@@ -886,12 +926,22 @@ jobs:
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true
         with:
+          name: vscode-memory-leak-finder-results-linux-web-socket-count
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
           name: vscode-memory-leak-finder-results-linux-webgl2-rendering-context-count
       - name: Delete individual artifacts
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true
         with:
           name: vscode-memory-leak-finder-results-linux-worker-count
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-native-context-count
       - name: Delete individual artifacts
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true
@@ -1042,6 +1092,11 @@ jobs:
         continue-on-error: true
         with:
           name: vscode-memory-leak-finder-results-linux-map-size
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-broadcast-channel-count
       - name: Delete individual artifacts
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true
@@ -1217,6 +1272,11 @@ jobs:
         continue-on-error: true
         with:
           name: vscode-memory-leak-finder-results-linux-empty-set-count
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-accessibility-node-count
       - name: Delete individual artifacts
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true
