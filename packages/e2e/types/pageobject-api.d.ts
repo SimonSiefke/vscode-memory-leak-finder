@@ -58,6 +58,7 @@ export type AgentsWindowInboxSection = 'Inbox' | 'Working' | 'On hold' | 'Acknow
 export type AgentsWindowInboxTriageAction = 'Acknowledge' | 'Put on Hold' | 'Return to Inbox' | 'Mark as Done'
 
 export interface AgentsWindow {
+  shouldHaveCanvasEditor(visible: boolean): Promise<void>
   armCanvasObserver(): Promise<void>
   keepCanvasObserver(title: string): Promise<void>
   disposeCanvasObservers(): Promise<void>
