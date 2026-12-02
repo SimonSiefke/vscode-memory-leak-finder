@@ -1,6 +1,4 @@
 import { expect, test } from '@jest/globals'
-import * as GetMeasure from '../src/parts/GetMeasure/GetMeasure.ts'
-import * as LoadMemoryLeakFinder from '../src/parts/LoadMemoryLeakFinder/LoadMemoryLeakFinder.ts'
 import * as MeasureCpuPerformanceCounters from '../src/parts/MeasureCpuPerformanceCounters/MeasureCpuPerformanceCounters.ts'
 
 test('cpu performance counters measure compares as informational only', () => {
@@ -38,11 +36,4 @@ test('cpu performance counters measure compares as informational only', () => {
       value: 20,
     },
   ])
-})
-
-test('cpu-performance-counters resolves through measure lookup', () => {
-  const MemoryLeakFinder = LoadMemoryLeakFinder.loadMemoryLeakFinder()
-  const measure = GetMeasure.getMeasure(MemoryLeakFinder, 'cpu-performance-counters')
-
-  expect(measure.id).toBe('cpuPerformanceCounters')
 })

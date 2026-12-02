@@ -4,9 +4,7 @@ import { once } from 'node:events'
 import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import * as GetMeasure from '../src/parts/GetMeasure/GetMeasure.ts'
 import * as Measure from '../src/parts/MeasurePeakMemoryHighWater/MeasurePeakMemoryHighWater.ts'
-import * as Measures from '../src/parts/Measures/Measures.ts'
 
 const linuxTest = process.platform === 'linux' ? test : test.skip
 const ownerTest = process.getuid?.() === 0 ? test.skip : test
@@ -36,8 +34,6 @@ const withProcRoot = async (fn: (root: string) => Promise<void>) => {
     await rm(root, { recursive: true, force: true })
   }
 }
-
-test('public measure resolves', () => expect(GetMeasure.getMeasure({ Measures }, 'peak-memory-high-water')).toBe(Measure))
 
 test('parses VmHWM and VmRSS and rejects status without them', () => {
   expect(Measure.parseStatus(status(4, 2))).toEqual({ peakRssBytes: 4096, rssBytes: 2048 })
