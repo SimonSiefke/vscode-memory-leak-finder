@@ -1,5 +1,6 @@
 export * as MeasureAbortControllerCount from '../MeasureAbortControllerCount/MeasureAbortControllerCount.ts'
 export * as MeasureAbortSignalCount from '../MeasureAbortSignalCount/MeasureAbortSignalCount.ts'
+export * as MeasureAccessibilityNodeCount from '../MeasureAccessibilityNodeCount/MeasureAccessibilityNodeCount.ts'
 export * as MeasureActiveAsyncResourcesWithStackTraces from '../MeasureActiveAsyncResourcesWithStackTraces/MeasureActiveAsyncResourcesWithStackTraces.ts'
 export * as MeasureActiveIntervalCount from '../MeasureActiveIntervalCount/MeasureActiveIntervalCount.ts'
 export * as MeasureActiveTimeoutCount from '../MeasureActiveTimeoutCount/MeasureActiveTimeoutCount.ts'

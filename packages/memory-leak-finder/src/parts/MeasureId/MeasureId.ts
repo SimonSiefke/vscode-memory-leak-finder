@@ -1,5 +1,6 @@
 export const AbortControllerCount = 'abortControllerCount'
 export const AbortSignalCount = 'abortSignalCount'
+export const AccessibilityNodeCount = 'accessibilityNodeCount'
 export const ActiveAsyncResourcesWithStackTraces = 'activeAsyncResourcesWithStackTraces'
 export const ActiveIntervalCount = 'activeIntervalCount'
 export const ActiveTimeoutCount = 'activeTimeoutCount'
