@@ -483,7 +483,7 @@ jobs:
           sudo apt-get install -y linux-tools-common linux-tools-generic "linux-tools-$(uname -r)"
           sudo sysctl -w kernel.perf_event_paranoid=1
       - name: Verify hardware instruction counters
-        run: node packages/memory-leak-finder/src/verifyCpuPerformanceCounters.ts
+        run: node packages/linux-specific-measures/src/verifyCpuPerformanceCounters.ts
       - name: Measure instruction counts
         timeout-minutes: 350
         continue-on-error: true

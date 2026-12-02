@@ -5,8 +5,6 @@ import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import * as Measure from '../src/parts/MeasureLinuxProcessLimits/MeasureLinuxProcessLimits.ts'
-import * as GetMeasure from '../src/parts/GetMeasure/GetMeasure.ts'
-import * as Measures from '../src/parts/Measures/Measures.ts'
 
 const linuxTest = process.platform === 'linux' ? test : test.skip
 const GiB = 2 ** 30
@@ -61,8 +59,6 @@ const withProcRoot = async <T>(processes: readonly FixtureProcess[], fn: (root: 
     await rm(root, { recursive: true, force: true })
   }
 }
-
-test('public measure resolves', () => expect(GetMeasure.getMeasure({ Measures }, 'linux-process-limits')).toBe(Measure))
 
 test('parses threads, virtual size and lifetime peak from status', () => {
   expect(Measure.parseStatus(status(23, 2048, 4096))).toEqual({ threads: 23, vmSizeBytes: 2097152, vmPeakBytes: 4194304 })

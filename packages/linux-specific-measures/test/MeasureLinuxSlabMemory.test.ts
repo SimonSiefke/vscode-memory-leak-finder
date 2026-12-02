@@ -1,15 +1,10 @@
 import { expect, test } from '@jest/globals'
 import * as Measure from '../src/parts/MeasureLinuxSlabMemory/MeasureLinuxSlabMemory.ts'
-import * as GetMeasure from '../src/parts/GetMeasure/GetMeasure.ts'
-import * as Measures from '../src/parts/Measures/Measures.ts'
 
 const snapshot = (rows: string) => ({
   capturedAt: '',
   raw: rows,
   rows: Measure.parseSlabinfo(`slabinfo - version: 2.1\n# name active total size\n${rows}`),
-})
-test('resolves public measure name', () => {
-  expect(GetMeasure.getMeasure({ Measures }, 'linux-slab-memory')).toBe(Measure)
 })
 test('distinguishes active bytes from reserved object capacity', () => {
   expect(snapshot('kmalloc-64 2 100 64 64 1 : tunables 0 0 0 : slabdata 2 2 0').rows[0]).toMatchObject({
