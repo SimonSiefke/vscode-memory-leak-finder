@@ -342,6 +342,8 @@ jobs:
             args: --measure disposable-count
           - name: worker-count
             args: --measure worker-count
+          - name: native-context-count
+            args: --measure native-context-count
           - name: detached-dom-nodes-with-stack-traces
             args: --measure detached-dom-nodes-with-stack-traces --runs 37 --restart-between --run-skipped-tests-anyway
           - name: file-descriptor-count
@@ -812,6 +814,11 @@ jobs:
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
+          name: vscode-memory-leak-finder-results-linux-native-context-count
+          path: ./vscode-memory-leak-finder-results-linux-native-context-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
           name: vscode-memory-leak-finder-results-linux-detached-dom-nodes-with-stack-traces
           path: ./vscode-memory-leak-finder-results-linux-detached-dom-nodes-with-stack-traces
       - uses: actions/download-artifact@v8
@@ -923,6 +930,11 @@ jobs:
         continue-on-error: true
         with:
           name: vscode-memory-leak-finder-results-linux-worker-count
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-native-context-count
       - name: Delete individual artifacts
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true
