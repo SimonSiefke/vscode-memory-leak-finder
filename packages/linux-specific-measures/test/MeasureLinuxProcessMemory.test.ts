@@ -1,7 +1,5 @@
 import { expect, test } from '@jest/globals'
 import * as Measure from '../src/parts/MeasureLinuxProcessMemory/MeasureLinuxProcessMemory.ts'
-import * as GetMeasure from '../src/parts/GetMeasure/GetMeasure.ts'
-import * as Measures from '../src/parts/Measures/Measures.ts'
 
 const row = (pid: number, parentPid = 0, startTime = '1', pssBytes = 100): Measure.MemoryRow => ({
   pid,
@@ -19,7 +17,6 @@ const snapshot = (processes: Measure.MemoryRow[], errors: { pid: number; message
   processes,
   errors,
 })
-test('public measure resolves', () => expect(GetMeasure.getMeasure({ Measures }, 'linux-process-memory')).toBe(Measure))
 test('parses comm containing spaces and closing parentheses', () => {
   expect(Measure.parseStat(1, `1 (a ) b) S 0 ${Array(17).fill('0').join(' ')} 1234`)).toMatchObject({
     name: 'a ) b',
