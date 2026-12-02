@@ -58,14 +58,21 @@ export const getCodeFrame = async (stackLine: string, sourcesHash?: string | nul
 
   try {
     const rawLines = readFileSync(sourceFilePath, 'utf8')
+    const sourceLine = rawLines.split(/\r\n|[\n\r\u2028\u2029]/)[line - 1] ?? ''
+    const indentation = sourceLine.match(/^[ \t]*/)?.[0] ?? ''
+    // Some source maps point at the start of an indented line. Anchor those carets to the first visible character.
+    const sourceColumn = column === 0 && indentation.length < sourceLine.length ? indentation.length : column
+    const precedingIndentation = indentation.slice(0, sourceColumn)
+    const displayColumn = sourceColumn + precedingIndentation.replaceAll('\t', '  ').length - precedingIndentation.length
+    const source = rawLines.replace(/^[ \t]+/gm, (indent) => indent.replaceAll('\t', '  '))
     const location = {
       start: {
         // Source-map columns are zero based; Babel columns are one based.
-        column: column + 1,
-        line: line,
+        column: displayColumn + 1,
+        line,
       },
     }
-    const codeFrame = codeFrameColumns(rawLines, location, {
+    const codeFrame = codeFrameColumns(source, location, {
       // Force color so report generation can turn Babel's token colors into
       // HTML classes even when the report is generated without a TTY.
       forceColor: highlight,
