@@ -115,6 +115,37 @@ const withOriginalLocations = async (
 }
 const number = (value: number) => value.toLocaleString('en-US', { maximumFractionDigits: 3 })
 
+const monthNames = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+]
+
+// The report is a static page built in CI, so format in UTC rather than the build machine's zone.
+export const formatCollectedAt = (value: unknown): string => {
+  const raw = String(value ?? '')
+  const date = new Date(raw)
+  if (!/^\d{4}-\d{2}-\d{2}/.test(raw) || Number.isNaN(date.getTime())) {
+    return escapeHtml(raw)
+  }
+  let text = `${date.getUTCDate()} ${monthNames[date.getUTCMonth()]} ${date.getUTCFullYear()}`
+  if (/T\d{2}:\d{2}/.test(raw)) {
+    const hours = String(date.getUTCHours()).padStart(2, '0')
+    const minutes = String(date.getUTCMinutes()).padStart(2, '0')
+    text += `, ${hours}:${minutes} UTC`
+  }
+  return `<time datetime="${escapeHtml(raw)}">${text}</time>`
+}
+
 export const generateStartupPerformance = async (
   results = join(Root.root, '.vscode-memory-leak-finder-results', 'startup-performance'),
   output = join(Root.root, '.vscode-charts', 'startup-performance'),
@@ -224,7 +255,7 @@ ${
       )
   }
   const metadata = manifest
-    ? `<p>Collected ${escapeHtml(manifest.generatedAt)} · ${manifest.samples} requested launches. <a href="./manifest.json" download>Download capture manifest</a>.</p>
+    ? `<p>Collected ${formatCollectedAt(manifest.generatedAt)} · ${manifest.samples} requested launches. <a href="./manifest.json" download>Download capture manifest</a>.</p>
 <details><summary>Measurement method and environment</summary><dl>${[
         ['Workload', manifest.workload],
         ['Cache policy', manifest.cachePolicy],

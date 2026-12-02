@@ -19,6 +19,7 @@ export const unwrapResult = (rawResult) => {
     'documents' in rawResult ||
     'usedSize' in rawResult ||
     'names' in rawResult ||
+    'nodes' in rawResult ||
     'metrics' in rawResult ||
     'profile' in rawResult ||
     'dumpGuid' in rawResult ||
