@@ -28,19 +28,34 @@ const getBaseStructure = (title: string) => `
 </html>
 `
 
-const getMiddleHtml = (dirents: string[]) => {
+const humanize = (name: string): string => {
+  const words = name.replaceAll('-', ' ').trim()
+  return words.charAt(0).toUpperCase() + words.slice(1)
+}
+
+// Chart files are named after the measure on overview pages and after the test scenario on
+// per-measure pages, so describe the chart from both rather than repeating its file name.
+export const getChartAlt = (file: string, measure?: string): string => {
+  const name = file.replace(/\.svg$/, '')
+  if (!measure) {
+    return escapeHtml(`${humanize(name)} chart`)
+  }
+  return escapeHtml(`${humanize(measure)} chart for the ${name} scenario`)
+}
+
+const getMiddleHtml = (dirents: string[], measure?: string) => {
   let html = '<ul class="Charts">\n'
   for (const dirent of dirents) {
     if (!dirent.endsWith('.svg')) {
       continue
     }
-    html += `        <li class="Chart"><img class="ChartImage" src="./${dirent}" alt="${dirent}"></li>\n`
+    html += `        <li class="Chart"><img class="ChartImage" src="./${dirent}" alt="${getChartAlt(dirent, measure)}"></li>\n`
   }
   html += '      </ul>'
   return html
 }
 
-const getLabeledChartsHtml = (dirents: string[]): string => {
+const getLabeledChartsHtml = (dirents: string[], measure: string): string => {
   let html = '<ul class="Charts SingleColumn">\n'
   for (const dirent of dirents) {
     if (!dirent.endsWith('.svg')) {
@@ -48,7 +63,7 @@ const getLabeledChartsHtml = (dirents: string[]): string => {
     }
     const chartName = escapeHtml(dirent.slice(0, -4))
     const src = escapeHtml(encodeURIComponent(dirent))
-    html += `        <li class="Chart"><h2 class="ChartTitle">${chartName}</h2><img class="ChartImage" src="./${src}" alt="${chartName}"></li>\n`
+    html += `        <li class="Chart"><h2 class="ChartTitle">${chartName}</h2><img class="ChartImage" src="./${src}" alt="${getChartAlt(dirent, measure)}"></li>\n`
   }
   html += '      </ul>'
   return html
@@ -68,12 +83,12 @@ const singleColumnFolders = new Set([
 
 export const getFolderContentHtml = (folderName: string, dirents: string[]): string => {
   if (folderName === 'cpu-performance-counters') {
-    return getLabeledChartsHtml(dirents)
+    return getLabeledChartsHtml(dirents, folderName)
   }
   if (singleColumnFolders.has(folderName)) {
-    return getSingleColumnHtml(dirents)
+    return getSingleColumnHtml(dirents, folderName)
   }
-  return getMiddleHtml(dirents)
+  return getMiddleHtml(dirents, folderName)
 }
 
 const generateIndexHtmlForFolder = async (folderPath: string, folderName: string): Promise<void> => {
@@ -88,7 +103,7 @@ const generateIndexHtmlForFolder = async (folderPath: string, folderName: string
   await writeFile(outPath, html)
 }
 
-const getSingleColumnHtml = (dirents: string[]): string => {
+const getSingleColumnHtml = (dirents: string[], measure: string): string => {
   const svgFiles = dirents.filter((dirent) => dirent.endsWith('.svg'))
 
   let html = '<div class="Layout">\n'
@@ -108,7 +123,7 @@ const getSingleColumnHtml = (dirents: string[]): string => {
 
   for (const svgFile of svgFiles) {
     const chartName = svgFile.replace('.svg', '')
-    html += `            <li class="Chart" id="chart-${chartName}"><img class="ChartImage" src="./${svgFile}" alt="${svgFile}"></li>\n`
+    html += `            <li class="Chart" id="chart-${chartName}"><img class="ChartImage" src="./${svgFile}" alt="${getChartAlt(svgFile, measure)}"></li>\n`
   }
 
   html += '          </ul>\n'
@@ -154,7 +169,7 @@ export const getExtensionHostOverviewHtml = (charts: readonly { folder: string; 
       const images = files
         .map((file) => {
           const src = `./${encodeURIComponent(folder)}/${encodeURIComponent(file)}`
-          const alt = escapeHtml(file)
+          const alt = getChartAlt(file, `extension host ${folder}`)
           return `<li class="Chart"><img class="ChartImage" src="${src}" alt="${alt}"></li>`
         })
         .join('\n')

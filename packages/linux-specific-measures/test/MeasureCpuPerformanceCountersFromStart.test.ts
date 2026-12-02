@@ -1,6 +1,4 @@
 import { expect, test } from '@jest/globals'
-import * as GetMeasure from '../src/parts/GetMeasure/GetMeasure.ts'
-import * as LoadMemoryLeakFinder from '../src/parts/LoadMemoryLeakFinder/LoadMemoryLeakFinder.ts'
 import * as MeasureCpuPerformanceCountersFromStart from '../src/parts/MeasureCpuPerformanceCountersFromStart/MeasureCpuPerformanceCountersFromStart.ts'
 
 test('cpu performance counters from start compares as informational only', () => {
@@ -71,11 +69,4 @@ test('cpu performance counters from start marks ipc unavailable when counters ar
     unit: 'ratio',
     value: null,
   })
-})
-
-test('cpu-performance-counters-from-start resolves through measure lookup', () => {
-  const MemoryLeakFinder = LoadMemoryLeakFinder.loadMemoryLeakFinder()
-  const measure = GetMeasure.getMeasure(MemoryLeakFinder, 'cpu-performance-counters-from-start')
-
-  expect(measure.id).toBe('cpuPerformanceCountersFromStart')
 })

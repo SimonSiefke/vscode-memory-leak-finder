@@ -61,6 +61,14 @@ test('ci measures frontend idle callbacks and downloads the results for Pages', 
   expect(workflow).toContain('path: ./vscode-memory-leak-finder-results-linux-idle-callback-count')
 })
 
+test('ci measures broadcast channel counts, downloads the results for Pages and deletes the artifact', async () => {
+  const workflow = await readFile(getWorkflowPath(), 'utf8')
+
+  expect(workflow).toContain('args: --measure broadcast-channel-count\n')
+  expect(workflow).toContain('path: ./vscode-memory-leak-finder-results-linux-broadcast-channel-count')
+  expect(workflow.split('name: vscode-memory-leak-finder-results-linux-broadcast-channel-count\n')).toHaveLength(3)
+})
+
 test('ci measures frontend object URLs for 37 runs and downloads the results for Pages', async () => {
   const workflow = await readFile(getWorkflowPath(), 'utf8')
 
@@ -69,6 +77,14 @@ test('ci measures frontend object URLs for 37 runs and downloads the results for
   expect(workflow).not.toContain('args: --measure object-url-count --runs 37 --restart-between')
   expect(workflow).toContain('name: vscode-memory-leak-finder-results-linux-object-url-count')
   expect(workflow).toContain('path: ./vscode-memory-leak-finder-results-linux-object-url-count')
+})
+
+test('ci measures the Node main-process require cache and downloads the results for Pages charts', async () => {
+  const workflow = await readFile(getWorkflowPath(), 'utf8')
+
+  expect(workflow).toContain('args: --measure require-cache-count --measure-node')
+  expect(workflow).toContain('name: vscode-memory-leak-finder-results-linux-require-cache-count')
+  expect(workflow).toContain('path: ./vscode-memory-leak-finder-results-linux-require-cache-count')
 })
 
 test('ci measures total array length and downloads the results for Pages charts', async () => {
@@ -86,6 +102,23 @@ test('ci measures total array length and downloads the results for Pages charts'
         continue-on-error: true
         with:
           name: vscode-memory-leak-finder-results-linux-array-element-count`)
+})
+
+test('ci measures open web sockets and downloads the results for Pages charts', async () => {
+  const workflow = await readFile(getWorkflowPath(), 'utf8')
+
+  expect(workflow).toContain(`          - name: web-socket-count
+            args: --measure web-socket-count`)
+  expect(workflow).toContain(`      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-web-socket-count
+          path: ./vscode-memory-leak-finder-results-linux-web-socket-count`)
+  expect(workflow).toContain(`      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-web-socket-count`)
 })
 
 test('ci collects Node-compatible measures for the extension host and verifies its Pages overview', async () => {
