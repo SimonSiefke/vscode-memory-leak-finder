@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { SourceMapGenerator } from 'source-map'
 import { aggregate, profileCosts, sampleDurations, type Profile } from '../src/parts/StartupPerformance/Aggregate.ts'
-import { generateStartupPerformance } from '../src/parts/StartupPerformance/StartupPerformance.ts'
+import { formatCollectedAt, generateStartupPerformance } from '../src/parts/StartupPerformance/StartupPerformance.ts'
 import { applySiteLayout } from '../src/parts/ApplySiteLayout/ApplySiteLayout.ts'
 
 const profile = (id: number, times: number[], leaf = 'work'): Profile => ({
@@ -170,4 +170,11 @@ test('real V8 clock backsteps are normalized without adding sampled time', () =>
   expect(sampleDurations(input)).toEqual([1000, 0, 1000])
   expect([...profileCosts(input).values()]).toEqual([2])
   expect(input.timeDeltas).toEqual([1000, -58, 1058])
+})
+
+test('collection timestamps are shown as human-readable UTC dates', () => {
+  expect(formatCollectedAt('2026-11-29T13:33:35.893Z')).toBe('<time datetime="2026-11-29T13:33:35.893Z">29 November 2026, 13:33 UTC</time>')
+  expect(formatCollectedAt('2026-11-09')).toBe('<time datetime="2026-11-09">9 November 2026</time>')
+  expect(formatCollectedAt('test <b>')).toBe('test &lt;b&gt;')
+  expect(formatCollectedAt(undefined)).toBe('')
 })
