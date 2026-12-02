@@ -119,3 +119,49 @@ test('shouldBeHidden reports a visible quick pick', async () => {
 
   await expect(quickPickPageObject.shouldBeHidden()).rejects.toThrow('Failed to verify that quick pick is hidden')
 })
+
+test('waitForCommand leaves the palette open while filtered results render', async () => {
+  jest.useFakeTimers()
+  try {
+    let shown = false
+    let resultReadyAt = Infinity
+    const option = { isVisible: async () => shown && performance.now() >= resultReadyAt }
+    const input = {
+      type: jest.fn(async () => {
+        resultReadyAt = performance.now() + 300
+      }),
+    }
+    const quickPick = {
+      locator: jest.fn((selector: string) => (selector === '.label-name' ? option : input)),
+    }
+    const press = jest.fn(async (key: string) => {
+      shown = key !== 'Escape'
+    })
+    const quickPickPageObject = QuickPick.create({
+      electronApp: {},
+      expect: (element: unknown) => ({
+        toBeFocused: async () => {},
+        toBeHidden: async () => expect(shown).toBe(false),
+        toBeVisible: async ({ timeout = 0 } = {}) => {
+          if (element === option) {
+            await new Promise((resolve) => setTimeout(resolve, Math.min(timeout, 300)))
+            expect(await option.isVisible()).toBe(true)
+          }
+        },
+      }),
+      ideVersion: { major: 1, minor: 146, patch: 0 },
+      page: { locator: () => quickPick, keyboard: { press }, waitForIdle: async () => {} },
+      platform: 'linux',
+      VError: TestError,
+    })
+
+    const result = quickPickPageObject.waitForCommand('Chat Window Terminal Probe: Create', 1000).catch((error: unknown) => error)
+    await jest.runAllTimersAsync()
+    expect(await result).toBeUndefined()
+
+    expect(input.type).toHaveBeenCalledTimes(1)
+    expect(press).toHaveBeenLastCalledWith('Escape')
+  } finally {
+    jest.useRealTimers()
+  }
+})
