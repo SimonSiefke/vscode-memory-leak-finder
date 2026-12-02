@@ -1,3 +1,9 @@
+export const AccessibilityDisable = 'Accessibility.disable'
+
+export const AccessibilityEnable = 'Accessibility.enable'
+
+export const AccessibilityGetFullAXTree = 'Accessibility.getFullAXTree'
+
 export const AnimationEnable = 'Animation.enable'
 
 export const CssAddRule = 'Css.addRule'

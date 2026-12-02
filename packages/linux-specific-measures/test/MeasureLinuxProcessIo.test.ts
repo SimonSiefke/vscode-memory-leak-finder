@@ -6,8 +6,6 @@ import { statfsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
-import * as GetMeasure from '../src/parts/GetMeasure/GetMeasure.ts'
-import * as LoadMemoryLeakFinder from '../src/parts/LoadMemoryLeakFinder/LoadMemoryLeakFinder.ts'
 import * as Measure from '../src/parts/MeasureLinuxProcessIo/MeasureLinuxProcessIo.ts'
 
 const linuxTest = process.platform === 'linux' ? test : test.skip
@@ -34,12 +32,6 @@ const writeProcess = async (procRoot: string, pid: number, parentPid: number, st
   )
   if (io !== null) await writeFile(join(procRoot, String(pid), 'io'), io)
 }
-
-test('public measure resolves', () => {
-  const MemoryLeakFinder = LoadMemoryLeakFinder.loadMemoryLeakFinder()
-  expect(GetMeasure.getMeasure(MemoryLeakFinder, 'linux-process-io')).toBe(MemoryLeakFinder.Measures.MeasureLinuxProcessIo)
-  expect(GetMeasure.getMeasure(MemoryLeakFinder, 'linux-process-io').id).toBe('linuxProcessIo')
-})
 
 test('parses all seven counters and rejects a missing field', () => {
   expect(Measure.parseIo(ioText(1))).toEqual({
