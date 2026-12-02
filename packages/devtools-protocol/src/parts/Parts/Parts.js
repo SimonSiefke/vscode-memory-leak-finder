@@ -1,3 +1,4 @@
+export * as DevtoolsProtocolAccessibility from '../DevtoolsProtocolAccessibility/DevtoolsProtocolAccessibility.js'
 export * as DevtoolsProtoclAnimation from '../DevtoolsProtocolAnimation/DevtoolsProtocolAnimation.js'
 export * as DevtoolsProtocolCss from '../DevtoolsProtocolCss/DevtoolsProtocolCss.js'
 export * as DevtoolsProtocolDebugger from '../DevtoolsProtocolDebugger/DevtoolsProtocolDebugger.js'

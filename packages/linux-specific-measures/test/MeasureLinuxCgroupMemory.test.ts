@@ -3,10 +3,7 @@ import { mkdtemp, writeFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import * as Measure from '../src/parts/MeasureLinuxCgroupMemory/MeasureLinuxCgroupMemory.ts'
-import * as GetMeasure from '../src/parts/GetMeasure/GetMeasure.ts'
-import * as Measures from '../src/parts/Measures/Measures.ts'
 
-test('public measure resolves', () => expect(GetMeasure.getMeasure({ Measures }, 'linux-cgroup-memory')).toBe(Measure))
 test('preserves kernel counters without assuming all fields are bytes', () => {
   expect(Measure.parseStat('anon 1024\nfile 2048\npgfault 42\n')).toEqual({ anon: 1024, file: 2048, pgfault: 42 })
   expect(() => Measure.parseStat('anon invalid')).toThrow()

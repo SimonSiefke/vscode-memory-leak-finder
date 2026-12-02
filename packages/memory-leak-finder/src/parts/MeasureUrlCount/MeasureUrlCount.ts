@@ -7,7 +7,7 @@ import * as ObjectGroupId from '../ObjectGroupId/ObjectGroupId.ts'
 import * as ReleaseObjectGroup from '../ReleaseObjectGroup/ReleaseObjectGroup.ts'
 import * as TargetId from '../TargetId/TargetId.ts'
 
-export const id = MeasureId.CanvasCount
+export const id = MeasureId.UrlCount
 
 export const targets = [TargetId.Browser, TargetId.Node, TargetId.Worker]
 
