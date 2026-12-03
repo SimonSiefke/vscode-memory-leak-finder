@@ -309,6 +309,18 @@ Bytes are the union of the retained sizes of dead variable values, with overlapp
 
 The context classification is adapted from [Chrome DevTools ContextAnalyzer](https://github.com/ChromeDevTools/devtools-frontend/blob/main/front_end/entrypoints/heap_snapshot_worker/ContextAnalyzer.ts), under its BSD license.
 
+### AccessibilityNodeCount
+
+Counts the nodes in the renderer's accessibility tree using `Accessibility.getFullAXTree`. Nodes marked as ignored are included, because Blink still creates and retains an accessibility object for them. A growing count points at leaked or duplicated UI, such as views, widgets or list rows that stay in the DOM.
+
+The `Accessibility` domain is enabled before the first reading and disabled after the last one. Enabling it makes Blink build and maintain the accessibility tree, so both readings are taken under the same conditions. Only the main frame is counted: iframes such as webviews are not included. Each reading transfers the whole tree, about 200 KB for an idle workbench.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure accessibility-node-count
+```
+
+Linux CI collects this measure and publishes `accessibility-node-count.svg` on the main GitHub Pages charts page.
+
 ### ArrayCount
 
 Measures the total number of arrays.
@@ -325,6 +337,16 @@ Measures the total number of elements in all arrays.
 node packages/cli/bin/test.js --cwd packages/e2e  --check-leaks --measure-after --measure array-element-count --only base
 ```
 
+### BroadcastChannelCount
+
+Counts live `BroadcastChannel` instances in the inspected browser, Node or worker realm. An unclosed `BroadcastChannel` stays registered with its channel and keeps its listeners alive, so a growing count usually means a missing `close()`. Prototype objects and non-instances are skipped, and temporary inspector references are released after each reading.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure broadcast-channel-count
+```
+
+Linux CI collects this measure and publishes `broadcast-channel-count.svg` on the main GitHub Pages charts page.
+
 ### ClassCount
 
 Measures the total number of classes.
@@ -340,6 +362,16 @@ Measures V8 compiled-code bytes from before and after heap snapshots. Results in
 ```sh
 node packages/cli/bin/test.js --cwd packages/e2e --measure-after --measure compiled-code-size --only base
 ```
+
+### CompositorLayerCount
+
+Counts Chromium compositor layers of the page that draw content, using the DevTools `LayerTree` domain. Each reading re-enables `LayerTree` and takes the latest `layerTreeDidChange` event. Only visible layers with `drawsContent` are counted, because those are the layers that get GPU backing stores; structural layers such as clips and scroll containers are ignored. Leaked `will-change` or transformed elements, videos and canvases keep their layers alive and cost GPU memory that does not show in the JavaScript heap. When no event arrives within a few seconds (for example with software compositing), the last seen value or 0 is reported.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure compositor-layer-count
+```
+
+Linux CI collects this measure and publishes `compositor-layer-count.svg` on the main GitHub Pages charts page.
 
 ### ConcatenatedErrorStringCount
 
@@ -510,6 +542,16 @@ Measures the total number of live `FinalizationRegistry` instances.
 node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after --measure finalization-registry-count --only base
 ```
 
+### FontFaceCount
+
+Counts live `FontFace` instances in the inspected renderer or worker with `Runtime.queryObjects`, whether or not they were added to `document.fonts`. `document.fonts.size` alone misses faces that were created but never added, or that were removed from the set while still being referenced. Reports 0 when `FontFace` is not available in the realm. Temporary inspector references are released after each reading.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure font-face-count
+```
+
+Linux CI collects this measure and publishes `font-face-count.svg` on the main GitHub Pages charts page.
+
 ### FunctionCount
 
 Measures the total number of functions.
@@ -672,6 +714,16 @@ Measures the total number of Regex instances.
 node packages/cli/bin/test.js --cwd packages/e2e  --check-leaks --measure-after --measure regex-count --only base
 ```
 
+### RequireCacheCount
+
+Counts the entries in Node's CommonJS module cache (`Module._cache`, the same object as `require.cache`) of a Node.js target such as the main process or the extension host. The cache is reached through `process.getBuiltinModule('module')`, falling back to `process.mainModule` and the inspector command line API `require`; the measure reports 0 when none of them is available. Growth across runs means modules are being loaded or re-registered repeatedly, for example by cache-busting re-requires. Only the CommonJS cache is covered, not the ESM loader cache.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after --measure require-cache-count --measure-node --only base
+```
+
+Linux CI collects this measure for the Electron main process (`--measure-node`) and publishes `node/require-cache-count.svg` on the GitHub Pages Node charts page.
+
 ### ResizeObserverCount
 
 Measures the total number of ResizeObservers.
@@ -769,6 +821,16 @@ Measures the total number of WeakSets.
 ```sh
 node packages/cli/bin/test.js --cwd packages/e2e  --check-leaks --measure-after --measure weak-set-count --only base
 ```
+
+### WebSocketCount
+
+Measures the number of live `WebSocket` instances that are not closed (`readyState` other than `CLOSED`) in the inspected page, Node.js process, or worker. Sockets that are still connecting, open, or closing count; closed sockets do not, because a closed socket no longer holds a connection, and a retained closed object shows up in the instance-count measures instead. The native `readyState` getter is used, so application-defined getters never run; prototypes and other non-socket objects are skipped. Targets without a global `WebSocket` (Node.js before 22) report `0`. Temporary inspector references are released after each reading. A rising count after repeated scenarios points to sockets that are opened but never closed.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after --measure web-socket-count --only base
+```
+
+Linux CI collects this measure and publishes `web-socket-count.svg` on the main GitHub Pages charts page.
 
 ### WindowCount
 

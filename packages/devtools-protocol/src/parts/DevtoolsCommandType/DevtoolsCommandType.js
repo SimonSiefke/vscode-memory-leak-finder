@@ -1,3 +1,9 @@
+export const AccessibilityDisable = 'Accessibility.disable'
+
+export const AccessibilityEnable = 'Accessibility.enable'
+
+export const AccessibilityGetFullAXTree = 'Accessibility.getFullAXTree'
+
 export const AnimationEnable = 'Animation.enable'
 
 export const CssAddRule = 'Css.addRule'
@@ -117,6 +123,10 @@ export const DomDescribeNode = 'DOM.describeNode'
 export const DomDebuggerGetEventListeners = 'DOMDebugger.getEventListeners'
 
 export const RuntimeReleaseObjectGroup = 'Runtime.releaseObjectGroup'
+
+export const LayerTreeEnable = 'LayerTree.enable'
+
+export const LayerTreeDisable = 'LayerTree.disable'
 
 export const MemoryGetDomCounters = 'Memory.getDOMCounters'
 

@@ -698,6 +698,7 @@ export interface Profile {
   removeOtherProfiles(): Promise<void>
 }
 export interface QuickPick {
+  fill(value: string): Promise<void>
   shouldHaveItem(text: string): Promise<void>
   shouldNotHaveItem(text: string): Promise<void>
   shouldBeHidden(): Promise<void>
@@ -1065,6 +1066,7 @@ export interface Workbench {
   close(): Promise<void>
   evaluate(options: any): Promise<unknown>
   shouldBeVisible(): Promise<void>
+  refreshAfterNavigation(): Promise<void>
   reload(): Promise<void>
   focusLeftEditorGroup(): Promise<void>
   shouldBeVisible(): Promise<void>

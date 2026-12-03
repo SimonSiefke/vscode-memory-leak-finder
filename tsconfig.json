@@ -28,6 +28,7 @@
     { "path": "./packages/injected-code" },
     { "path": "./packages/launch-worker" },
     { "path": "./packages/linux-process-tree-worker" },
+    { "path": "./packages/linux-specific-measures" },
     { "path": "./packages/load-source-map-worker" },
     { "path": "./packages/memory-leak-finder" },
     { "path": "./packages/network-worker" },
@@ -45,6 +46,7 @@
     { "path": "./packages/large-benchmark" },
     { "path": "./packages/video-recording-worker" },
     { "path": "./packages/visualizations" },
-    { "path": "./packages/websites-e2e" }
+    { "path": "./packages/websites-e2e" },
+    { "path": "./packages/windows-specific-measures" }
   ]
 }
