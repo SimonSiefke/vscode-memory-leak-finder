@@ -44,6 +44,7 @@ interface WorkerMap {
 const agentsFixtures = new Map<string, { build?: string; platform?: string; minimumMinor?: number }>([
   ['agents-window-chat-terminal-lifecycle', { build: 'insiders:d9cccddf6b34357c58b5bbfb60ea03d4c4d1df65', platform: 'linux' }],
   ['agents-window-inbox-canvas-subscriptions', { build: '1.145.0' }],
+  ['agents-window-canvas-editor', { minimumMinor: 148 }],
   ['agents-window-inbox-mode-triage', { minimumMinor: 148 }],
 ])
 

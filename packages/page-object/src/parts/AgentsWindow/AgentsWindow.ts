@@ -275,6 +275,11 @@ export const create = (params: CreateParams) => {
       await rowFor(title).click()
       await this.shouldHaveRequest(title)
     },
+    async shouldHaveCanvasEditor(visible: boolean) {
+      const canvas = page.locator(`${workbench} .part.editor .session-canvas-editor`)
+      if (visible) await expect(canvas).toBeVisible()
+      else await expect(canvas).toBeHidden()
+    },
     armCanvasObserver: () => canvasObserver.arm(),
     keepCanvasObserver: (title: string) => canvasObserver.keep(title),
     disposeCanvasObservers: () => canvasObserver.dispose(),
