@@ -15,7 +15,7 @@ export const createChart = (): {
   readonly width: number
 } => {
   return {
-    headerHeight: 72,
+    headerHeight: 88,
     rowHeight: 18,
     type: 'cpu-profile-flame-chart',
     width: 1400,

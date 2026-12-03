@@ -262,6 +262,8 @@ jobs:
             args: --measure array-count
           - name: array-element-count
             args: --measure array-element-count
+          - name: font-face-count
+            args: --measure font-face-count
           - name: forced-layout-count
             args: --measure forced-layout-count --runs 1 --restart-between
           - name: css-selector-stats
@@ -312,6 +314,8 @@ jobs:
             args: --measure canvas-count
           - name: canvas-rendering-context-2d-count
             args: --measure canvas-rendering-context-2d-count
+          - name: compositor-layer-count
+            args: --measure compositor-layer-count
           - name: gpu-canvas-context-count
             args: --measure gpu-canvas-context-count
           - name: image-bitmap-count
@@ -653,6 +657,11 @@ jobs:
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
+          name: vscode-memory-leak-finder-results-linux-font-face-count
+          path: ./vscode-memory-leak-finder-results-linux-font-face-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
           name: vscode-memory-leak-finder-results-linux-function-count
           path: ./vscode-memory-leak-finder-results-linux-function-count
       - uses: actions/download-artifact@v8
@@ -745,6 +754,11 @@ jobs:
         with:
           name: vscode-memory-leak-finder-results-linux-canvas-rendering-context-2d-count
           path: ./vscode-memory-leak-finder-results-linux-canvas-rendering-context-2d-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-compositor-layer-count
+          path: ./vscode-memory-leak-finder-results-linux-compositor-layer-count
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
@@ -1058,6 +1072,11 @@ jobs:
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true
         with:
+          name: vscode-memory-leak-finder-results-linux-font-face-count
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
           name: vscode-memory-leak-finder-results-linux-function-count
       - name: Delete individual artifacts
         uses: geekyeggo/delete-artifact@v6
@@ -1124,6 +1143,11 @@ jobs:
         continue-on-error: true
         with:
           name: vscode-memory-leak-finder-results-linux-canvas-rendering-context-2d-count
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-compositor-layer-count
       - name: Delete individual artifacts
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true
