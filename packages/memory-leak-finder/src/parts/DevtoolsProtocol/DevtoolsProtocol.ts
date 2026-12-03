@@ -6,6 +6,7 @@ const {
   DevtoolsProtocolDomDebugger,
   DevtoolsProtocolErrorCodes,
   DevtoolsProtocolHeapProfiler,
+  DevtoolsProtocolLayerTree,
   DevtoolsProtocolMemory,
   DevtoolsProtocolPage,
   DevtoolsProtocolPerformance,
@@ -18,6 +19,7 @@ const {
 export {
   DevtoolsProtocolAccessibility,
   DevtoolsProtocolHeapProfiler,
+  DevtoolsProtocolLayerTree,
   DevtoolsProtocolPage,
   DevtoolsProtocolPerformance,
   DevtoolsProtocolProfiler,
