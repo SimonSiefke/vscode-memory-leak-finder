@@ -220,7 +220,7 @@ export const generateStartupPerformance = async (
             type: 'cpu-profile-flame-chart',
             width: 1400,
             rowHeight: 18,
-            headerHeight: 72,
+            headerHeight: 88,
           },
         )
         await writeFile(join(output, `${name}.svg`), svg)
