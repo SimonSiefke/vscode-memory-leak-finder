@@ -532,6 +532,16 @@ Measures the total number of live `FinalizationRegistry` instances.
 node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after --measure finalization-registry-count --only base
 ```
 
+### FontFaceCount
+
+Counts live `FontFace` instances in the inspected renderer or worker with `Runtime.queryObjects`, whether or not they were added to `document.fonts`. `document.fonts.size` alone misses faces that were created but never added, or that were removed from the set while still being referenced. Reports 0 when `FontFace` is not available in the realm. Temporary inspector references are released after each reading.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure font-face-count
+```
+
+Linux CI collects this measure and publishes `font-face-count.svg` on the main GitHub Pages charts page.
+
 ### FunctionCount
 
 Measures the total number of functions.
