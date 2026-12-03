@@ -6,6 +6,23 @@ import * as Root from '../Root/Root.ts'
 const siteUrl = 'https://simonsiefke.github.io/vscode-memory-leak-finder/'
 const titleSuffix = ' | VScode Memory Leak Finder'
 const homeTitle = 'Charts'
+const primaryPages = ['index.html', 'startup-performance/index.html', 'instruction-count/index.html', 'css-selector-stats/index.html']
+const reportGroups = [
+  ['general', 'General'],
+  ['renderer', 'Renderer'],
+  ['extension-host', 'Extension Host'],
+  ['node', 'Node'],
+  ['shared-process', 'Shared Process'],
+  ['pty-host', 'PTY Host'],
+  ['integrated-browser', 'Integrated Browser'],
+] as const
+
+const getReportGroup = (page: string): (typeof reportGroups)[number][0] => {
+  if (primaryPages.includes(page) || page === 'map-and-set-size/index.html') return 'general'
+  const directory = page.split('/')[0]
+  return reportGroups.find(([id]) => id === directory)?.[0] ?? 'renderer'
+}
+
 const pageUrl = (page: string): string =>
   siteUrl +
   page
@@ -32,11 +49,11 @@ export const applySiteLayout = async (basePath = join(Root.root, '.vscode-charts
   const pages = files
     .filter((file) => file === 'index.html' || file.endsWith('/index.html') || file.endsWith('\\index.html'))
     .map((file) => file.replaceAll('\\', '/'))
-  const primaryPages = ['index.html', 'startup-performance/index.html', 'instruction-count/index.html', 'css-selector-stats/index.html']
   pages.sort((a, b) => {
     const rank = (page: string) => (primaryPages.includes(page) ? primaryPages.indexOf(page) : primaryPages.length)
     return rank(a) - rank(b) || a.localeCompare(b)
   })
+  const groupedPages = Object.groupBy(pages, getReportGroup)
   await writeFile(join(basePath, 'site.css'), await readFile(new URL('./site.css', import.meta.url), 'utf8'))
   await writeFile(join(basePath, 'site.js'), await readFile(new URL('./site.js', import.meta.url), 'utf8'))
   await copyFile(new URL('./favicon.svg', import.meta.url), join(basePath, 'favicon.svg'))
@@ -46,17 +63,25 @@ export const applySiteLayout = async (basePath = join(Root.root, '.vscode-charts
     const rootHref = relative(dirname(filePath), basePath).replaceAll('\\', '/') || '.'
     const href = (target: string) => `${rootHref}/${target.split('/').map(encodeURIComponent).join('/')}`
     const title = pageLabel(page)
-    const links = pages
-      .map(
-        (target) =>
-          `<a href="${escapeHtml(href(target))}"${target === page ? ' aria-current="page"' : ''}>${escapeHtml(pageLabel(target))}</a>`,
-      )
+    const menu = reportGroups
+      .map(([id, label]) => {
+        const links = groupedPages[id]?.map((target) => {
+          const localPath = target.startsWith(`${id}/`) ? target.slice(id.length + 1) : target
+          const linkLabel = localPath === 'index.html' && localPath !== target ? 'Overview' : pageLabel(localPath)
+          return `<a href="${escapeHtml(href(target))}"${target === page ? ' aria-current="page"' : ''}>${escapeHtml(linkLabel)}</a>`
+        })
+        if (!links) return ''
+        return `<div class="MenuGroup" role="group" aria-labelledby="menu-group-${id}">
+  <div class="MenuHeading" id="menu-group-${id}">${label}</div>
+  ${links.join('\n  ')}
+</div>`
+      })
       .join('\n')
     const header = `<a class="SkipLink" href="#page-content">Skip to content</a>
 <header class="SiteHeader">
   <details class="SiteMenu">
     <summary aria-label="Open navigation menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 4.5h12M3 9h12M3 13.5h12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></summary>
-    <nav aria-label="Reports"><div class="MenuHeading">Reports</div>${links}</nav>
+    <nav aria-label="Reports">${menu}</nav>
   </details>
   <a class="SiteBrand" href="${escapeHtml(href('index.html'))}">VS Code Memory Leak Finder</a>
   <span class="SiteDivider" aria-hidden="true">/</span><span class="SitePage">${escapeHtml(title)}</span>
