@@ -373,6 +373,16 @@ Measures V8 compiled-code bytes from before and after heap snapshots. Results in
 node packages/cli/bin/test.js --cwd packages/e2e --measure-after --measure compiled-code-size --only base
 ```
 
+### CompositorLayerCount
+
+Counts Chromium compositor layers of the page that draw content, using the DevTools `LayerTree` domain. Each reading re-enables `LayerTree` and takes the latest `layerTreeDidChange` event. Only visible layers with `drawsContent` are counted, because those are the layers that get GPU backing stores; structural layers such as clips and scroll containers are ignored. Leaked `will-change` or transformed elements, videos and canvases keep their layers alive and cost GPU memory that does not show in the JavaScript heap. When no event arrives within a few seconds (for example with software compositing), the last seen value or 0 is reported.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure compositor-layer-count
+```
+
+Linux CI collects this measure and publishes `compositor-layer-count.svg` on the main GitHub Pages charts page.
+
 ### ConcatenatedErrorStringCount
 
 Measures V8 concatenated-string nodes whose bounded prefix is an `Error`-style
@@ -541,6 +551,16 @@ Measures the total number of live `FinalizationRegistry` instances.
 ```sh
 node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after --measure finalization-registry-count --only base
 ```
+
+### FontFaceCount
+
+Counts live `FontFace` instances in the inspected renderer or worker with `Runtime.queryObjects`, whether or not they were added to `document.fonts`. `document.fonts.size` alone misses faces that were created but never added, or that were removed from the set while still being referenced. Reports 0 when `FontFace` is not available in the realm. Temporary inspector references are released after each reading.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure font-face-count
+```
+
+Linux CI collects this measure and publishes `font-face-count.svg` on the main GitHub Pages charts page.
 
 ### FunctionCount
 

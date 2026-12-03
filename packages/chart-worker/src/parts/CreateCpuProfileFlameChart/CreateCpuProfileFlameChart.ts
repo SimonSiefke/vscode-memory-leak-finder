@@ -32,7 +32,10 @@ interface CpuProfileFlameChartOptions {
 
 const DefaultWidth = 1400
 const DefaultRowHeight = 18
-const DefaultHeaderHeight = 72
+// The title and subtitle use the top 50px; tick labels sit 24px above the header bottom, so
+// anything shorter than this draws the "0 ms" label on top of the "Total time" subtitle.
+const MinHeaderHeight = 88
+const DefaultHeaderHeight = MinHeaderHeight
 const HorizontalPadding = 12
 const BottomPadding = 18
 const RectGap = 0.5
@@ -204,7 +207,7 @@ const renderFrames = (
 export const createCpuProfileFlameChart = (data: readonly CpuProfileFrame[], options: CpuProfileFlameChartOptions): string => {
   const width = options.width || DefaultWidth
   const rowHeight = options.rowHeight || DefaultRowHeight
-  const headerHeight = options.headerHeight || DefaultHeaderHeight
+  const headerHeight = Math.max(options.headerHeight || DefaultHeaderHeight, MinHeaderHeight)
   const frames = mergeFrames(data.map(normalizeFrame).filter((frame) => frame.durationMs > 0))
   const maxDepth = Math.max(0, ...frames.map((frame) => frame.depth))
   const maxTimeMs = roundMetricValue(Math.max(0, ...frames.map((frame) => frame.startMs + frame.durationMs)))
