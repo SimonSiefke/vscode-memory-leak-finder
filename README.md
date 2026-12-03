@@ -15,7 +15,7 @@ for workflow usage, benchmark coverage, requirements, and local examples.
 ```sh
 git clone git@github.com:SimonSiefke/vscode-memory-leak-finder.git &&
 cd vscode-memory-leak-finder &&
-npm ci &&
+npm run install:ci &&
 npm run e2e
 ```
 
