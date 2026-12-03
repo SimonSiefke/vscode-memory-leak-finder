@@ -363,6 +363,16 @@ Measures V8 compiled-code bytes from before and after heap snapshots. Results in
 node packages/cli/bin/test.js --cwd packages/e2e --measure-after --measure compiled-code-size --only base
 ```
 
+### CompositorLayerCount
+
+Counts Chromium compositor layers of the page that draw content, using the DevTools `LayerTree` domain. Each reading re-enables `LayerTree` and takes the latest `layerTreeDidChange` event. Only visible layers with `drawsContent` are counted, because those are the layers that get GPU backing stores; structural layers such as clips and scroll containers are ignored. Leaked `will-change` or transformed elements, videos and canvases keep their layers alive and cost GPU memory that does not show in the JavaScript heap. When no event arrives within a few seconds (for example with software compositing), the last seen value or 0 is reported.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure compositor-layer-count
+```
+
+Linux CI collects this measure and publishes `compositor-layer-count.svg` on the main GitHub Pages charts page.
+
 ### ConcatenatedErrorStringCount
 
 Measures V8 concatenated-string nodes whose bounded prefix is an `Error`-style

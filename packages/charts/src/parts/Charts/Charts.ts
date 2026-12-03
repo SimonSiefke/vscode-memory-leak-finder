@@ -15,6 +15,7 @@ export * as ChromiumMemoryDumpAllocators from '../CreateChromiumMemoryDumpAlloca
 export * as ChromiumMemoryDumpProcesses from '../CreateChromiumMemoryDumpProcessesChart/CreateChromiumMemoryDumpProcessesChart.ts'
 export * as CompiledCodeSizeByFile from '../CreateCompiledCodeSizeByFileChart/CreateCompiledCodeSizeByFileChart.ts'
 export * as CompiledCodeSizeByFunction from '../CreateCompiledCodeSizeByFunctionChart/CreateCompiledCodeSizeByFunctionChart.ts'
+export * as CompositorLayerCount from '../CreateCompositorLayerCountChart/CreateCompositorLayerCountChart.ts'
 export * as ConcatenatedErrorStringCount from '../CreateConcatenatedErrorStringCountChart/CreateConcatenatedErrorStringCountChart.ts'
 export * as CpuPerformanceCounters from '../CreateCpuPerformanceCountersChart/CreateCpuPerformanceCountersChart.ts'
 export * as CpuProfile from '../CreateCpuProfileChart/CreateCpuProfileChart.ts'

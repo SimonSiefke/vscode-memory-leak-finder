@@ -28,6 +28,7 @@ export * as MeasureClosureCount from '../MeasureClosureCount/MeasureClosureCount
 export * as MeasureClosuresWithReferences from '../MeasureClosuresWithReferences/MeasureClosuresWithReferences.ts'
 export * as MeasureCodeEditorWidgetCount from '../MeasureCodeEditorWidgetCount/MeasureCodeEditorWidgetCount.ts'
 export * as MeasureCompiledCodeSize from '../MeasureCompiledCodeSize/MeasureCompiledCodeSize.ts'
+export * as MeasureCompositorLayerCount from '../MeasureCompositorLayerCount/MeasureCompositorLayerCount.ts'
 export * as MeasureConcatenatedErrorStringCount from '../MeasureConcatenatedErrorStringCount/MeasureConcatenatedErrorStringCount.ts'
 export * as MeasureConcatenatedStrings from '../MeasureConcatenatedStrings/MeasureConcatenatedStrings.ts'
 export * as MeasureCpuPerformanceCounters from '../MeasureCpuPerformanceCounters/MeasureCpuPerformanceCounters.ts'

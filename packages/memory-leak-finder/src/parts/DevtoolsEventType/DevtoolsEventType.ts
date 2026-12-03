@@ -5,6 +5,8 @@ export const DebuggerScriptParsed = 'Debugger.scriptParsed'
 export const HeapProfilerAddHeapSnapshotChunk = 'HeapProfiler.addHeapSnapshotChunk'
 export const HeapProfilerReportHeapSnapshotProgress = 'HeapProfiler.reportHeapSnapshotProgress'
 
+export const LayerTreeLayerTreeDidChange = 'LayerTree.layerTreeDidChange'
+
 export const PageFrameAttached = 'Page.frameAttached'
 export const PageFrameDetached = 'Page.frameDetached'
 export const PageFrameNavigated = 'Page.frameNavigated'
