@@ -283,14 +283,20 @@ export const create = ({ expect, ideVersion, page, platform, VError }: CreatePar
           const option = quickPick.locator('.label-name', {
             hasExactText: command,
           })
-          if (await option.isVisible().catch(() => false)) {
-            await page.keyboard.press(KeyBindings.Escape)
-            await expect(quickPick).toBeHidden()
+          // Keep this search open while the palette computes and renders its results.
+          const resultTimeout = Math.max(1, Math.min(1_000, deadline - performance.now()))
+          const visible = await expect(option)
+            .toBeVisible({ timeout: resultTimeout })
+            .then(
+              () => true,
+              () => false,
+            )
+          await page.keyboard.press(KeyBindings.Escape)
+          await expect(quickPick).toBeHidden()
+          if (visible) {
             await page.waitForIdle()
             return
           }
-          await page.keyboard.press(KeyBindings.Escape)
-          await expect(quickPick).toBeHidden()
           await new Promise((resolve) => setTimeout(resolve, 250))
         }
         throw new Error(`Command did not become available within ${timeout}ms`)
