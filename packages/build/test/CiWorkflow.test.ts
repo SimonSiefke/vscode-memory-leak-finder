@@ -147,6 +147,27 @@ test('ci collects Node-compatible measures for the extension host and verifies i
   expect(workflow).toContain('grep -q \'src="./function-count.svg"\' .vscode-charts/extension-host/index.html')
 })
 
+test('ci collects PTY-host measures from terminal scenarios and verifies its Pages overview', async () => {
+  const workflow = await readFile(getWorkflowPath(), 'utf8')
+
+  for (const [measure, scenario] of [
+    ['array-count', 'terminal-create'],
+    ['function-count', 'terminal-execute'],
+  ]) {
+    expect(workflow).toContain(
+      `          - name: ${measure}-pty-host\n            args: --measure ${measure} --only ${scenario} --runs 37 --restart-between --run-skipped-tests-anyway --inspect-ptyhost`,
+    )
+    expect(workflow).toContain(
+      `          name: vscode-memory-leak-finder-results-linux-${measure}-pty-host\n          path: ./vscode-memory-leak-finder-results-linux-${measure}-pty-host`,
+    )
+    expect(workflow).toContain(`          name: vscode-memory-leak-finder-results-linux-${measure}-pty-host`)
+  }
+  expect(workflow).toContain('grep -q \'src="./array-count.svg"\' .vscode-charts/pty-host/index.html')
+  expect(workflow).toContain('grep -q \'src="./function-count.svg"\' .vscode-charts/pty-host/index.html')
+  expect(workflow).toContain('grep -q \'href="./named-function-count-3/index.html"\' .vscode-charts/pty-host/index.html')
+  expect(workflow).toContain("grep -q './pty-host/index.html' .vscode-charts/index.html")
+})
+
 test.each(['string-object-count', 'string-object-bytes'])(
   'ci collects %s with the standard test selection and includes its artifact in Pages charts',
   async (measure) => {

@@ -14,6 +14,8 @@ test('every report can reach every available page, including from nested paths a
     nestedReport,
     'extension-host/index.html',
     'extension-host/named-function-count-3/index.html',
+    'pty-host/index.html',
+    'pty-host/named-function-count-3/index.html',
     'named-function-count-3/index.html',
     'node/named-function-count-3/index.html',
   ]
@@ -24,6 +26,8 @@ test('every report can reach every available page, including from nested paths a
     `${siteUrl}cpu-profile/nested%20test%20%26%20example's/`,
     `${siteUrl}extension-host/`,
     `${siteUrl}extension-host/named-function-count-3/`,
+    `${siteUrl}pty-host/`,
+    `${siteUrl}pty-host/named-function-count-3/`,
     `${siteUrl}named-function-count-3/`,
     `${siteUrl}node/named-function-count-3/`,
   ]
@@ -52,6 +56,7 @@ test('every report can reach every available page, including from nested paths a
         { label: 'Renderer', links: ["Cpu profile / Nested test & example's", 'Named function count 3'] },
         { label: 'Extension Host', links: ['Overview', 'Named function count 3'] },
         { label: 'Node', links: ['Named function count 3'] },
+        { label: 'PTY Host', links: ['Overview', 'Named function count 3'] },
       ])
       const links = [...document.querySelectorAll<HTMLAnchorElement>('.SiteMenu nav a')]
       expect(links).toHaveLength(pages.length)
@@ -81,7 +86,14 @@ test('every report can reach every available page, including from nested paths a
     const sitemap = await readFile(join(root, 'sitemap.xml'), 'utf8')
     const xml = new JSDOM(sitemap, { contentType: 'application/xml' }).window.document
     expect(xml.documentElement.namespaceURI).toBe('http://www.sitemaps.org/schemas/sitemap/0.9')
-    expect([...xml.querySelectorAll('loc')].map((loc) => loc.textContent)).toEqual(canonicalUrls)
+    const sitemapUrls = [
+      ...canonicalUrls.slice(0, 2),
+      ...pages
+        .slice(2)
+        .sort((a, b) => a.localeCompare(b))
+        .map((page) => canonicalUrls[pages.indexOf(page)]),
+    ]
+    expect([...xml.querySelectorAll('loc')].map((loc) => loc.textContent)).toEqual(sitemapUrls)
     const before = await readFile(join(root, nestedReport), 'utf8')
     await applySiteLayout(root)
     expect(await readFile(join(root, nestedReport), 'utf8')).toBe(before)
