@@ -201,3 +201,45 @@ test('generates source frames for files restored from source maps', async () => 
     await rm(root, { recursive: true, force: true })
   }
 })
+
+test('links mapped VS Code frames to their own build revisions and keeps other frames as text', async () => {
+  const stable = '661626d0e72f97806550790a98fb87116c9db825'
+  const insiders = 'd9cccddf6b34357c58b5bbfb60ea03d4c4d1df65'
+  const stack = [
+    'src/vs/base/common/event.ts:1391:12',
+    '    at async <caller> (src\\vs\\base\\common\\files #1.ts:20:0)',
+    'node:internal/process/task_queues:95:5',
+    'src/vs/base/../other.ts:1:0',
+    'src/vs/editor/common/model/textModel.ts:246:83',
+    'src/vs/editor/common/model/textModel.ts:1:0',
+    'src/vs/editor/common/model/textModel.ts:0:0',
+  ]
+  const root = await mkdtemp(join(tmpdir(), 'promise-report-source-links-'))
+  const results = join(root, 'results')
+  const target = join(root, 'charts')
+  await mkdir(results)
+  await mkdir(target)
+  try {
+    await writeFile(
+      join(results, 'scenario.json'),
+      JSON.stringify([
+        { originalStack: stack, originalStackCommits: [stable, insiders, stable, stable, null, 'main', stable] },
+        { originalStack: [stack[0]], sourcesHash: stable },
+        { stackTrace: [stack[0]], originalStackCommits: [stable] },
+      ]),
+    )
+    await generatePromiseStackTraceHtmlForFolder(results, target, 'promisesWithStackTrace')
+
+    const html = await readFile(join(target, 'index.html'), 'utf8')
+    const document = new JSDOM(html).window.document
+    const stacks = [...document.querySelectorAll('.CodeBlock code')]
+    expect(stacks[0].textContent).toBe(formatStackTrace(stack))
+    expect([...document.querySelectorAll('.CodeBlock a')].map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      [`at ${stack[0]}`, `https://github.com/microsoft/vscode/blob/${stable}/src/vs/base/common/event.ts#L1391`],
+      [stack[1].trimStart(), `https://github.com/microsoft/vscode/blob/${insiders}/src/vs/base/common/files%20%231.ts#L20`],
+    ])
+    expect(stacks.slice(1).map((code) => code.textContent)).toEqual([`at ${stack[0]}`, `at ${stack[0]}`])
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
