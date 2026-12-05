@@ -46,6 +46,7 @@ const agentsFixtures = new Map<string, { build?: string; platform?: string; mini
   ['agents-window-inbox-canvas-subscriptions', { build: '1.145.0' }],
   ['agents-window-canvas-editor', { minimumMinor: 148 }],
   ['agents-window-inbox-mode-triage', { minimumMinor: 148 }],
+  ['agents-window-install-uninstall-plugin', { minimumMinor: 148 }],
 ])
 
 const WorkerDisposeTimeout = 10_000

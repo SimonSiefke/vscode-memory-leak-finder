@@ -88,6 +88,9 @@ export const selectLocalEnvironment = async (page: any, expect: any): Promise<vo
 
 export const create = (params: CreateParams) => {
   const { expect, ideVersion, page } = params
+  const customizations = page.locator(`${workbench} .ai-customization-management-editor`)
+  const pluginList = customizations.locator('.plugin-content-container > .plugin-list-widget')
+  const pluginName = (name: string) => pluginList.locator('.plugin-installed-item .plugin-list-item-name', { hasExactText: name })
   const canvasObserver = InboxCanvasObserver.create(page)
   const rowFor = (title: string) => page.locator(sessionRows, { hasText: title })
   const focusInput = async (input: any) => {
@@ -114,6 +117,31 @@ export const create = (params: CreateParams) => {
   return {
     async shouldBeVisible() {
       await expect(page.locator(workbench)).toBeVisible({ timeout: 60_000 })
+    },
+    async shouldHaveInstalledPlugin(name: string, installed: boolean) {
+      await expect(pluginList).toBeVisible({ timeout: 30_000 })
+      const plugin = pluginName(name)
+      if (installed) {
+        await expect(plugin).toBeVisible({ timeout: 30_000 })
+      } else {
+        await expect(plugin).toBeHidden({ timeout: 30_000 })
+      }
+    },
+    async uninstallPlugin(name: string) {
+      await expect(pluginName(name)).toBeVisible()
+      await pluginName(name).click()
+      const detail = customizations.locator('.embedded-plugin-detail')
+      await expect(detail.locator('.embedded-detail-name')).toHaveText(name)
+      const uninstall = detail.locator('[aria-label="Uninstall"]')
+      await expect(uninstall).toBeVisible()
+      await uninstall.click()
+      await this.shouldHaveInstalledPlugin(name, false)
+    },
+    async closePluginManagement() {
+      const close = page.locator(`${workbench} .modal-editor-action-container .action-label.codicon-close`)
+      await expect(close).toBeVisible()
+      await close.click()
+      await expect(customizations).toBeHidden()
     },
     async shouldHaveTitleBarAccountWidgetVisibility(visible: boolean) {
       const widget = page.locator(`${workbench} .part.titlebar .sessions-account-titlebar-widget`)

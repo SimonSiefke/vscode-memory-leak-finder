@@ -2,9 +2,9 @@
 
 Run `npm run e2e:agents` from the repository root. Whole-suite runs skip the
 Inbox canvas subscriptions and terminal lifecycle scenarios unless the selected
-version matches their pins. They also skip the native canvas editor and Inbox
-triage scenarios on stable releases older than 1.148. Pass the full scenario name
-to `--only` to run it against a specific local or packaged build.
+version matches their pins. The native canvas editor, Inbox triage and plugin
+installation scenarios require VS Code 1.148 or later. Pass the full scenario
+name to `--only` to run it against a specific local or packaged build.
 
 ## Native canvas editor
 
@@ -94,6 +94,17 @@ node packages/cli/bin/test.js --cwd packages/agents-e2e \
   --vscode-version 1.148.0 --runs 3
 ```
 
+## Plugin installation and removal
+
+Start a mocked Copilot chat in the Agents window. Install a temporary local plugin and verify it appears in
+the installed list. Uninstall it from its detail page and verify it disappears
+while its source folder still exists. No marketplace account or repository is
+required.
+
+```sh
+npm run e2e:agents -- --only agents-window-install-uninstall-plugin.ts --vscode-version 1.148.0 --runs 2
+```
+
 ## Sensitivity validation
 
 On Linux with the pinned Node version and VS Code 1.145.0, all three pairs pass.
@@ -116,3 +127,26 @@ same VS Code Insiders commit used by CI.
 npm run e2e:agents -- --only agents-window-chat-terminal-lifecycle.ts \
   --vscode-version insiders:d9cccddf6b34357c58b5bbfb60ea03d4c4d1df65 --runs 2
 ```
+
+## File search over a symlink cycle
+
+`agents-window-file-search-symlink-cycle.ts` checks that a file search over an
+agent host folder finishes when the folder contains a directory symlink cycle.
+Its fixture extension runs the `**/.git/HEAD` query the Copilot ignore service
+runs on workspace folders, with no excludes and no result limit, against
+`vscode-agent-host://local` URIs. Those go through the same file-service-based
+search provider as remote agent host workspaces, without needing a remote host.
+
+Each run searches two fixture repositories. The control folder has no cycle and
+proves that the search path works. The cycle folder adds two directory links back
+to its root. Both searches must report their single real `.git/HEAD` within 20
+seconds; the probe cancels a search that runs longer. The agent host reports
+directory links as plain directories, so the walk follows them.
+
+```sh
+npm run e2e:agents -- --only agents-window-file-search-symlink-cycle.ts --runs 3
+```
+
+On VS Code 1.148.0 the control passes and the cycle search times out. With the
+agent host `resolve` returning real paths and the search provider skipping
+directories it has already visited, all three runs pass.
