@@ -2,8 +2,9 @@
 
 Run `npm run e2e:agents` from the repository root. Whole-suite runs skip the
 canvas and terminal lifecycle scenarios unless the selected version matches their
-pins, and skip Inbox triage on stable releases older than 1.148. Pass the full
-scenario name to `--only` to run it against a specific local or packaged build.
+pins. Inbox triage and plugin installation require VS Code 1.148 or later.
+Pass the full scenario name to `--only` to run it against a specific local or
+packaged build.
 
 ## Inbox canvas subscriptions
 
@@ -79,6 +80,17 @@ node packages/cli/bin/test.js --cwd packages/agents-e2e \
   --launch-agent-window --enable-extensions --use-proxy-mock \
   --only agents-window-inbox-mode-triage.ts \
   --vscode-version 1.148.0 --runs 3
+```
+
+## Plugin installation and removal
+
+Start a mocked Copilot chat in the Agents window. Install a temporary local plugin and verify it appears in
+the installed list. Uninstall it from its detail page and verify it disappears
+while its source folder still exists. No marketplace account or repository is
+required.
+
+```sh
+npm run e2e:agents -- --only agents-window-install-uninstall-plugin.ts --vscode-version 1.148.0 --runs 2
 ```
 
 ## Sensitivity validation

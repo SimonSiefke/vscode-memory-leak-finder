@@ -78,6 +78,12 @@ jobs:
         uses: coactions/setup-xvfb@v1
         with:
           run: node packages/cli/bin/test.js --cwd packages/agents-e2e --launch-agent-window --enable-extensions --use-proxy-mock --only agents-window-title-bar-account-widget.ts --vscode-version 1.146.0 --runs 5
+      - name: Run Agents plugin install and uninstall regression
+        if: matrix.os == 'ubuntu-24.04'
+        timeout-minutes: 10
+        uses: coactions/setup-xvfb@v1
+        with:
+          run: npm run e2e:agents -- --only agents-window-install-uninstall-plugin.ts --vscode-version 1.148.0 --runs 2
       - name: Run tree view refresh lifecycle regression
         if: matrix.os == 'ubuntu-24.04'
         timeout-minutes: 10
