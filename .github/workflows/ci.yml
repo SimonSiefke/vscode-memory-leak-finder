@@ -292,6 +292,10 @@ jobs:
             args: --measure named-function-count3 --runs 37 --restart-between --run-skipped-tests-anyway --measure-node
           - name: named-function-count3-pty-host
             args: --measure named-function-count3 --runs 37 --restart-between --run-skipped-tests-anyway --inspect-ptyhost
+          - name: array-count-pty-host
+            args: --measure array-count --only terminal-create --runs 37 --restart-between --run-skipped-tests-anyway --inspect-ptyhost
+          - name: function-count-pty-host
+            args: --measure function-count --only terminal-execute --runs 37 --restart-between --run-skipped-tests-anyway --inspect-ptyhost
           - name: mutation-observer-count
             args: --measure mutation-observer-count
           - name: require-cache-count
@@ -701,6 +705,16 @@ jobs:
         with:
           name: vscode-memory-leak-finder-results-linux-named-function-count3-pty-host
           path: ./vscode-memory-leak-finder-results-linux-named-function-count3-pty-host
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-array-count-pty-host
+          path: ./vscode-memory-leak-finder-results-linux-array-count-pty-host
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-function-count-pty-host
+          path: ./vscode-memory-leak-finder-results-linux-function-count-pty-host
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
@@ -1114,6 +1128,16 @@ jobs:
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true
         with:
+          name: vscode-memory-leak-finder-results-linux-array-count-pty-host
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-function-count-pty-host
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
           name: vscode-memory-leak-finder-results-linux-mutation-observer-count
       - name: Delete individual artifacts
         uses: geekyeggo/delete-artifact@v6
@@ -1353,6 +1377,13 @@ jobs:
           grep -q 'src="./array-count.svg"' .vscode-charts/extension-host/index.html
           grep -q 'src="./function-count.svg"' .vscode-charts/extension-host/index.html
           grep -q './extension-host/index.html' .vscode-charts/index.html
+      - name: Verify PTY-host overview charts
+        run: |
+          test -s .vscode-charts/pty-host/index.html
+          grep -q 'src="./array-count.svg"' .vscode-charts/pty-host/index.html
+          grep -q 'src="./function-count.svg"' .vscode-charts/pty-host/index.html
+          grep -q 'href="./named-function-count-3/index.html"' .vscode-charts/pty-host/index.html
+          grep -q './pty-host/index.html' .vscode-charts/index.html
       - name: Verify startup performance report
         run: |
           test -s .vscode-charts/startup-performance/index.html
