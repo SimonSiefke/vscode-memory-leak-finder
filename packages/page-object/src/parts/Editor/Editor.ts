@@ -2079,6 +2079,17 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
       })
     },
     async waitForImageReady() {
+      // Newer VS Code versions render images in a core editor instead of the media-preview webview.
+      const imagePreviewOrWebView = page.locator('.image-preview-editor, .webview')
+      await expect(imagePreviewOrWebView.first()).toBeVisible()
+      await page.waitForIdle()
+      const imagePreview = page.locator('.image-preview-editor')
+      if ((await imagePreview.count()) > 0) {
+        const img = imagePreview.locator('.image-viewer img')
+        await expect(img).toBeVisible()
+        await page.waitForIdle()
+        return
+      }
       const webView = WebView.create({ electronApp, expect, ideVersion, page, platform, VError })
       const subFrame = await webView.shouldBeVisible2({
         extensionId: `vscode.media-preview`,
