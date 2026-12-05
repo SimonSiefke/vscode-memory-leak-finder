@@ -163,6 +163,7 @@ const cycle = async (context: TestContext, end: 'delete' | 'archive' | 'reload')
     child = await Workbench.openChatWindow()
     await child.shouldBeVisible()
     await focusChild()
+    await child.QuickPick.waitForCommand('Chat Window Terminal Probe: Snapshot', 30_000)
     await child.QuickPick.executeCommand('Chat Window Terminal Probe: Snapshot')
     const snapshot = join(root, '.chat-window-terminal-snapshot.json')
     await waitFor(async () => Boolean(await readJson(snapshot)), 'terminal API snapshot after reopening')
@@ -366,7 +367,8 @@ const cycle = async (context: TestContext, end: 'delete' | 'archive' | 'reload')
     }
     try {
       await waitFor(async () => (await Promise.all(shells.map(alive))).every((value) => !value), 'fixture shell cleanup')
-      await rm(root, { recursive: true, force: true })
+      // Git can finish writing FETCH_HEAD while the deleted session's workspace is being removed.
+      await rm(root, { recursive: true, force: true, maxRetries: 3 })
       await rm(join(fixtureParent, '.chat-window-fixture-root'), { force: true })
     } catch (error) {
       errors.push(error)
