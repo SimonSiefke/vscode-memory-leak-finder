@@ -70,6 +70,14 @@ test('ci measures adopted style sheets and downloads the results for Pages chart
           name: vscode-memory-leak-finder-results-linux-adopted-style-sheet-count`)
 })
 
+test('ci measures frontend idle callbacks and downloads the results for Pages', async () => {
+  const workflow = await readFile(getWorkflowPath(), 'utf8')
+
+  expect(workflow).toContain('args: --measure idle-callback-count')
+  expect(workflow).toContain('name: vscode-memory-leak-finder-results-linux-idle-callback-count')
+  expect(workflow).toContain('path: ./vscode-memory-leak-finder-results-linux-idle-callback-count')
+})
+
 test('ci measures font face count and downloads and deletes the results for Pages charts', async () => {
   const workflow = await readFile(getWorkflowPath(), 'utf8')
 
@@ -125,6 +133,23 @@ test('ci measures total array length and downloads the results for Pages charts'
           name: vscode-memory-leak-finder-results-linux-array-element-count`)
 })
 
+test('ci measures audio context count and downloads the results for Pages charts', async () => {
+  const workflow = await readFile(getWorkflowPath(), 'utf8')
+
+  expect(workflow).toContain(`          - name: audio-context-count
+            args: --measure audio-context-count`)
+  expect(workflow).toContain(`      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-audio-context-count
+          path: ./vscode-memory-leak-finder-results-linux-audio-context-count`)
+  expect(workflow).toContain(`      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-audio-context-count`)
+})
+
 test('ci measures open web sockets and downloads the results for Pages charts', async () => {
   const workflow = await readFile(getWorkflowPath(), 'utf8')
 
@@ -162,6 +187,27 @@ test('ci collects Node-compatible measures for the extension host and verifies i
   expect(workflow).toContain('name: Delete extension-host artifact (function-count-extensions)')
   expect(workflow).toContain('grep -q \'src="./array-count.svg"\' .vscode-charts/extension-host/index.html')
   expect(workflow).toContain('grep -q \'src="./function-count.svg"\' .vscode-charts/extension-host/index.html')
+})
+
+test('ci collects PTY-host measures from terminal scenarios and verifies its Pages overview', async () => {
+  const workflow = await readFile(getWorkflowPath(), 'utf8')
+
+  for (const [measure, scenario] of [
+    ['array-count', 'terminal-create'],
+    ['function-count', 'terminal-execute'],
+  ]) {
+    expect(workflow).toContain(
+      `          - name: ${measure}-pty-host\n            args: --measure ${measure} --only ${scenario} --runs 37 --restart-between --run-skipped-tests-anyway --inspect-ptyhost`,
+    )
+    expect(workflow).toContain(
+      `          name: vscode-memory-leak-finder-results-linux-${measure}-pty-host\n          path: ./vscode-memory-leak-finder-results-linux-${measure}-pty-host`,
+    )
+    expect(workflow).toContain(`          name: vscode-memory-leak-finder-results-linux-${measure}-pty-host`)
+  }
+  expect(workflow).toContain('grep -q \'src="./array-count.svg"\' .vscode-charts/pty-host/index.html')
+  expect(workflow).toContain('grep -q \'src="./function-count.svg"\' .vscode-charts/pty-host/index.html')
+  expect(workflow).toContain('grep -q \'href="./named-function-count-3/index.html"\' .vscode-charts/pty-host/index.html')
+  expect(workflow).toContain("grep -q './pty-host/index.html' .vscode-charts/index.html")
 })
 
 test.each(['string-object-count', 'string-object-bytes'])(
