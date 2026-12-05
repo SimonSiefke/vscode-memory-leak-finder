@@ -264,6 +264,8 @@ jobs:
             args: --measure array-count
           - name: array-element-count
             args: --measure array-element-count
+          - name: audio-context-count
+            args: --measure audio-context-count
           - name: font-face-count
             args: --measure font-face-count
           - name: forced-layout-count
@@ -642,6 +644,11 @@ jobs:
         with:
           name: vscode-memory-leak-finder-results-linux-array-element-count
           path: ./vscode-memory-leak-finder-results-linux-array-element-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-audio-context-count
+          path: ./vscode-memory-leak-finder-results-linux-audio-context-count
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
@@ -1041,6 +1048,11 @@ jobs:
         continue-on-error: true
         with:
           name: vscode-memory-leak-finder-results-linux-array-element-count
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-audio-context-count
       - name: Delete individual artifacts
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true

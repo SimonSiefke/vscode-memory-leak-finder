@@ -108,6 +108,23 @@ test('ci measures total array length and downloads the results for Pages charts'
           name: vscode-memory-leak-finder-results-linux-array-element-count`)
 })
 
+test('ci measures audio context count and downloads the results for Pages charts', async () => {
+  const workflow = await readFile(getWorkflowPath(), 'utf8')
+
+  expect(workflow).toContain(`          - name: audio-context-count
+            args: --measure audio-context-count`)
+  expect(workflow).toContain(`      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-audio-context-count
+          path: ./vscode-memory-leak-finder-results-linux-audio-context-count`)
+  expect(workflow).toContain(`      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-audio-context-count`)
+})
+
 test('ci measures open web sockets and downloads the results for Pages charts', async () => {
   const workflow = await readFile(getWorkflowPath(), 'utf8')
 

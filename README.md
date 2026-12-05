@@ -347,6 +347,16 @@ Measures the total number of elements in all arrays.
 node packages/cli/bin/test.js --cwd packages/e2e  --check-leaks --measure-after --measure array-element-count --only base
 ```
 
+### AudioContextCount
+
+Counts live `AudioContext` and `OfflineAudioContext` instances whose `state` is not `closed`, by querying objects that inherit from `BaseAudioContext.prototype`. An audio context keeps its audio rendering thread and operating-system audio resources until `close()` is called, so an open context that outlives its UI is a costly leak even when the JavaScript object is small. A running `AudioContext` stays alive even after the last JavaScript reference is dropped, so only `close()` ends it. Closed contexts are not counted: they have already released those resources, and any remaining JavaScript references show up in the general heap measures. The state is read with the native `BaseAudioContext.prototype` getter, so application-defined getters never run. Prototype objects are skipped, and the measure reports `0` when `BaseAudioContext` is not available. Temporary inspector references are released after each reading.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure audio-context-count
+```
+
+Linux CI collects this measure and publishes `audio-context-count.svg` on the main GitHub Pages charts page.
+
 ### BroadcastChannelCount
 
 Counts live `BroadcastChannel` instances in the inspected browser, Node or worker realm. An unclosed `BroadcastChannel` stays registered with its channel and keeps its listeners alive, so a growing count usually means a missing `close()`. Prototype objects and non-instances are skipped, and temporary inspector references are released after each reading.
