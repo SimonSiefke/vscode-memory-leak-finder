@@ -321,6 +321,16 @@ node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure accessi
 
 Linux CI collects this measure and publishes `accessibility-node-count.svg` on the main GitHub Pages charts page.
 
+### AnimationCount
+
+Counts live Web Animations in the renderer with `document.getAnimations()`: CSS animations, CSS transitions and `element.animate()` animations, including those targeting elements inside shadow trees. Infinite or never-cancelled animations keep their target elements and keyframe effects alive, so a growing count points at animations that are started but never stopped. Reports 0 when the page has no `document` or the API is unavailable.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure animation-count
+```
+
+Linux CI collects this measure and publishes `animation-count.svg` on the main GitHub Pages charts page.
+
 ### ArrayCount
 
 Measures the total number of arrays.
@@ -336,6 +346,16 @@ Measures the total number of elements in all arrays.
 ```sh
 node packages/cli/bin/test.js --cwd packages/e2e  --check-leaks --measure-after --measure array-element-count --only base
 ```
+
+### AudioContextCount
+
+Counts live `AudioContext` and `OfflineAudioContext` instances whose `state` is not `closed`, by querying objects that inherit from `BaseAudioContext.prototype`. An audio context keeps its audio rendering thread and operating-system audio resources until `close()` is called, so an open context that outlives its UI is a costly leak even when the JavaScript object is small. A running `AudioContext` stays alive even after the last JavaScript reference is dropped, so only `close()` ends it. Closed contexts are not counted: they have already released those resources, and any remaining JavaScript references show up in the general heap measures. The state is read with the native `BaseAudioContext.prototype` getter, so application-defined getters never run. Prototype objects are skipped, and the measure reports `0` when `BaseAudioContext` is not available. Temporary inspector references are released after each reading.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure audio-context-count
+```
+
+Linux CI collects this measure and publishes `audio-context-count.svg` on the main GitHub Pages charts page.
 
 ### BroadcastChannelCount
 
@@ -598,6 +618,16 @@ node packages/cli/bin/test.js --cwd packages/e2e  --check-leaks --measure-after 
 Besides the formatted `usedBefore`, `usedAfter`, `totalBefore` and `totalAfter` values, the result has a `bytes` object. It holds numeric `before`, `after` and `delta` values for `usedSize`, `totalSize`, `embedderHeapUsedSize` (the Blink/Oilpan heap in renderers), `backingStorageSize` (ArrayBuffer and external string storage) and `unusedCommittedBytes` (`totalSize - usedSize`). A value is `null` when the runtime does not report it. `isLeak` still compares the formatted strings, so check `bytes.usedSize.delta` for the numeric change.
 
 On Node.js targets, for example with `--inspect-extensions`, `node.before` and `node.after` hold selected `v8.getHeapStatistics()` fields, including `number_of_detached_contexts` and `malloced_memory`, plus per-space `v8.getHeapSpaceStatistics()` sizes. `peak_malloced_memory` is a lifetime peak of the process, not a peak for the measured interval. `node` is `null` for renderer targets and whenever these statistics are unavailable.
+
+### IdleCallbackCount
+
+Wraps `requestIdleCallback` and `cancelIdleCallback` in the renderer during a test and reports how many idle callbacks were requested, completed and cancelled, plus how many are still pending. Before reading, the measure waits for one idle period so callbacks that are only waiting for the next idle period can run. A callback that keeps rescheduling itself and is never cancelled stays pending and is reported as a leak. The original functions are restored after each run.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure idle-callback-count --only base
+```
+
+Linux CI collects this measure and publishes `idle-callback-count.svg` on the main GitHub Pages charts page.
 
 ### InstanceCounts
 
