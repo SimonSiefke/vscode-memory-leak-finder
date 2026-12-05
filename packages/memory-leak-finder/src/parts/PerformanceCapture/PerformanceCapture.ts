@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import type { Session } from '../Session/Session.ts'
 import { evaluate } from '../ConnectDevtoolsEndpoint/ConnectDevtoolsEndpoint.ts'
 import * as HeapSnapshot from '../HeapSnapshot/HeapSnapshot.ts'
-import * as CpuProfile from '../CpuProfile/CpuProfile.ts'
+import { invokeV8SpecificMeasuresWorker } from '../LaunchV8SpecificMeasuresWorker/LaunchV8SpecificMeasuresWorker.ts'
 import { normalizeBrowserPerformanceMetrics } from '../BrowserPerformanceMetrics/BrowserPerformanceMetrics.ts'
 import { unionDuration } from '../PerformanceTraceEvents/PerformanceTraceEvents.ts'
 import { UnavailableError, type Metric } from '../PerformanceMetric/PerformanceMetric.ts'
@@ -177,7 +177,7 @@ export const heapSnapshot = async (session: Session, path: string): Promise<Metr
 export const profileMetrics = async (profile: any, path: string): Promise<Metric[]> => {
   await writeJson(path, profile)
   if (!Array.isArray(profile.samples) || !Array.isArray(profile.timeDeltas)) throw new UnavailableError('CPU profile contains no samples')
-  const summary = CpuProfile.getCpuProfileSummary(profile)
+  const summary = await invokeV8SpecificMeasuresWorker('CpuProfile.getCpuProfileSummary', profile)
   await writeJson(path.replace('.cpuprofile', '-functions.json'), summary.topSelfTime)
   return [
     {

@@ -1,6 +1,11 @@
 import type { Dynamic } from '../Types/Types.ts'
 import type { Session } from '../Session/Session.ts'
-import * as CpuProfile from '../CpuProfile/CpuProfile.ts'
+import {
+  compareInV8SpecificMeasuresWorker,
+  createLazyV8SpecificMeasuresWorker,
+  getV8SpecificMeasureSummary,
+  type V8SpecificMeasuresWorker,
+} from '../LaunchV8SpecificMeasuresWorker/LaunchV8SpecificMeasuresWorker.ts'
 import * as MeasureId from '../MeasureId/MeasureId.ts'
 import * as TargetId from '../TargetId/TargetId.ts'
 import { DevtoolsProtocolProfiler } from '../DevtoolsProtocol/DevtoolsProtocol.ts'
@@ -9,6 +14,7 @@ import type { IScriptHandler } from '../IScriptHandler/IScriptHandler.ts'
 
 interface CpuProfileState {
   readonly scriptHandler: IScriptHandler
+  readonly worker: V8SpecificMeasuresWorker
 }
 
 export const id = MeasureId.CpuProfile
@@ -16,14 +22,14 @@ export const id = MeasureId.CpuProfile
 export const targets = [TargetId.Browser, TargetId.Node, TargetId.Worker]
 
 export const create = (session: Session) => {
-  return [session, { scriptHandler: ScriptHandler.create() } satisfies CpuProfileState]
+  return [session, { scriptHandler: ScriptHandler.create(), worker: createLazyV8SpecificMeasuresWorker() } satisfies CpuProfileState]
 }
 
 export const start = async (session: Session, state: CpuProfileState) => {
   await state.scriptHandler.start(session)
   await DevtoolsProtocolProfiler.enable(session, {})
   await DevtoolsProtocolProfiler.start(session, {})
-  return CpuProfile.getCpuProfileSummary({})
+  return state.worker.invoke('CpuProfile.getCpuProfileSummary', {})
 }
 
 export const stop = async (session: Session, state: CpuProfileState) => {
@@ -35,30 +41,22 @@ export const stop = async (session: Session, state: CpuProfileState) => {
   }
 }
 
-export const releaseResources = async (session: Session) => {
-  await DevtoolsProtocolProfiler.disable(session, {})
+export const releaseResources = async (session: Session, state: CpuProfileState) => {
+  try {
+    await DevtoolsProtocolProfiler.disable(session, {})
+  } finally {
+    await state.worker[Symbol.asyncDispose]()
+  }
 }
 
-export const compare = (_before: Dynamic, after: Dynamic) => {
-  const profile = after?.profile || after
-  const summary = CpuProfile.getCpuProfileSummary(profile)
-  return {
-    isLeak: false,
-    metrics: summary.metrics,
-    raw: {
-      after,
-      before: _before,
-    },
-    scriptMap: after?.scriptMap || {},
-    topSelfTime: summary.topSelfTime,
-    topTotalTime: summary.topTotalTime,
-  }
+export const compare = (before: Dynamic, after: Dynamic) => {
+  return compareInV8SpecificMeasuresWorker('CpuProfile.compare', before, after)
 }
 
 export const isLeak = () => {
   return false
 }
 
-export const summary = ({ metrics, topSelfTime, topTotalTime }: Dynamic) => {
-  return CpuProfile.formatCpuProfileSummary({ metrics, topSelfTime, topTotalTime })
+export const summary = (result: Dynamic) => {
+  return getV8SpecificMeasureSummary(result)
 }
