@@ -172,6 +172,16 @@ test('ci collects Node-compatible measures for the extension host and verifies i
   expect(workflow).toContain('grep -q \'src="./function-count.svg"\' .vscode-charts/extension-host/index.html')
 })
 
+test('ci collects active timer counts for the extension host and shows them on its Pages overview', async () => {
+  const workflow = await readFile(getWorkflowPath(), 'utf8')
+
+  for (const measure of ['active-interval-count', 'active-timeout-count']) {
+    expect(workflow).toContain(`          - name: ${measure}-extensions\n            args: --measure ${measure} --inspect-extensions`)
+    expect(workflow).toContain(`name: Delete extension-host artifact (${measure}-extensions)`)
+    expect(workflow).toContain(`grep -q 'src="./${measure}.svg"' .vscode-charts/extension-host/index.html`)
+  }
+})
+
 test('ci collects PTY-host measures from terminal scenarios and verifies its Pages overview', async () => {
   const workflow = await readFile(getWorkflowPath(), 'utf8')
 
