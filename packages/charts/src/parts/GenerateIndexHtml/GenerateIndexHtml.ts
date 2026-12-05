@@ -163,26 +163,43 @@ const generateIndexHtmlRecursively = async (basePath: string): Promise<void> => 
   }
 }
 
-export const getExtensionHostOverviewHtml = (charts: readonly { folder: string; files: readonly string[] }[]): string => {
+export const getProcessOverviewHtml = (
+  processName: string,
+  charts: readonly { folder: string; files: readonly string[] }[],
+  rootCharts: readonly string[] = [],
+): string => {
+  const rootImages = rootCharts
+    .map((file) => `<li class="Chart"><img class="ChartImage" src="./${encodeURIComponent(file)}" alt="${getChartAlt(file)}"></li>`)
+    .join('\n')
   const sections = charts
     .map(({ folder, files }) => {
       const images = files
         .map((file) => {
           const src = `./${encodeURIComponent(folder)}/${encodeURIComponent(file)}`
-          const alt = getChartAlt(file, `extension host ${folder}`)
+          const alt = getChartAlt(file, `${processName} ${folder}`)
           return `<li class="Chart"><img class="ChartImage" src="${src}" alt="${alt}"></li>`
         })
         .join('\n')
       return `<section><h2><a href="./${encodeURIComponent(folder)}/index.html">${escapeHtml(folder)}</a></h2><ul class="Charts">\n${images}\n</ul></section>`
     })
     .join('\n')
-  return getBaseStructure('VS Code Extension Host Memory Charts').replace(
+  const rootSection = rootImages ? `<section><h2>Overview measures</h2><ul class="Charts">\n${rootImages}\n</ul></section>` : ''
+  return getBaseStructure(`VS Code ${processName} Memory Charts`).replace(
     'CONTENT',
-    `<p><a href="../index.html">All process charts</a></p>${sections}`,
+    `<p><a href="../index.html">All process charts</a></p>${rootSection}${sections}`,
   )
 }
 
-export const getOverviewHtml = (dirents: string[], hasMapAndSetSizeCharts: boolean, hasExtensionHost: boolean): string => {
+export const getExtensionHostOverviewHtml = (charts: readonly { folder: string; files: readonly string[] }[]): string => {
+  return getProcessOverviewHtml('Extension Host', charts)
+}
+
+export const getOverviewHtml = (
+  dirents: string[],
+  hasMapAndSetSizeCharts: boolean,
+  hasExtensionHost: boolean,
+  hasPtyHost = false,
+): string => {
   let middleHtml = getMiddleHtml(dirents)
   if (hasMapAndSetSizeCharts) {
     middleHtml += '\n<p><a href="./map-and-set-size/index.html">Map and Set size charts</a></p>'
@@ -190,37 +207,46 @@ export const getOverviewHtml = (dirents: string[], hasMapAndSetSizeCharts: boole
   if (hasExtensionHost) {
     middleHtml += '\n<p><a href="./extension-host/index.html">Extension host charts</a></p>'
   }
+  if (hasPtyHost) {
+    middleHtml += '\n<p><a href="./pty-host/index.html">PTY host charts</a></p>'
+  }
   return getBaseStructure('VSCode Memory Leak Finder Charts').replace('CONTENT', middleHtml)
 }
 
-export const generateExtensionHostOverview = async (chartsPath: string): Promise<boolean> => {
-  const extensionHostPath = join(chartsPath, 'extension-host')
-  if (!existsSync(extensionHostPath)) {
+export const generateProcessOverview = async (chartsPath: string, processName: 'extension-host' | 'pty-host'): Promise<boolean> => {
+  const processPath = join(chartsPath, processName)
+  if (!existsSync(processPath)) {
     return false
   }
-  const entries = await readdir(extensionHostPath, { withFileTypes: true })
-  const hasRootLevelCharts = entries.some((entry) => entry.isFile() && entry.name.endsWith('.svg'))
+  const entries = await readdir(processPath, { withFileTypes: true })
+  const rootCharts = entries.filter((entry) => entry.isFile() && entry.name.endsWith('.svg')).map((entry) => entry.name)
   const charts: { folder: string; files: string[] }[] = []
   for (const entry of entries) {
     if (!entry.isDirectory()) {
       continue
     }
-    const chartFolderPath = join(extensionHostPath, entry.name)
+    const chartFolderPath = join(processPath, entry.name)
     const chartFiles = await readdir(chartFolderPath)
     const svgFiles = chartFiles.filter((file) => file.endsWith('.svg'))
     if (svgFiles.length > 0) {
       charts.push({ folder: entry.name, files: svgFiles })
     }
   }
-  if (charts.length === 0) {
-    // The recursive index generator creates extension-host/index.html for SVGs
-    // stored directly in this directory, so the root overview must link to it.
-    return hasRootLevelCharts
+  if (charts.length === 0 && rootCharts.length === 0) {
+    return false
   }
-  await CopyAssetsToFolder.copyAssetsToFolder(extensionHostPath)
-  await writeFile(join(extensionHostPath, 'index.html'), getExtensionHostOverviewHtml(charts))
+  if (charts.length === 0) {
+    // The recursive generator creates the index for a process with only root-level charts.
+    return true
+  }
+  await CopyAssetsToFolder.copyAssetsToFolder(processPath)
+  const label = processName === 'pty-host' ? 'PTY Host' : 'Extension Host'
+  await writeFile(join(processPath, 'index.html'), getProcessOverviewHtml(label, charts, rootCharts))
   return true
 }
+
+export const generateExtensionHostOverview = async (chartsPath: string): Promise<boolean> =>
+  generateProcessOverview(chartsPath, 'extension-host')
 
 export const generateIndexHtml = async (): Promise<void> => {
   const outPath = join(Root.root, '.vscode-charts', `index.html`)
@@ -237,12 +263,18 @@ export const generateIndexHtml = async (): Promise<void> => {
 
   const dirents = await readdir(svgPath)
   const hasMapAndSetSizeCharts = existsSync(join(svgPath, 'map-and-set-size'))
-  const hasExtensionHost = await generateExtensionHostOverview(svgPath)
-  const html = getOverviewHtml(dirents, hasMapAndSetSizeCharts, hasExtensionHost)
+  const hasExtensionHost = await generateProcessOverview(svgPath, 'extension-host')
+  const hasPtyHost = await generateProcessOverview(svgPath, 'pty-host')
+  const html = getOverviewHtml(dirents, hasMapAndSetSizeCharts, hasExtensionHost, hasPtyHost)
   await writeFile(outPath, html)
 
   // Generate index.html for subfolders that contain multiple SVG files
   await generateIndexHtmlRecursively(svgPath)
+
+  // Process overviews must run after recursive generation so mixed root and drill-down
+  // charts are not replaced with the generic per-folder index.
+  await generateProcessOverview(svgPath, 'extension-host')
+  await generateProcessOverview(svgPath, 'pty-host')
 
   // Generate HTML for promise stack traces
   await GeneratePromiseStackTraceHtml.generatePromiseStackTraceHtml()
