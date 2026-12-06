@@ -358,6 +358,10 @@ jobs:
             args: --measure disposable-count
           - name: worker-count
             args: --measure worker-count
+          - name: closure-count
+            args: --measure closure-count
+          - name: abort-controller-count
+            args: --measure abort-controller-count
           - name: native-context-count
             args: --measure native-context-count
           - name: detached-dom-nodes-with-stack-traces
@@ -865,6 +869,16 @@ jobs:
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
+          name: vscode-memory-leak-finder-results-linux-closure-count
+          path: ./vscode-memory-leak-finder-results-linux-closure-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-abort-controller-count
+          path: ./vscode-memory-leak-finder-results-linux-abort-controller-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
           name: vscode-memory-leak-finder-results-linux-native-context-count
           path: ./vscode-memory-leak-finder-results-linux-native-context-count
       - uses: actions/download-artifact@v8
@@ -986,6 +1000,16 @@ jobs:
         continue-on-error: true
         with:
           name: vscode-memory-leak-finder-results-linux-worker-count
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-closure-count
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-abort-controller-count
       - name: Delete individual artifacts
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true
