@@ -15,7 +15,7 @@ for workflow usage, benchmark coverage, requirements, and local examples.
 ```sh
 git clone git@github.com:SimonSiefke/vscode-memory-leak-finder.git &&
 cd vscode-memory-leak-finder &&
-npm ci &&
+npm run install:ci &&
 npm run e2e
 ```
 
@@ -320,6 +320,16 @@ node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure accessi
 ```
 
 Linux CI collects this measure and publishes `accessibility-node-count.svg` on the main GitHub Pages charts page.
+
+### AdoptedStyleSheetCount
+
+Sums `adoptedStyleSheets.length` over `document` and every `ShadowRoot` in the renderer. `document.styleSheets` (CssStyleSheetCount) does not include adopted sheets, so constructed `CSSStyleSheet`s that keep being adopted and are never removed only show up here. Shadow roots are found with `Runtime.queryObjects`, so closed and detached roots that JavaScript still references are included. A root that nothing in JavaScript references can lose its V8 wrapper to garbage collection and is then not counted. The `adoptedStyleSheets` getters are read from `Document.prototype` and `ShadowRoot.prototype`, so getters overridden on instances or subclasses are not invoked. Temporary inspector references are released after each reading.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure adopted-style-sheet-count
+```
+
+Linux CI collects this measure and publishes `adopted-style-sheet-count.svg` on the main GitHub Pages charts page.
 
 ### AnimationCount
 
