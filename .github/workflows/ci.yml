@@ -220,6 +220,9 @@ jobs:
     needs: ci
     strategy:
       fail-fast: false
+      # Leave runners free for PR checks: the account can run about 20 jobs at once,
+      # and jobs that wait in the queue for more than 24 hours are cancelled.
+      max-parallel: 12
       matrix:
         measure:
           - name: event-listeners
