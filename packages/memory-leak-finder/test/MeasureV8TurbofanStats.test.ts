@@ -103,8 +103,8 @@ test('v8 turbofan stats measure lifecycle starts tracing and parses events', asy
   expect(listeners['Tracing.tracingComplete']).toBeUndefined()
 })
 
-test('v8 turbofan stats measure compares as informational only', () => {
-  const result = MeasureV8TurbofanStats.compare(
+test('v8 turbofan stats measure compares as informational only', async () => {
+  const result = await MeasureV8TurbofanStats.compare(
     {
       metrics: {
         dataLossOccurred: false,
@@ -140,6 +140,7 @@ test('v8 turbofan stats measure compares as informational only', () => {
   expect(result.isLeak).toBe(false)
   expect(MeasureV8TurbofanStats.isLeak()).toBe(false)
   expect(result.metrics.optimizationCount).toBe(1)
+  expect(MeasureV8TurbofanStats.summary(result)).toContain('optimizationCount | 1')
 })
 
 test('v8-turbofan-stats resolves through measure lookup', () => {
