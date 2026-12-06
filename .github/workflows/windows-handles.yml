@@ -5,15 +5,20 @@ on:
   push:
     branches:
       - main
+  # On PRs, run only when the windows-handles label is set: the job takes hours on a
+  # Windows runner and otherwise competes with every PR check for runners.
   pull_request:
     branches:
       - main
+    types: [opened, synchronize, reopened, labeled]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   windows-handles:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'windows-handles')
     runs-on: windows-2022
     continue-on-error: true
     timeout-minutes: 360
