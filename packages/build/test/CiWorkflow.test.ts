@@ -53,6 +53,23 @@ test('ci runs promises-with-stack-trace in two shards and downloads both results
   expect(workflow).toContain('name: vscode-memory-leak-finder-results-linux-promises-with-stack-trace-shard-2')
 })
 
+test('ci measures adopted style sheets and downloads the results for Pages charts', async () => {
+  const workflow = await readFile(getWorkflowPath(), 'utf8')
+
+  expect(workflow).toContain(`          - name: adopted-style-sheet-count
+            args: --measure adopted-style-sheet-count`)
+  expect(workflow).toContain(`      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-adopted-style-sheet-count
+          path: ./vscode-memory-leak-finder-results-linux-adopted-style-sheet-count`)
+  expect(workflow).toContain(`      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-adopted-style-sheet-count`)
+})
+
 test('ci measures frontend idle callbacks and downloads the results for Pages', async () => {
   const workflow = await readFile(getWorkflowPath(), 'utf8')
 

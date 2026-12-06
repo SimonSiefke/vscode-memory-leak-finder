@@ -333,7 +333,7 @@ export const launchVsCode = async ({
       launchAgentWindow && useProxyMock
         ? await AgentWindowMock.start(
             userDataDir,
-            proxyTestFolderName === 'agents-window-inbox-canvas-subscriptions',
+            proxyTestFolderName === 'agents-window-inbox-canvas-subscriptions' || proxyTestFolderName === 'agents-window-canvas-editor',
             proxyTestFolderName === 'agents-window-chat-terminal-lifecycle',
             proxyTestFolderName === 'agents-window-inbox-mode-triage',
           )
