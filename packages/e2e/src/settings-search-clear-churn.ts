@@ -8,7 +8,7 @@ const searches = [
     value: 'comments.visible',
   },
   {
-    resultCount: 2 as const,
+    resultCount: 'many' as const,
     value: 'Associations',
   },
   {
