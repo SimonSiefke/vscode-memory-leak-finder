@@ -1,20 +1,9 @@
 import type { TestContext } from '../../e2e/types.ts'
-import { connect, waitFor } from '../helpers/InboxCanvasFixture.ts'
+import { connectToCanvasFixture } from '../helpers/InboxCanvasFixture.ts'
 
 export const run = async ({ AgentsWindow, Electron, Notification, QuickPick, Workbench }: TestContext): Promise<void> => {
   await AgentsWindow.shouldBeVisible()
-  await waitFor(
-    'the smoke-test driver',
-    () => Workbench.evaluate({ expression: 'typeof window.driver?.whenWorkbenchRestored' }),
-    (value) => value === 'function',
-  )
-  await Workbench.evaluate({ expression: 'window.driver.whenWorkbenchRestored()', awaitPromise: true })
-  const environment = (await Electron.evaluate(
-    '({directory: process.env.VMLF_INBOX_FIXTURE, userData: process.env.VMLF_INBOX_USER_DATA})',
-  )) as { directory?: string; userData?: string }
-  if (!environment.directory || !environment.userData)
-    throw new Error('Inbox canvas fixture requires the Agents window and proxy mock launch flags')
-  const fixture = await connect(environment.directory, environment.userData)
+  const fixture = await connectToCanvasFixture({ Electron, Workbench })
   const titles: string[] = []
   const errors: unknown[] = []
   try {

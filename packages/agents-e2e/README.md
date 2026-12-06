@@ -1,10 +1,22 @@
 # Agents window regression scenarios
 
 Run `npm run e2e:agents` from the repository root. Whole-suite runs skip the
-canvas and terminal lifecycle scenarios unless the selected version matches their
-pins. Inbox triage and plugin installation require VS Code 1.148 or later.
-Pass the full scenario name to `--only` to run it against a specific local or
-packaged build.
+Inbox canvas subscriptions and terminal lifecycle scenarios unless the selected
+version matches their pins. The native canvas editor, Inbox triage and plugin
+installation scenarios require VS Code 1.148 or later. Pass the full scenario
+name to `--only` to run it against a specific local or packaged build.
+
+## Native canvas editor
+
+`agents-window-canvas-editor.ts` runs on VS Code 1.148 or later. It uses
+the local SDK fixture to open a canvas from a completed mocked chat. Switching
+to another chat hides the editor. Returning to the original chat restores the
+same Electron web contents. Deleting the owning chat releases those web contents
+and leaves the peer chat intact.
+
+```sh
+npm run e2e:agents -- --only agents-window-canvas-editor.ts --vscode-version 1.148.0 --runs 2
+```
 
 ## Inbox canvas subscriptions
 

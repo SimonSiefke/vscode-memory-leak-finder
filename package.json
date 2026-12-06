@@ -53,6 +53,11 @@
     "typescript": "^6.0.3",
     "ws": "^8.23.1"
   },
+  "overrides": {
+    "extract-zip": {
+      "yauzl": "^3.4.0"
+    }
+  },
   "jest": {
     "modulePathIgnorePatterns": [
       "<rootDir>/.vscode-test/"
