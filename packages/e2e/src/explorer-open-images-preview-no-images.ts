@@ -22,6 +22,6 @@ export const run = async ({ Explorer, Notification, ImagesPreview }: TestContext
   await Explorer.focus()
   // @ts-ignore
   await ImagesPreview.open('folder')
-  await Notification.shouldHaveItem('No images are found in this folder')
+  await Notification.shouldHaveItem('No images found in this folder')
   await Notification.closeAll()
 }
