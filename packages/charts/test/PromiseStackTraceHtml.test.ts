@@ -27,7 +27,7 @@ const withSource = async (fn: (hash: string, location: string) => Promise<void>)
         '// seventh',
         '// eighth',
         'function createPromise() {',
-        '  return new Promise(() => "<pending>")',
+        '\t return new Promise(() => "<pending>")',
         '}',
         '// twelfth',
         '// thirteenth',
@@ -45,11 +45,12 @@ test('renders seven lines of Babel context and a caret at the zero-based source-
     expect(frame).toContain('// third')
     expect(frame).toContain('// eighth')
     expect(frame).toContain('function createPromise()')
-    expect(frame).toContain('> 10 |   return new Promise(() => "<pending>")')
-    expect(frame).toContain('|   ^')
+    expect(frame).toContain('> 10 |    return new Promise(() => "<pending>")')
+    expect(frame).toContain('    |    ^')
+    expect(await getCodeFrame('src/promise.ts:10:9', hash)).toContain('    |           ^')
     expect(frame).toContain('// twelfth')
     expect(frame).not.toContain('// second')
-    expect(await getCodeFrame('src/promise.ts:10:0', hash)).toContain('    | ^')
+    expect(await getCodeFrame('src/promise.ts:10:0', hash)).toContain('    |    ^')
     expect(await getCodeFrame('src/promise.ts:2:0', hash)).toBe(
       ['  1 | // first', '> 2 | // second', '    | ^', '  3 | // third', '  4 | // fourth'].join('\n'),
     )
@@ -100,7 +101,7 @@ test('shortens VS Code installation paths in string and array stack traces', asy
 })
 
 test('writes black/red charts and source frames above complete stacks, retaining duplicate locations and escaping source text', async () => {
-  await withSource(async (hash, location) => {
+  await withSource(async (hash) => {
     const root = await mkdtemp(join(tmpdir(), 'promise-report-'))
     try {
       const source = join(root, 'results')
@@ -115,10 +116,10 @@ test('writes black/red charts and source frames above complete stacks, retaining
               count: 10,
               delta: 7,
               properties: { first: 1, second: 2 },
-              originalStack: [location, 'src/caller.ts:20:0'],
+              originalStack: ['src/promise.ts:10:0', 'src/caller.ts:20:0'],
               sourcesHash: hash,
             },
-            { count: 8, delta: 5, originalStack: `${location}\nsrc/other.ts:30:0`, sourcesHash: hash },
+            { count: 8, delta: 5, originalStack: `src/promise.ts:10:0\nsrc/other.ts:30:0`, sourcesHash: hash },
             {
               count: 6,
               delta: 3,
@@ -142,7 +143,7 @@ test('writes black/red charts and source frames above complete stacks, retaining
       expect(cards[0].querySelector('.PromiseItemMeta')?.textContent).toContain('Delta: 7')
       expect(document.querySelector('h2')?.textContent).toBe('scenario & growth')
       expect(document.querySelector('.PromiseChart')?.getAttribute('src')).toBe('./scenario%20%26%20growth.svg')
-      expect(cards[0].querySelector('.CodeFrame code')?.textContent).toContain('> 10 |   return new Promise(() => "<pending>")')
+      expect(cards[0].querySelector('.CodeFrame code')?.textContent).toContain('> 10 |    return new Promise(() => "<pending>")')
       expect(cards[0].querySelector('.CodeFrameToken-keyword')?.textContent).toBe('function')
       expect(cards[0].querySelector('.CodeFrameToken-string')?.textContent).toBe('"<pending>"')
       expect([...cards[0].querySelectorAll('.CodeFrameToken-comment')].map((node) => node.textContent)).toContain('// third')
@@ -150,8 +151,8 @@ test('writes black/red charts and source frames above complete stacks, retaining
       const promiseCss = await readFile(join(target, 'promise-stack-traces.css'), 'utf8')
       expect(promiseCss).toContain('.CodeFrameToken-keyword')
       expect(html).not.toContain('<pending>')
-      expect(cards[0].querySelector('.CodeFrame code')?.textContent).toContain('    |   ^')
-      expect(cards[0].querySelector('.CodeBlock code')?.textContent).toBe(`at ${location}\nat src/caller.ts:20:0`)
+      expect(cards[0].querySelector('.CodeFrame code')?.textContent).toContain('    |    ^')
+      expect(cards[0].querySelector('.CodeBlock code')?.textContent).toBe(`at src/promise.ts:10:0\nat src/caller.ts:20:0`)
       expect(cards[0].innerHTML.indexOf('class="CodeFrame"')).toBeLessThan(cards[0].innerHTML.indexOf('class="CodeBlock"'))
       expect(cards[1].querySelector('.CodeFrame')).not.toBeNull()
       expect(cards[2].querySelector('h3')?.textContent).toBe('fallback.js:1:0')
@@ -165,7 +166,7 @@ test('writes black/red charts and source frames above complete stacks, retaining
       expect(chartLabels.map((label) => Number(label.getAttribute('x')))).toEqual([0, 0, 0, 0])
       expect(chart.querySelector('[aria-label="rect"] [fill="#000"], [aria-label="rect"] [fill="#000000"]')).not.toBeNull()
       expect(chart.querySelector('[fill="#b22222"], [fill="#B22222"]')).not.toBeNull()
-      expect([...chart.querySelectorAll('text')].filter((node) => node.textContent === 'promise.ts:10:2')).toHaveLength(2)
+      expect([...chart.querySelectorAll('text')].filter((node) => node.textContent === 'promise.ts:10:0')).toHaveLength(2)
       expect([...chart.querySelectorAll('text')].map((node) => node.textContent)).toEqual(expect.arrayContaining(['10', '8', '6', '2']))
     } finally {
       await rm(root, { recursive: true, force: true })

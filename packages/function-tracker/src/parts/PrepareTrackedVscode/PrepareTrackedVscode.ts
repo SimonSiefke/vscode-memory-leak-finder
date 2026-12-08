@@ -150,8 +150,14 @@ const shouldTransform = (relativePath: string, transformRelativeRoots: readonly 
     return false
   }
   const normalized = relativePath.replaceAll('\\', '/')
-  if (trackingMode === 'timeouts' || trackingMode === 'active-timers') {
+  if (trackingMode === 'timeouts') {
     return normalized.endsWith('/vs/workbench/workbench.desktop.main.js')
+  }
+  if (trackingMode === 'active-timers') {
+    return (
+      normalized.endsWith('/vs/workbench/workbench.desktop.main.js') ||
+      normalized.endsWith('/vs/workbench/api/node/extensionHostProcess.js')
+    )
   }
   return transformRelativeRoots.some((root) => isPathInsideRelativeRoot(normalized, root))
 }
