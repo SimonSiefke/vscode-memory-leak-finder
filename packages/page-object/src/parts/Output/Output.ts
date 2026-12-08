@@ -80,12 +80,14 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
       try {
         const outputView = page.locator('.pane-body.output-view')
         await expect(outputView).toBeVisible()
-        const moreActions = page.locator('.panel [aria-label="Views and More Actions..."]')
-        await expect(moreActions).toBeVisible()
-        await moreActions.click()
+        // "Move To" is in the context menu of the panel's Output tab, not in "Views and More Actions...".
+        const outputTab = page.locator('.panel .composite-bar .action-item:has(.action-label[aria-label^="Output"])')
+        await expect(outputTab).toBeVisible()
         const contextMenu = ContextMenu.create({ electronApp, expect, ideVersion, page, platform, VError })
+        await contextMenu.open(outputTab)
         await contextMenu.openSubMenu('Move To', false)
-        await contextMenu.select('Sidebar', false)
+        await contextMenu.select('Primary Side Bar', false)
+        await expect(page.locator('.part.sidebar .pane-body.output-view')).toBeVisible()
       } catch (error) {
         throw new VError(error, `Failed to move output to sidebar`)
       }
