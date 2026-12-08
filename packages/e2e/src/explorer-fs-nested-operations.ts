@@ -20,6 +20,12 @@ export const setup = async ({ Explorer, Workspace }: TestContext): Promise<void>
       content: 'another branch file',
       name: 'another-branch/sub1/sub2/file.txt',
     },
+    {
+      // The test expands each nested folder separately, so don't merge
+      // single-child folders into one row.
+      content: JSON.stringify({ 'explorer.compactFolders': false }),
+      name: '.vscode/settings.json',
+    },
   ])
   await Explorer.focus()
   await Explorer.refresh()
@@ -46,8 +52,10 @@ export const run = async ({ Explorer, Workspace }: TestContext): Promise<void> =
   await Explorer.expand('structure')
   await Explorer.shouldHaveItem('deep-file.txt')
 
+  // Collapse so that complex/nested doesn't clash with temp/nested below
+  await Explorer.collapseAll()
+
   // Create and delete nested folders in sequence
-  // Create the nested structure step by step
   await Workspace.add({
     content: 'temp content',
     name: 'temp/nested/folders/temp-file.txt',
@@ -62,41 +70,33 @@ export const run = async ({ Explorer, Workspace }: TestContext): Promise<void> =
   await Explorer.expand('nested')
   await Explorer.shouldHaveItem('folders')
   await Explorer.expand('folders')
-  // Skip the file check for now to see if the folders work
-  // await Explorer.shouldHaveItem('temp-file.txt')
+  await Explorer.shouldHaveItem('temp-file.txt')
 
   // Delete the nested structure
-  await Workspace.remove('temp/nested/folders/temp-file.txt')
-  await Workspace.remove('temp/nested/folders')
-  await Workspace.remove('temp/nested')
   await Workspace.remove('temp')
   await Explorer.refresh()
 
   // Verify deletion
-  await Explorer.collapse('folders')
-  await Explorer.collapse('nested')
-  await Explorer.collapse('temp')
   await Explorer.not.toHaveItem('temp')
 
   // Test renaming intermediate level folder
-  await Workspace.remove('level1/level2/level3/deep-file.txt')
-  await Workspace.remove('level1/level2/mid-file.txt')
+  await Workspace.remove('level1/level2')
   await Workspace.add({
     content: 'deeply nested content',
-    name: 'level1/renamed-level2/level3/deep-file.txt',
+    name: 'level1/renamed-folder/level3/deep-file.txt',
   })
   await Workspace.add({
     content: 'mid level content',
-    name: 'level1/renamed-level2/mid-file.txt',
+    name: 'level1/renamed-folder/mid-file.txt',
   })
   await Explorer.refresh()
 
   // Verify the rename affects the entire subtree
   await Explorer.expand('level1')
   await Explorer.not.toHaveItem('level2')
-  await Explorer.shouldHaveItem('renamed-level2')
+  await Explorer.shouldHaveItem('renamed-folder')
 
-  await Explorer.expand('renamed-level2')
+  await Explorer.expand('renamed-folder')
   await Explorer.shouldHaveItem('level3')
   await Explorer.shouldHaveItem('mid-file.txt')
 
@@ -104,9 +104,8 @@ export const run = async ({ Explorer, Workspace }: TestContext): Promise<void> =
   await Explorer.shouldHaveItem('deep-file.txt')
 
   // Clean up: Restore original state to make test idempotent
-  await Workspace.remove('complex/nested/structure/deep-file.txt')
-  await Workspace.remove('level1/renamed-level2/level3/deep-file.txt')
-  await Workspace.remove('level1/renamed-level2/mid-file.txt')
+  await Workspace.remove('complex')
+  await Workspace.remove('level1/renamed-folder')
   await Workspace.add({
     content: 'deeply nested content',
     name: 'level1/level2/level3/deep-file.txt',
@@ -118,9 +117,8 @@ export const run = async ({ Explorer, Workspace }: TestContext): Promise<void> =
   await Explorer.refresh()
 
   // Verify original state is restored
-  await Explorer.collapse('level3')
-  await Explorer.collapse('renamed-level2')
-  await Explorer.collapse('level1')
+  await Explorer.collapseAll()
+  await Explorer.not.toHaveItem('complex')
   await Explorer.shouldHaveItem('level1')
   await Explorer.shouldHaveItem('another-branch')
 }

@@ -14,7 +14,7 @@ export const setup = async ({ Notification, QuickPick, SimpleBrowser }: TestCont
   }
 }
 
-export const run = async ({ SimpleBrowser, Workbench, QuickPick, Notification }: TestContext): Promise<void> => {
+export const run = async ({ Editor, SimpleBrowser, Workbench, QuickPick, Notification }: TestContext): Promise<void> => {
   await SimpleBrowser.executeJavaScript({
     expression: `if (!document.querySelector('#lifecycle')) { const element = document.createElement('a'); element.id = 'lifecycle'; element.href = '#selected'; element.textContent = 'Selected lifecycle element'; document.body.append(element); }`,
   })
@@ -41,6 +41,9 @@ export const run = async ({ SimpleBrowser, Workbench, QuickPick, Notification }:
   })
   if (count !== 0) throw new Error('Selected element attachment was not removed')
   await SimpleBrowser.executeJavaScript({ expression: "document.querySelector('#lifecycle').remove()" })
+  // Selecting the element also opens its context in a dirty untitled editor,
+  // which would block closing all editors with a save prompt.
+  await Editor.revertAndClose()
 }
 
 export const teardown = async ({ Notification, QuickPick, Editor }: TestContext): Promise<void> => {

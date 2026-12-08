@@ -2,25 +2,25 @@ import type { TestContext } from '../types.js'
 
 export const skip = true
 
-const svg = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-  <circle cx="50" cy="50" r="50" />
-</svg>`
-
-export const setup = async ({ Editor, Explorer, Workspace }: TestContext): Promise<void> => {
+export const setup = async ({ Editor, Explorer, MarkdownPreview, Workspace }: TestContext): Promise<void> => {
   await Workspace.setFiles([
     {
-      content: svg,
-      name: 'a.svg',
+      content: '# Reload Webviews',
+      name: 'a.md',
     },
   ])
   await Editor.closeAll()
   await Explorer.focus()
-  await Explorer.shouldHaveItem('a.svg')
-  await Editor.open('a.svg')
+  await Explorer.shouldHaveItem('a.md')
+  await Editor.open('a.md')
+  // Images open in a core editor now, so use the markdown preview as the webview to reload.
+  await MarkdownPreview.show()
 }
 
-export const run = async ({ Editor }: TestContext): Promise<void> => {
+export const run = async ({ Editor, MarkdownPreview }: TestContext): Promise<void> => {
   await Editor.reloadWebViews({
-    expectViews: ['a.svg'],
+    expectViews: [],
   })
+  const subFrame = await MarkdownPreview.shouldBeVisible()
+  await MarkdownPreview.shouldHaveHeading(subFrame, 'reload-webviews')
 }

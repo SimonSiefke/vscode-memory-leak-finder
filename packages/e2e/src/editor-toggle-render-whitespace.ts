@@ -15,7 +15,7 @@ export const setup = async ({ Editor, SettingsEditor, Workspace }: TestContext):
   await SettingsEditor.open()
   await SettingsEditor.search({
     resultCount: 1,
-    value: 'editor.renderWhitespace',
+    value: '@id:editor.renderWhitespace',
   })
 }
 
