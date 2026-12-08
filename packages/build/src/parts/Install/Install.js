@@ -3,7 +3,8 @@ import { fileURLToPath } from 'node:url'
 import { dirname, join, resolve } from 'node:path'
 
 const repositoryRoot = join(dirname(fileURLToPath(import.meta.url)), '../../../../..')
-const npmCommand = process.platform === 'win32' ? 'npm.cmd' : 'npm'
+const isWindows = process.platform === 'win32'
+const npmCommand = isWindows ? 'npm.cmd' : 'npm'
 const retryDelayMilliseconds = 1000
 
 /** @typedef {(args: string[]) => number} RunCommand */
@@ -22,7 +23,9 @@ const runNpmCommand = (args) => {
   const result = spawnSync(npmCommand, args, {
     cwd: repositoryRoot,
     stdio: 'inherit',
-    shell: process.platform === 'win32',
+    // Node's bundled node-gyp 12 inherits ThinLTO flags that MSVC cannot link.
+    env: isWindows ? { ...process.env, npm_package_config_node_gyp_enable_thin_lto: 'false' } : process.env,
+    shell: isWindows,
     windowsHide: true,
   })
 

@@ -220,6 +220,9 @@ jobs:
     needs: ci
     strategy:
       fail-fast: false
+      # Leave runners free for PR checks: the account can run about 20 jobs at once,
+      # and jobs that wait in the queue for more than 24 hours are cancelled.
+      max-parallel: 12
       matrix:
         measure:
           - name: event-listeners
@@ -240,6 +243,8 @@ jobs:
             args: --measure active-interval-count
           - name: active-timeout-count
             args: --measure active-timeout-count
+          - name: adopted-style-sheet-count
+            args: --measure adopted-style-sheet-count
           - name: tracked-timeouts
             args: --measure tracked-timeouts --runs 37 --timeout-between 5000 --run-skipped-tests-anyway --restart-between
           - name: empty-map-count
@@ -410,6 +415,10 @@ jobs:
             args: --measure string-object-bytes --inspect-extensions
           - name: disposable-count-extensions
             args: --measure disposable-count --inspect-extensions
+          - name: active-interval-count-extensions
+            args: --measure active-interval-count --inspect-extensions
+          - name: active-timeout-count-extensions
+            args: --measure active-timeout-count --inspect-extensions
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v7
@@ -927,6 +936,11 @@ jobs:
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
+          name: vscode-memory-leak-finder-results-linux-adopted-style-sheet-count
+          path: ./vscode-memory-leak-finder-results-linux-adopted-style-sheet-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
           name: vscode-memory-leak-finder-results-linux-tracked-timeouts
           path: ./vscode-memory-leak-finder-results-linux-tracked-timeouts
       - uses: actions/download-artifact@v8
@@ -1353,6 +1367,16 @@ jobs:
         continue-on-error: true
         with:
           name: vscode-memory-leak-finder-results-linux-disposable-count-extensions
+      - name: Delete extension-host artifact (active-interval-count-extensions)
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-active-interval-count-extensions
+      - name: Delete extension-host artifact (active-timeout-count-extensions)
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-active-timeout-count-extensions
       - name: Delete individual instruction count artifact
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true
@@ -1387,6 +1411,11 @@ jobs:
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true
         with:
+          name: vscode-memory-leak-finder-results-linux-adopted-style-sheet-count
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
           name: vscode-memory-leak-finder-results-linux-tracked-timeouts
       - name: Delete individual artifacts
         uses: geekyeggo/delete-artifact@v6
@@ -1400,6 +1429,8 @@ jobs:
           test -s .vscode-charts/extension-host/index.html
           grep -q 'src="./array-count.svg"' .vscode-charts/extension-host/index.html
           grep -q 'src="./function-count.svg"' .vscode-charts/extension-host/index.html
+          grep -q 'src="./active-interval-count.svg"' .vscode-charts/extension-host/index.html
+          grep -q 'src="./active-timeout-count.svg"' .vscode-charts/extension-host/index.html
           grep -q './extension-host/index.html' .vscode-charts/index.html
       - name: Verify PTY-host overview charts
         run: |
