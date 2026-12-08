@@ -411,6 +411,10 @@ jobs:
             args: --measure string-object-bytes --inspect-extensions
           - name: disposable-count-extensions
             args: --measure disposable-count --inspect-extensions
+          - name: active-interval-count-extensions
+            args: --measure active-interval-count --inspect-extensions
+          - name: active-timeout-count-extensions
+            args: --measure active-timeout-count --inspect-extensions
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v7
@@ -1339,6 +1343,16 @@ jobs:
         continue-on-error: true
         with:
           name: vscode-memory-leak-finder-results-linux-disposable-count-extensions
+      - name: Delete extension-host artifact (active-interval-count-extensions)
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-active-interval-count-extensions
+      - name: Delete extension-host artifact (active-timeout-count-extensions)
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-active-timeout-count-extensions
       - name: Delete individual instruction count artifact
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true
@@ -1391,6 +1405,8 @@ jobs:
           test -s .vscode-charts/extension-host/index.html
           grep -q 'src="./array-count.svg"' .vscode-charts/extension-host/index.html
           grep -q 'src="./function-count.svg"' .vscode-charts/extension-host/index.html
+          grep -q 'src="./active-interval-count.svg"' .vscode-charts/extension-host/index.html
+          grep -q 'src="./active-timeout-count.svg"' .vscode-charts/extension-host/index.html
           grep -q './extension-host/index.html' .vscode-charts/index.html
       - name: Verify PTY-host overview charts
         run: |
