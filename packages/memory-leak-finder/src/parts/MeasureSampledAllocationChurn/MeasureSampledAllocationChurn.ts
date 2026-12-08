@@ -1,7 +1,12 @@
 import type { Dynamic } from '../Types/Types.ts'
 import type { Session } from '../Session/Session.ts'
+import {
+  compareInV8SpecificMeasuresWorker,
+  createLazyV8SpecificMeasuresWorker,
+  getV8SpecificMeasureSummary,
+  type V8SpecificMeasuresWorker,
+} from '../LaunchV8SpecificMeasuresWorker/LaunchV8SpecificMeasuresWorker.ts'
 import * as MeasureId from '../MeasureId/MeasureId.ts'
-import * as SampledAllocationChurn from '../SampledAllocationChurn/SampledAllocationChurn.ts'
 import * as TargetId from '../TargetId/TargetId.ts'
 import { DevtoolsProtocolErrorCodes, DevtoolsProtocolHeapProfiler, DevtoolsProtocolRuntime } from '../DevtoolsProtocol/DevtoolsProtocol.ts'
 
@@ -10,6 +15,7 @@ interface SampledAllocationChurnState {
   sampling: boolean
   supported: boolean
   unsupportedReason: string
+  readonly worker: V8SpecificMeasuresWorker
 }
 
 export const SamplingInterval = 32 * 1024
@@ -69,8 +75,14 @@ const setUnsupported = (state: SampledAllocationChurnState, reason: string): voi
   state.unsupportedReason = reason
 }
 
-const getEmptySummary = (state: SampledAllocationChurnState): SampledAllocationChurn.SampledAllocationChurnSummary => {
-  return SampledAllocationChurn.getSampledAllocationChurnSummary(undefined, SamplingInterval, state.supported, state.unsupportedReason)
+const getEmptySummary = (state: SampledAllocationChurnState): Promise<Dynamic> => {
+  return state.worker.invoke(
+    'SampledAllocationChurn.getSampledAllocationChurnSummary',
+    null,
+    SamplingInterval,
+    state.supported,
+    state.unsupportedReason,
+  )
 }
 
 const startSampling = async (session: Session, state: SampledAllocationChurnState): Promise<void> => {
@@ -106,7 +118,7 @@ const runSelfCheck = async (session: Session, state: SampledAllocationChurnState
     })
     await DevtoolsProtocolHeapProfiler.collectGarbage(session)
     const profile = await getProfile(session)
-    return SampledAllocationChurn.getSampledProfileBytes(profile)
+    return await state.worker.invoke('SampledAllocationChurn.getSampledProfileBytes', profile)
   } finally {
     await stopSampling(session, state)
   }
@@ -118,6 +130,7 @@ export const create = (session: Session) => {
     sampling: false,
     supported: true,
     unsupportedReason: '',
+    worker: createLazyV8SpecificMeasuresWorker(),
   }
   return [session, state]
 }
@@ -132,23 +145,23 @@ export const start = async (session: Session, state: SampledAllocationChurnState
         state,
         `HeapProfiler sampling did not retain collected objects: the self-check sampled ${Math.round(selfCheckBytes)} bytes, expected at least ${MinSelfCheckBytes}`,
       )
-      return getEmptySummary(state)
+      return await getEmptySummary(state)
     }
     await startSampling(session, state)
-    return getEmptySummary(state)
+    return await getEmptySummary(state)
   } catch (error) {
     if (!isUnavailableError(error)) {
       throw error
     }
     await stopSampling(session, state)
     setUnsupported(state, `HeapProfiler sampling is unavailable: ${getErrorMessage(error)}`)
-    return getEmptySummary(state)
+    return await getEmptySummary(state)
   }
 }
 
 export const stop = async (session: Session, state: SampledAllocationChurnState) => {
   if (!state.supported) {
-    return getEmptySummary(state)
+    return await getEmptySummary(state)
   }
   let profile: Dynamic
   try {
@@ -158,14 +171,14 @@ export const stop = async (session: Session, state: SampledAllocationChurnState)
       throw error
     }
     setUnsupported(state, `HeapProfiler sampling profile is unavailable: ${getErrorMessage(error)}`)
-    return getEmptySummary(state)
+    return await getEmptySummary(state)
   } finally {
     await stopSampling(session, state)
   }
-  return SampledAllocationChurn.getSampledAllocationChurnSummary(profile, SamplingInterval)
+  return state.worker.invoke('SampledAllocationChurn.getSampledAllocationChurnSummary', profile, SamplingInterval)
 }
 
-export const releaseResources = async (session: Session, state: SampledAllocationChurnState) => {
+const releaseProfiler = async (session: Session, state: SampledAllocationChurnState) => {
   await stopSampling(session, state)
   if (!state.enabled) {
     return
@@ -180,25 +193,22 @@ export const releaseResources = async (session: Session, state: SampledAllocatio
   }
 }
 
-export const compare = (
-  _before: SampledAllocationChurn.SampledAllocationChurnSummary,
-  after: SampledAllocationChurn.SampledAllocationChurnSummary,
-): SampledAllocationChurn.SampledAllocationChurnResult => {
-  return {
-    isLeak: false,
-    metrics: after.metrics,
-    samplingIntervalBytes: after.samplingIntervalBytes,
-    supported: after.supported,
-    topSelfBytes: after.topSelfBytes,
-    topStacks: after.topStacks,
-    unsupportedReason: after.unsupportedReason,
+export const releaseResources = async (session: Session, state: SampledAllocationChurnState) => {
+  try {
+    await releaseProfiler(session, state)
+  } finally {
+    await state.worker[Symbol.asyncDispose]()
   }
+}
+
+export const compare = (before: Dynamic, after: Dynamic) => {
+  return compareInV8SpecificMeasuresWorker('SampledAllocationChurn.compare', before, after)
 }
 
 export const isLeak = () => {
   return false
 }
 
-export const summary = (result: SampledAllocationChurn.SampledAllocationChurnSummary) => {
-  return SampledAllocationChurn.formatSampledAllocationChurnSummary(result)
+export const summary = (result: Dynamic) => {
+  return getV8SpecificMeasureSummary(result)
 }
