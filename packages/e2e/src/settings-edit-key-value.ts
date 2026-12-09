@@ -6,8 +6,8 @@ export const setup = async ({ Editor, SettingsEditor }: TestContext): Promise<vo
   await Editor.closeAll()
   await SettingsEditor.open()
   await SettingsEditor.search({
-    resultCount: 2,
-    value: 'Associations',
+    resultCount: 1,
+    value: '@id:files.associations',
   })
   await SettingsEditor.ensureIdle()
 }
