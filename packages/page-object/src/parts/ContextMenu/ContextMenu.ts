@@ -27,8 +27,12 @@ export const create = ({ expect, page, VError }: CreateParams) => {
         })
         await expect(contextMenuItem).toBeVisible()
         await page.waitForIdle()
-        await contextMenuItem.click()
         const contextMenu = page.locator('.context-view.monaco-menu-container .actions-container')
+        // A click that lands while the submenu is still settling is ignored,
+        // so keep clicking until the menu closes.
+        await contextMenuItem.clickExponential({
+          waitForHidden: contextMenu,
+        })
         await expect(contextMenu).toBeHidden()
         await page.waitForIdle()
       } catch (error) {
@@ -96,7 +100,9 @@ export const create = ({ expect, page, VError }: CreateParams) => {
       await contextMenuItem.click()
       await page.waitForIdle()
       if (expands) {
-        await expect(contextMenuItem).toHaveAttribute('aria-expanded', 'true')
+        // aria-expanded is set on the submenu item element, which wraps the label.
+        const submenuItem = contextMenu.locator(`.action-item:has(.action-label[aria-label="${option}"]) > .monaco-submenu-item`)
+        await expect(submenuItem).toHaveAttribute('aria-expanded', 'true')
       }
 
       const subMenu = page.locator('.monaco-submenu')
