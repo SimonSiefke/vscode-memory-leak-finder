@@ -922,9 +922,14 @@ export interface SshServer {
   shouldBeConnected(): Promise<void>
   dispose(): Promise<void>
 }
+export interface StatusBarItem {
+  click(): Promise<void>
+  shouldHaveText(text: string): Promise<void>
+}
 export interface StatusBar {
   click(label: any): Promise<void>
   hideItem(id: any): Promise<void>
+  item(id: string): StatusBarItem
   selectItem(id: any): Promise<void>
   shouldBeHidden(): Promise<void>
   shouldBeVisible(): Promise<void>
