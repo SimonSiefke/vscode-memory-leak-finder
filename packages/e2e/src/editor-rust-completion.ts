@@ -15,7 +15,8 @@ export const run = async (context: TestContext): Promise<void> => {
     await RustDevelopment.openSuggest(context)
     const label = await RustDevelopment.waitForSuggestion(context, /^subtotal\(\)/)
     await Suggest.accept(label)
-    await Editor.shouldContainText('let amount = invoice.subtotal()')
+    // Only check the call: an inlay hint can render between `amount` and `=`.
+    await Editor.shouldContainText('invoice.subtotal()')
   } finally {
     await RustDevelopment.revertAndClose(context)
   }
