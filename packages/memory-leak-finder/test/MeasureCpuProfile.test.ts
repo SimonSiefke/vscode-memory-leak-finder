@@ -36,8 +36,8 @@ test('cpu profile measure lifecycle starts and stops the profiler', async () => 
   const args = MeasureCpuProfile.create(session) as [any, any]
   const before = await MeasureCpuProfile.start(...args)
   const after = await MeasureCpuProfile.stop(...args)
-  const result = MeasureCpuProfile.compare(before, after)
-  await MeasureCpuProfile.releaseResources(session)
+  await MeasureCpuProfile.releaseResources(...args)
+  const result = await MeasureCpuProfile.compare(before, after)
 
   expect(before.metrics.sampleCount).toBe(0)
   expect(after.profile).toBe(profile)
@@ -59,8 +59,8 @@ test('cpu profile measure lifecycle starts and stops the profiler', async () => 
   ])
 })
 
-test('cpu profile measure compares as informational only', () => {
-  const result = MeasureCpuProfile.compare(
+test('cpu profile measure compares as informational only', async () => {
+  const result = await MeasureCpuProfile.compare(
     {
       metrics: {
         nodeCount: 0,
@@ -79,6 +79,7 @@ test('cpu profile measure compares as informational only', () => {
   expect(result.isLeak).toBe(false)
   expect(MeasureCpuProfile.isLeak()).toBe(false)
   expect(result.metrics.sampleCount).toBe(0)
+  expect(MeasureCpuProfile.summary(result)).toContain('sampleCount')
 })
 
 test('cpu profile measure has the expected id', () => {
