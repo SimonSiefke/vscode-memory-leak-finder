@@ -77,23 +77,26 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         await expect(installButton).toBeHidden()
         await page.waitForIdle()
         const popup = page.locator('.monaco-dialog-box[aria-modal="true"]')
-        // TODO ugly timeout
-        await new Promise((r) => {
-          setTimeout(r, 300)
-        })
-        const popupCount = await popup.count()
-        if (popupCount > 0) {
-          const acceptButton = popup.locator('.dialog-buttons .monaco-button', { hasText: 'Trust Publisher & Install' })
-          await expect(acceptButton).toBeVisible()
-          await page.waitForIdle()
-
-          await acceptButton.click()
-          await page.waitForIdle()
-          await expect(popup).toBeHidden()
-          await page.waitForIdle()
+        // The publisher trust dialog can appear well after the install click
+        // (e.g. while another extension is still installing), so keep watching
+        // for it until the extension is installed.
+        const deadline = Date.now() + 120_000
+        while ((await unInstallButton.count()) === 0 && Date.now() < deadline) {
+          if ((await popup.count()) > 0) {
+            const acceptButton = popup.locator('.dialog-buttons .monaco-button', { hasText: 'Trust Publisher & Install' })
+            await expect(acceptButton).toBeVisible()
+            await page.waitForIdle()
+            await acceptButton.click()
+            await page.waitForIdle()
+            await expect(popup).toBeHidden()
+            await page.waitForIdle()
+          }
+          await new Promise((r) => {
+            setTimeout(r, 300)
+          })
         }
 
-        await expect(unInstallButton).toBeVisible({ timeout: 120_000 })
+        await expect(unInstallButton).toBeVisible({ timeout: 10_000 })
         await page.waitForIdle()
       } catch (error) {
         throw new VError(error, `Failed to install extension`)
