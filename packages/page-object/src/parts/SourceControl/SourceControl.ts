@@ -156,8 +156,6 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
       const moreActions = page.locator('.sidebar [aria-label^="Views and More Actions"]')
       await expect(moreActions).toBeVisible()
       await page.waitForIdle()
-      await moreActions.click()
-      await page.waitForIdle()
       const contextMenu = ContextMenu.create({
         electronApp,
         expect,
@@ -166,6 +164,27 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         platform,
         VError,
       })
+      const menu = page.locator('.context-view.monaco-menu-container .actions-container')
+      const item = menu.locator('.action-item', { hasText: name })
+      // Toggle items such as "View as Tree" / "View as List" update shortly
+      // after the previous toggle, so a menu opened right away can still show
+      // the old label. Reopen the menu until the requested item is offered.
+      for (let i = 0; ; i++) {
+        await moreActions.click()
+        await page.waitForIdle()
+        await expect(menu).toBeVisible()
+        try {
+          await expect(item).toBeVisible({ timeout: 1000 })
+          break
+        } catch (error) {
+          if (i === 9) {
+            throw error
+          }
+        }
+        await page.keyboard.press('Escape')
+        await expect(menu).toBeHidden()
+        await page.waitForIdle()
+      }
       await contextMenu.shouldHaveItem(name)
       await page.waitForIdle()
       await contextMenu.select(name)
@@ -245,10 +264,8 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
           VError,
         })
         await contextMenu.shouldHaveItem(`Graph`)
-        // @ts-ignore
-        await contextMenu.uncheck('Graph')
-        await page.waitForIdle()
-        await contextMenu.close()
+        // Selecting the item hides the graph and closes the menu.
+        await contextMenu.select('Graph')
         await page.waitForIdle()
         await expect(graph).toBeHidden()
         await page.waitForIdle()

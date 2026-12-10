@@ -2144,13 +2144,17 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
     },
     async waitForVideoReady(hasError: boolean) {
       const webView = WebView.create({ electronApp, expect, ideVersion, page, platform, VError })
+      // Videos used to open in the vscode.media-preview extension's webview.
+      // Newer versions show them in a core webview without an extension id.
       const subFrame = await webView.shouldBeVisible2({
         extensionId: `vscode.media-preview`,
         hasLineOfCodeCounter: false,
+        url: /extensionId=(vscode\.media-preview)?&/,
       })
       await subFrame.waitForIdle()
       if (hasError) {
-        const error = subFrame.locator('.loading-error')
+        // The extension showed `.loading-error`, the core preview shows `.load-error`.
+        const error = subFrame.locator(':is(.loading-error, .load-error)')
         await expect(error).toBeVisible()
       } else {
         const video = subFrame.locator('video')
