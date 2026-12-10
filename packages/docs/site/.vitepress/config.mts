@@ -66,6 +66,7 @@ export default defineConfig({
             { text: 'Edit telemetry document snapshots', link: '/scenarios/edit-telemetry-document-snapshots' },
             { text: 'Markdown editing', link: '/scenarios/markdown-editing' },
             { text: 'Python development', link: '/scenarios/python-development' },
+            { text: 'Rust development', link: '/scenarios/rust-development' },
           ],
         },
       ],
