@@ -98,10 +98,12 @@ export const create = ({ expect, page, VError }: CreateParams) => {
       extensionId,
       hasLineOfCodeCounter = true,
       purpose,
+      url,
     }: {
       extensionId: string
       hasLineOfCodeCounter?: boolean
       purpose?: string
+      url?: RegExp
     }) {
       try {
         await page.waitForIdle()
@@ -110,7 +112,7 @@ export const create = ({ expect, page, VError }: CreateParams) => {
         await page.waitForIdle()
         await expect(webView).toHaveClass('ready')
         await page.waitForIdle()
-        const regex = purpose ? new RegExp(`purpose=${purpose}`) : new RegExp(`extensionId=${extensionId}`)
+        const regex = url || (purpose ? new RegExp(`purpose=${purpose}`) : new RegExp(`extensionId=${extensionId}`))
         const childPage = await page.waitForIframe({
           injectUtilityScript: false,
           url: regex,
