@@ -1320,10 +1320,11 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         await page.waitForIdle()
         const errorTitle = page.locator('.browser-error-title')
         await expect(errorTitle).toBeVisible()
-        await expect(errorTitle).toContainText(new RegExp(escapeRegExp(title), 'i'))
+        await expect(errorTitle).toHaveText(new RegExp(escapeRegExp(title)))
         const errorDetail = page.locator('.browser-error-detail')
         await expect(errorDetail).toBeVisible()
-        await expect(errorDetail).toContainText(new RegExp(escapeRegExp(text), 'i'))
+        // Newer VS Code versions show the Chromium error code, e.g. "ERR_NAME_NOT_RESOLVED (-105)" for "Name not resolved".
+        await expect(errorDetail).toHaveText(new RegExp(escapeRegExp(text).replaceAll(' ', '[ _]')))
         await page.waitForIdle()
       } catch (error) {
         throw new VError(error, `Failed to verify simple browser load error ${title}: ${text}`)
