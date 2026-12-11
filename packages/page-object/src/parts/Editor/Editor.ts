@@ -1207,11 +1207,8 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         const sourceAction = page.locator('[aria-label="Action Widget"]')
         await expect(sourceAction).toBeVisible()
         await page.waitForIdle()
-        const actionItem = sourceAction
-          .locator('.action-item', {
-            hasText: actionText,
-          })
-          .first()
+        // Newer VS Code versions render source actions as list rows labelled with their group, e.g. "Organize Imports, Source Action".
+        const actionItem = sourceAction.locator(`.monaco-list-row[aria-label^="${actionText}"]`).first()
         await expect(actionItem).toBeVisible({ timeout: 10_000 })
         await actionItem.click()
         await page.waitForIdle()

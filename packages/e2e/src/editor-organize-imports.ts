@@ -68,6 +68,8 @@ export const main = () => {
   return used()
 }
 `)
+  // Save so that restoring the original file below reloads the editor instead of leaving it dirty.
+  await Editor.save({ viaKeyBoard: true })
   await Workspace.add({
     content: originalContent,
     name: 'src/main.ts',
