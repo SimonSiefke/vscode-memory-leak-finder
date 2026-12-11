@@ -1397,6 +1397,15 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Failed cursor assertion`)
       }
     },
+    async shouldHaveCursorPosition(text: string) {
+      try {
+        await page.waitForIdle()
+        const selectionStatus = page.locator('#status\\.editor\\.selection .statusbar-item-label')
+        await expect(selectionStatus).toHaveText(text)
+      } catch (error) {
+        throw new VError(error, `Failed to verify cursor position ${text}`)
+      }
+    },
     async shouldHaveEmptySelection() {
       try {
         const selection = page.locator('.selected-text')
