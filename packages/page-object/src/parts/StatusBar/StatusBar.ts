@@ -44,6 +44,31 @@ export const create = ({ expect, page, VError }: CreateParams) => {
         throw new VError(error, `Failed to hide status bar item "${id}"`)
       }
     },
+    item(id: string) {
+      const selector = this.getSelector(id)
+      const item = page.locator(selector).first()
+      return {
+        async click() {
+          try {
+            // The command runs from the label link, not from the outer item.
+            const label = item.locator('.statusbar-item-label')
+            await expect(label).toBeVisible()
+            await label.click()
+            await page.waitForIdle()
+          } catch (error) {
+            throw new VError(error, `Failed to click status bar item "${id}"`)
+          }
+        },
+        async shouldHaveText(text: string) {
+          try {
+            await expect(item).toBeVisible()
+            await expect(item).toHaveText(text)
+          } catch (error) {
+            throw new VError(error, `Failed to verify that status bar item "${id}" has text "${text}"`)
+          }
+        },
+      }
+    },
     async selectItem(id: string) {
       try {
         const selector = this.getSelector(id)
