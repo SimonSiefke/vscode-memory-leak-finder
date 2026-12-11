@@ -149,8 +149,14 @@ const createMockServer = async ({ port }: { port: number }): Promise<MockServer>
 }
 
 const createDeferredMockServer = async ({ port }: { port: number }): Promise<DeferredMockServer> => {
-  const response = Promise.withResolvers<void>()
+  // Re-armed after each finishResponse, so that every test run sees a pending page load.
+  let response = Promise.withResolvers<void>()
   const server = createServer(async (req, res) => {
+    if (req.url === '/favicon.ico') {
+      res.statusCode = 404
+      res.end()
+      return
+    }
     if (req.url === '/page-b') {
       res.statusCode = 200
       res.setHeader('Content-Type', 'text/html')
@@ -168,7 +174,9 @@ const createDeferredMockServer = async ({ port }: { port: number }): Promise<Def
   await promise
   return {
     finishResponse() {
-      response.resolve()
+      const current = response
+      response = Promise.withResolvers<void>()
+      current.resolve()
     },
     async [Symbol.asyncDispose]() {
       const { promise, resolve } = Promise.withResolvers<void>()
@@ -1008,6 +1016,11 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
       return contextLabel.isVisible().catch(() => false)
     },
     async isSimpleBrowserTabLoading(): Promise<boolean> {
+      // Newer VS Code versions title the tab "Browser" and show loading as an animated SVG tab icon.
+      const animatedTabIcon = page.locator('.part.editor .tab .monaco-icon-label-iconpath[style*="animateTransform"]').first()
+      if (await animatedTabIcon.isVisible().catch(() => false)) {
+        return true
+      }
       const tab = this.getSimpleBrowserTab()
       if (!(await tab.isVisible().catch(() => false))) {
         return false
