@@ -1893,7 +1893,8 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
     async split(command: string, { groupCount = undefined }: { groupCount?: number | undefined }) {
       try {
         // TODO count editor groups
-        const editors = page.locator('.editor-instance, .browser-root')
+        // Newer VS Code versions render the integrated browser inside an .editor-instance, so don't count it twice.
+        const editors = page.locator('.editor-instance, .browser-root:not(.editor-instance > .browser-root)')
         const currentCount = await editors.count()
         if (currentCount === 0 && groupCount !== 0) {
           const fallbackCommand =
