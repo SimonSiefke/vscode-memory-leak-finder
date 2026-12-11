@@ -368,7 +368,10 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
     async disableVersionLens() {
       try {
         await page.waitForIdle()
-        const button = page.locator('.action-label[aria-label="Hide dependency versions"]')
+        // Newer Version Lens releases label the toggle "Hide release versions".
+        const button = page.locator(
+          '.action-label[aria-label="Hide dependency versions"], .action-label[aria-label^="Hide release versions"]',
+        )
         await expect(button).toBeVisible()
         await button.click()
         await page.waitForIdle()
@@ -436,7 +439,10 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
     async enableVersionLens() {
       try {
         await page.waitForIdle()
-        const button = page.locator('.action-label[aria-label="Show dependency versions"]')
+        // Newer Version Lens releases label the toggle "Show release versions".
+        const button = page.locator(
+          '.action-label[aria-label="Show dependency versions"], .action-label[aria-label^="Show release versions"]',
+        )
         await expect(button).toBeVisible()
         await button.click()
         await page.waitForIdle()
