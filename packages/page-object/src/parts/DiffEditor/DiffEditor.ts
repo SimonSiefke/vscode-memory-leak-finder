@@ -260,27 +260,73 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
           throw new Error(`modified line bounding box not found`)
         }
         const y = box.y + box.height / 2
+        // The stage actions live in the gutter between the two editors and
+        // appear for the hunk under the mouse. Several hunks can show one at
+        // a time, so click the action closest to the line, once it is level
+        // with the line.
+        const diffGutter = page.locator('.monaco-diff-editor .gutter').first()
+        const diffGutterBox = await diffGutter.boundingBox()
         await page.mouse.move(box.x + 5, y)
-        await page.mouse.move(Math.max(0, box.x - 24), y)
-        for (const label of actionLabels) {
-          const candidates = [
-            page.locator(`[aria-label="${label}"]`),
-            page.locator(`[title="${label}"]`),
-            page.locator(`button[aria-label="${label}"]`),
-            page.locator(`button[title="${label}"]`),
-          ]
-          for (const candidate of candidates) {
-            const count = await candidate.count()
-            if (count === 0) {
-              continue
+        if (diffGutterBox) {
+          await page.mouse.move(diffGutterBox.x + diffGutterBox.width / 2, y)
+        } else {
+          await page.mouse.move(Math.max(0, box.x - 24), y)
+        }
+        for (let attempt = 0; attempt < 20; attempt++) {
+          for (const label of actionLabels) {
+            const candidates = [page.locator(`[aria-label="${label}"]`), page.locator(`[title="${label}"]`)]
+            let closestAction = null
+            let closestDistance = Infinity
+            for (const candidate of candidates) {
+              const count = await candidate.count()
+              for (let i = 0; i < count; i++) {
+                const action = candidate.nth(i)
+                if (!(await action.isVisible())) {
+                  continue
+                }
+                const actionBox = await action.boundingBox()
+                if (!actionBox) {
+                  continue
+                }
+                const distance = Math.abs(actionBox.y + actionBox.height / 2 - y)
+                if (distance < closestDistance) {
+                  closestDistance = distance
+                  closestAction = action
+                }
+              }
             }
-            const action = candidate.first()
-            if (!(await action.isVisible())) {
-              continue
+            if (closestAction && closestDistance <= box.height) {
+              await closestAction.click()
+              return
             }
-            await action.click()
-            return
           }
+          // A hunk without room for its toolbar (for example on the first
+          // line) only shows "More Actions..." with the stage actions inside.
+          const moreActions = page.locator('.monaco-diff-editor .gutterItem .action-label[aria-label="More Actions..."]')
+          const moreActionsCount = await moreActions.count()
+          for (let i = 0; i < moreActionsCount; i++) {
+            const moreAction = moreActions.nth(i)
+            if (!(await moreAction.isVisible())) {
+              continue
+            }
+            const moreActionBox = await moreAction.boundingBox()
+            if (!moreActionBox || Math.abs(moreActionBox.y + moreActionBox.height / 2 - y) > box.height) {
+              continue
+            }
+            await moreAction.click()
+            const menu = page.locator('.context-view.monaco-menu-container .actions-container')
+            await expect(menu).toBeVisible()
+            for (const label of actionLabels) {
+              const menuItem = menu.locator('.action-item', { hasText: label })
+              if ((await menuItem.count()) > 0) {
+                await menuItem.first().clickExponential({ waitForHidden: menu })
+                return
+              }
+            }
+            await page.keyboard.press('Escape')
+            await expect(menu).toBeHidden()
+          }
+          await wait(250)
         }
         const visibleLabels = await page.evaluate({
           expression: `(() => {
