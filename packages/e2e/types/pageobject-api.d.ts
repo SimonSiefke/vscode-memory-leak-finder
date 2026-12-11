@@ -1071,6 +1071,7 @@ export interface Workbench {
   evaluate(options: any): Promise<unknown>
   shouldBeVisible(): Promise<void>
   refreshAfterNavigation(): Promise<void>
+  openFolder(): Promise<void>
   reload(): Promise<void>
   focusLeftEditorGroup(): Promise<void>
   shouldBeVisible(): Promise<void>
