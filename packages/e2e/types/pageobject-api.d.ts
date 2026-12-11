@@ -587,6 +587,7 @@ export interface MarkdownPreview {
   shouldHaveCodeBlocks(subFrame: any, count: any): Promise<void>
   shouldHaveCodeBlockWithLanguage(subFrame: any, language: any): Promise<void>
   shouldHaveHeading(subFrame: any, id: any): Promise<void>
+  shouldShowHeading(id: string, index?: number): Promise<any>
 }
 export interface MCP {
   addServer(options: any): Promise<void>
