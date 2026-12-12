@@ -368,7 +368,10 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
     async disableVersionLens() {
       try {
         await page.waitForIdle()
-        const button = page.locator('.action-label[aria-label="Hide dependency versions"]')
+        // Newer Version Lens releases label the toggle "Hide release versions".
+        const button = page.locator(
+          '.action-label[aria-label="Hide dependency versions"], .action-label[aria-label^="Hide release versions"]',
+        )
         await expect(button).toBeVisible()
         await button.click()
         await page.waitForIdle()
@@ -436,7 +439,10 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
     async enableVersionLens() {
       try {
         await page.waitForIdle()
-        const button = page.locator('.action-label[aria-label="Show dependency versions"]')
+        // Newer Version Lens releases label the toggle "Show release versions".
+        const button = page.locator(
+          '.action-label[aria-label="Show dependency versions"], .action-label[aria-label^="Show release versions"]',
+        )
         await expect(button).toBeVisible()
         await button.click()
         await page.waitForIdle()
@@ -1207,11 +1213,8 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         const sourceAction = page.locator('[aria-label="Action Widget"]')
         await expect(sourceAction).toBeVisible()
         await page.waitForIdle()
-        const actionItem = sourceAction
-          .locator('.action-item', {
-            hasText: actionText,
-          })
-          .first()
+        // Newer VS Code versions render source actions as list rows labelled with their group, e.g. "Organize Imports, Source Action".
+        const actionItem = sourceAction.locator(`.monaco-list-row[aria-label^="${actionText}"]`).first()
         await expect(actionItem).toBeVisible({ timeout: 10_000 })
         await actionItem.click()
         await page.waitForIdle()

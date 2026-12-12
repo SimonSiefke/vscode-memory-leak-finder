@@ -866,7 +866,8 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
       })
     },
     getBrowserFindWidget() {
-      return page.locator('.browser-find-widget-wrapper .find-widget')
+      // Newer VS Code versions use the simple find widget (.simple-find-part) in the browser toolbar.
+      return page.locator('.browser-find-widget-wrapper .find-widget, .browser-find-widget-wrapper .simple-find-part')
     },
     async getBrowserNavigationButton({ names }: { names: readonly string[] }) {
       for (const name of names) {
@@ -1261,7 +1262,10 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         await page.waitForIdle()
         const urlInput = this.getBrowserUrlInput()
         await expect(urlInput).toBeVisible()
-        const moreActions = page.locator('.part.editor [aria-label="More Actions..."], .part.editor [aria-label^="More Actions"]').last()
+        const allMoreActions = page.locator('.part.editor [aria-label^="More Actions"]')
+        await expect(allMoreActions.first()).toBeVisible()
+        // The locator API has no last(); the browser toolbar's button comes after the editor group's.
+        const moreActions = allMoreActions.nth((await allMoreActions.count()) - 1)
         await expect(moreActions).toBeVisible()
         await moreActions.focus()
         await expect(moreActions).toBeFocused()
@@ -1320,7 +1324,8 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         await page.waitForIdle()
         const findWidget = this.getBrowserFindWidget()
         await expect(findWidget).toBeVisible()
-        const findInput = findWidget.locator('.monaco-findInput textarea[aria-label="Find"]')
+        // The find input is a textarea in the editor find widget and an input in the simple find widget.
+        const findInput = findWidget.locator('.monaco-findInput [aria-label="Find"]')
         await expect(findInput).toBeVisible()
         await expect(findInput).toBeFocused()
         await page.waitForIdle()
@@ -1333,10 +1338,11 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         await page.waitForIdle()
         const errorTitle = page.locator('.browser-error-title')
         await expect(errorTitle).toBeVisible()
-        await expect(errorTitle).toContainText(new RegExp(escapeRegExp(title), 'i'))
+        await expect(errorTitle).toHaveText(new RegExp(escapeRegExp(title)))
         const errorDetail = page.locator('.browser-error-detail')
         await expect(errorDetail).toBeVisible()
-        await expect(errorDetail).toContainText(new RegExp(escapeRegExp(text), 'i'))
+        // Newer VS Code versions show the Chromium error code, e.g. "ERR_NAME_NOT_RESOLVED (-105)" for "Name not resolved".
+        await expect(errorDetail).toHaveText(new RegExp(escapeRegExp(text).replaceAll(' ', '[ _]')))
         await page.waitForIdle()
       } catch (error) {
         throw new VError(error, `Failed to verify simple browser load error ${title}: ${text}`)
