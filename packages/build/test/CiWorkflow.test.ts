@@ -216,7 +216,9 @@ test('ci collects PTY-host measures from terminal scenarios and verifies its Pag
   }
   expect(workflow).toContain('grep -q \'src="./array-count.svg"\' .vscode-charts/pty-host/index.html')
   expect(workflow).toContain('grep -q \'src="./function-count.svg"\' .vscode-charts/pty-host/index.html')
-  expect(workflow).toContain('grep -q \'href="./named-function-count-3/index.html"\' .vscode-charts/pty-host/index.html')
+  expect(workflow).toContain(`          if compgen -G '.vscode-charts/pty-host/named-function-count-3/*.svg' > /dev/null; then
+            grep -q 'href="./named-function-count-3/index.html"' .vscode-charts/pty-host/index.html
+          fi`)
   expect(workflow).toContain("grep -q './pty-host/index.html' .vscode-charts/index.html")
 })
 

@@ -408,9 +408,10 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Failed to verify that mcp item is visible ${name}`)
       }
     },
-    async shouldHaveMcpWelcomeHeading(expectedText: string) {
+    async shouldHaveMcpWelcomeHeading(expectedText: string | RegExp) {
       try {
-        const mcpWelcomeTitle = page.locator('.mcp-welcome-title')
+        // newer VS Code versions replaced the MCP welcome with a "MCP Servers have moved" notice
+        const mcpWelcomeTitle = page.locator(':is(.mcp-welcome-title, .customizations-marketplace-welcome-title)')
         await expect(mcpWelcomeTitle).toBeVisible()
         await expect(mcpWelcomeTitle).toHaveText(expectedText)
       } catch (error) {

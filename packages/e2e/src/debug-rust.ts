@@ -1,82 +1,32 @@
+import * as RustDevelopment from '../helpers/rustDevelopment.ts'
 import type { TestContext } from '../types.ts'
 
 export const skip = 1
-
 export const requiresNetwork = true
 
-export const setup = async ({ Editor, Extensions, RunAndDebug, Workspace }: TestContext): Promise<void> => {
-  await Workspace.setFiles([
-    {
-      content: `[package]
-name = "myapp"
-version = "0.1.0"
-edition = "2021"
-
-[dependencies]
-`,
-      name: 'Cargo.toml',
-    },
-    {
-      content: `fn add(a: i32, b: i32) -> i32 {
-    let result = a + b;
-    result
+export const setup = async (context: TestContext): Promise<void> => {
+  await RustDevelopment.setup(context, { debug: true })
+  await context.RunAndDebug.removeAllBreakpoints()
 }
 
-fn main() {
-    let x = add(1, 2);
-    println!("{}", x);
-}
-`,
-      name: 'src/main.rs',
-    },
-    {
-      content: `{
-    "version": "0.2.0",
-    "configurations": [
-        {
-            "type": "lldb",
-            "request": "launch",
-            "name": "Debug",
-            "cargo": {
-                "args": ["build", "--bin=myapp", "--package=myapp"],
-                "filter": {
-                    "name": "myapp",
-                    "kind": "bin"
-                }
-            },
-            "args": [],
-            "cwd": "\${workspaceFolder}"
-        }
-    ]
-}
-`,
-      name: '.vscode/launch.json',
-    },
-  ])
-  await Extensions.install({
-    id: 'rust-lang.rust-analyzer',
-    name: 'rust-analyzer',
-  })
-  await Extensions.install({
-    id: 'vadimcn.vscode-lldb',
-    name: 'CodeLLDB',
-  })
-  await Editor.closeAll()
-  await RunAndDebug.removeAllBreakpoints()
-}
-
-export const run = async ({ ActivityBar, Editor, RunAndDebug }: TestContext): Promise<void> => {
+export const run = async (context: TestContext): Promise<void> => {
+  const { ActivityBar, Editor, RunAndDebug } = context
   await Editor.open('main.rs')
   await ActivityBar.showRunAndDebug()
-  await Editor.setBreakpoint(2)
-  await RunAndDebug.runAndWaitForPaused({
-    debugLabel: 'Debug',
-    file: 'main.rs',
-    hasCallStack: false,
-    line: 2,
-    viaIcon: true,
-  })
-  await RunAndDebug.stop()
-  await RunAndDebug.removeAllBreakpoints()
-  await Editor.closeAll()
+  await Editor.setBreakpoint(5)
+  try {
+    await RunAndDebug.runAndWaitForPaused({
+      debugLabel: 'Debug inventory',
+      file: 'main.rs',
+      hasCallStack: false,
+      line: 5,
+      viaIcon: true,
+    })
+  } finally {
+    await RustDevelopment.stopDebugging(context)
+    await RunAndDebug.removeAllBreakpoints()
+    await Editor.closeAll()
+  }
 }
+
+export const teardown = RustDevelopment.teardown
