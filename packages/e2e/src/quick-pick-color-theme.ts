@@ -7,12 +7,13 @@ export const setup = async ({ QuickPick }: TestContext): Promise<void> => {
 }
 
 export const run = async ({ Colors, QuickPick, Workbench }: TestContext): Promise<void> => {
-  await Workbench.shouldHaveEditorBackground(Colors.DarkModern)
+  // The default theme is Dark 2026; the next dark themes in the picker are Abyss and Dark (Visual Studio).
+  await Workbench.shouldHaveEditorBackground(Colors.Dark2026)
   await QuickPick.focusNext()
-  await Workbench.shouldHaveEditorBackground(Colors.DarkPlus)
+  await Workbench.shouldHaveEditorBackground(Colors.Abyss)
   await QuickPick.focusNext()
-  await Workbench.shouldHaveEditorBackground(Colors.KimbieDark)
+  await Workbench.shouldHaveEditorBackground(Colors.VisualStudioDark)
   await QuickPick.focusPrevious()
   await QuickPick.focusPrevious()
-  await Workbench.shouldHaveEditorBackground(Colors.DarkModern)
+  await Workbench.shouldHaveEditorBackground(Colors.Dark2026)
 }

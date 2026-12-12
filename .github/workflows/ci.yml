@@ -104,7 +104,7 @@ jobs:
       - name: Collect repeated startup CPU profiles
         if: matrix.os == 'ubuntu-24.04'
         timeout-minutes: 15
-        run: xvfb-run --auto-servernum node packages/build/src/measureStartupProfiles.ts --executable .vscode-test/vscode-linux-x64-1.149.0/code --output .vscode-memory-leak-finder-results/startup-performance --samples 7
+        run: xvfb-run --auto-servernum node packages/build/src/measureStartupProfiles.ts --executable .vscode-test/vscode-linux-x64-1.150.0/code --output .vscode-memory-leak-finder-results/startup-performance --samples 7
       - name: Upload startup CPU profiles
         if: always() && matrix.os == 'ubuntu-24.04'
         uses: actions/upload-artifact@v7
@@ -361,6 +361,10 @@ jobs:
             args: --measure disposable-count
           - name: worker-count
             args: --measure worker-count
+          - name: closure-count
+            args: --measure closure-count
+          - name: abort-controller-count
+            args: --measure abort-controller-count
           - name: native-context-count
             args: --measure native-context-count
           - name: detached-dom-nodes-with-stack-traces
@@ -872,6 +876,16 @@ jobs:
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
+          name: vscode-memory-leak-finder-results-linux-closure-count
+          path: ./vscode-memory-leak-finder-results-linux-closure-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-abort-controller-count
+          path: ./vscode-memory-leak-finder-results-linux-abort-controller-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
           name: vscode-memory-leak-finder-results-linux-native-context-count
           path: ./vscode-memory-leak-finder-results-linux-native-context-count
       - uses: actions/download-artifact@v8
@@ -993,6 +1007,16 @@ jobs:
         continue-on-error: true
         with:
           name: vscode-memory-leak-finder-results-linux-worker-count
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-closure-count
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-abort-controller-count
       - name: Delete individual artifacts
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true
@@ -1413,7 +1437,10 @@ jobs:
           test -s .vscode-charts/pty-host/index.html
           grep -q 'src="./array-count.svg"' .vscode-charts/pty-host/index.html
           grep -q 'src="./function-count.svg"' .vscode-charts/pty-host/index.html
-          grep -q 'href="./named-function-count-3/index.html"' .vscode-charts/pty-host/index.html
+          # Named-function charts are only generated when a PTY-host scenario grew a named function.
+          if compgen -G '.vscode-charts/pty-host/named-function-count-3/*.svg' > /dev/null; then
+            grep -q 'href="./named-function-count-3/index.html"' .vscode-charts/pty-host/index.html
+          fi
           grep -q './pty-host/index.html' .vscode-charts/index.html
       - name: Verify startup performance report
         run: |

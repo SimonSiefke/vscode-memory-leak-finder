@@ -70,7 +70,22 @@ const cleanItem = (item: Dynamic) => {
 const clean = (items: Dynamic) => {
   return items.map(cleanItem)
 }
-const mergeOriginal = (items: Dynamic, cleanInstances: Dynamic) => {
+const vscodeSourceMap =
+  /^https:\/\/(?:main\.vscode-cdn\.net|ticino\.blob\.core\.windows\.net)\/sourcemaps\/([a-f0-9]{40})\/(?:core|extensions)\//
+
+const getSourceMapCommits = (queries: readonly Dynamic[]): ReadonlyMap<number, string> => {
+  const commits = new Map<number, string>()
+  for (const query of queries) {
+    const sourceMapUrl = query.sourceMaps[0]
+    const commit = typeof sourceMapUrl === 'string' && vscodeSourceMap.exec(sourceMapUrl)?.[1]
+    if (commit) {
+      commits.set(query.originalIndex, commit)
+    }
+  }
+  return commits
+}
+
+const mergeOriginal = (items: Dynamic, cleanInstances: Dynamic, commits: ReadonlyMap<number, string>) => {
   const reverseMap = Object.create(null)
   for (const instance of cleanInstances) {
     reverseMap[instance.originalIndex] = instance
@@ -80,6 +95,7 @@ const mergeOriginal = (items: Dynamic, cleanInstances: Dynamic) => {
   for (const item of items) {
     originalIndex++
     const originalStack: Dynamic[] = []
+    const originalStackCommits: (string | null)[] = []
     let sourcesHash: string | null | undefined = null
     for (let i = 0; i < item.stackTrace.length; i++) {
       originalIndex++
@@ -87,6 +103,7 @@ const mergeOriginal = (items: Dynamic, cleanInstances: Dynamic) => {
       if (instance && instance.originalStack) {
         const isFirstOriginalFrame = originalStack.length === 0
         originalStack.push(instance.originalStack[0])
+        originalStackCommits.push(commits.get(originalIndex) ?? null)
         if (isFirstOriginalFrame && instance.sourcesHash) {
           sourcesHash = instance.sourcesHash
         }
@@ -95,6 +112,7 @@ const mergeOriginal = (items: Dynamic, cleanInstances: Dynamic) => {
     merged.push({
       ...item,
       originalStack,
+      ...(originalStackCommits.some(Boolean) && { originalStackCommits }),
       sourcesHash,
     })
   }
@@ -128,7 +146,7 @@ export const comparePromisesWithStackTrace = async (before: Dynamic, after: Dyna
     const stackTraces = filtered.map((item: Dynamic) => item.stackTrace)
     const fullQuery = GetEventListenersQuery.getEventListenerQuery(stackTraces, scriptMap)
     const cleanInstances = await GetEventListenerOriginalSourcesCached.getEventListenerOriginalSourcesCached(fullQuery, false)
-    const sortedWithOriginal = mergeOriginal(filtered, cleanInstances)
+    const sortedWithOriginal = mergeOriginal(filtered, cleanInstances, getSourceMapCommits(fullQuery))
     return sortedWithOriginal
   }
   return filtered

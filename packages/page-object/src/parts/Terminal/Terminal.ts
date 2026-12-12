@@ -37,12 +37,14 @@ import type { CreateParams } from '../CreateParams/CreateParams.ts'
 
 export const create = ({ electronApp, expect, ideVersion, page, platform, VError, workspacePath }: CreateParams) => {
   return {
+    // Read the rendered rows: the accessibility tree only exists with accessibility
+    // support on, which the default test settings turn off.
     async waitForShellPrompt() {
       await expect(page.locator('.terminal .xterm-screen')).toBeVisible()
-      await expect(page.locator('.terminal .xterm-accessibility-tree')).toHaveText(/\$\s/)
+      await expect(page.locator('.terminal .xterm-rows')).toHaveText(/\$\s/)
     },
     async shouldHaveOutputLine(text: string) {
-      const line = page.locator('.terminal .xterm-accessibility-tree > div', { hasExactText: text })
+      const line = page.locator('.terminal .xterm-rows > div', { hasExactText: text })
       await expect(line).toHaveCount(1)
     },
     async add() {

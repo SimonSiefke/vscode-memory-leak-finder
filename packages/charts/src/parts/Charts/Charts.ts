@@ -16,6 +16,7 @@ export * as CanvasCount from '../CreateCanvasCountChart/CreateCanvasCountChart.t
 export * as CanvasRenderingContext2dCount from '../CreateCanvasRenderingContext2dCountChart/CreateCanvasRenderingContext2dCountChart.ts'
 export * as ChromiumMemoryDumpAllocators from '../CreateChromiumMemoryDumpAllocatorsChart/CreateChromiumMemoryDumpAllocatorsChart.ts'
 export * as ChromiumMemoryDumpProcesses from '../CreateChromiumMemoryDumpProcessesChart/CreateChromiumMemoryDumpProcessesChart.ts'
+export * as ClosureCount from '../CreateClosureCountChart/CreateClosureCountChart.ts'
 export * as CompiledCodeSizeByFile from '../CreateCompiledCodeSizeByFileChart/CreateCompiledCodeSizeByFileChart.ts'
 export * as CompiledCodeSizeByFunction from '../CreateCompiledCodeSizeByFunctionChart/CreateCompiledCodeSizeByFunctionChart.ts'
 export * as CompositorLayerCount from '../CreateCompositorLayerCountChart/CreateCompositorLayerCountChart.ts'

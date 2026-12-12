@@ -1,31 +1,8 @@
 import { codeFrameColumns } from '@babel/code-frame'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { parseStackLine } from '../ParseStackLine/ParseStackLine.ts'
 import * as Root from '../Root/Root.ts'
-
-interface ParseStackLineResult {
-  column: number
-  filePath: string
-  line: number
-}
-
-const parseStackLine = (line: string): ParseStackLineResult | null => {
-  // Format: "src/vs/editor/contrib/find/browser/findWidget.ts:381:69"
-  const match = line
-    .trim()
-    .replace(/^at\s+/, '')
-    .replace(/^.*\((.*)\)$/, '$1')
-    .match(/^(.+):(\d+):(\d+)$/)
-  if (!match) {
-    return null
-  }
-  const [, filePath, lineStr, columnStr] = match
-  return {
-    column: Number.parseInt(columnStr, 10),
-    filePath,
-    line: Number.parseInt(lineStr, 10),
-  }
-}
 
 const findSourceFile = async (relativePath: string, sourcesHash: string | null | undefined): Promise<string | null> => {
   const sourcesDir = join(Root.root, '.vscode-sources')

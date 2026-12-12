@@ -40,7 +40,8 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         await this.selectCommand(httpOption, true)
 
         const quickPickLocator = page.locator('.quick-input-widget')
-        const quickPickInput = quickPickLocator.locator('[aria-autocomplete="list"]')
+        // The text input steps of the wizard are input boxes, which no longer set aria-autocomplete="list".
+        const quickPickInput = quickPickLocator.locator('.quick-input-box input')
         await expect(quickPickInput).toHaveAttribute('aria-label', `URL of the MCP server (e.g., http://localhost:3000) - Enter Server URL`)
         await page.waitForIdle()
         await quickPickInput.type(`${serverUrl}/mcp`)
@@ -63,7 +64,23 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         await quickPick.pressEnter()
 
         await expect(quickPickInput).toHaveAttribute('aria-label', `Select the configuration target - Add MCP Server`)
-        await this.selectCommand('Global')
+        await this.selectCommand('Global', true)
+        // Newer versions then ask which global file to use. Pick the profile's mcp.json,
+        // not the Copilot config in the real home directory.
+        const globalConfigurationInput = quickPickLocator.locator(
+          '.quick-input-box input[aria-label="Select the global configuration - Add MCP Server"]',
+        )
+        const mcpJsonTab = page.locator('[data-resource-name="mcp.json"]')
+        for (let i = 0; i < 100; i++) {
+          if ((await globalConfigurationInput.count()) > 0) {
+            await this.selectCommand('User Configuration (deprecated)')
+            break
+          }
+          if ((await mcpJsonTab.count()) > 0) {
+            break
+          }
+          await new Promise((resolve) => setTimeout(resolve, 100))
+        }
 
         await page.waitForIdle()
         const mcpJsonFile = page.locator('[data-resource-name="mcp.json"]')

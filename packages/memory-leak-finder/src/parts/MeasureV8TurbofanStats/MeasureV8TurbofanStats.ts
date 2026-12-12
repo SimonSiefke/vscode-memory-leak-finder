@@ -1,9 +1,14 @@
 import type { Dynamic } from '../Types/Types.ts'
 import type { Session } from '../Session/Session.ts'
+import {
+  compareInV8SpecificMeasuresWorker,
+  createLazyV8SpecificMeasuresWorker,
+  getV8SpecificMeasureSummary,
+  type V8SpecificMeasuresWorker,
+} from '../LaunchV8SpecificMeasuresWorker/LaunchV8SpecificMeasuresWorker.ts'
 import * as DevtoolsEventType from '../DevtoolsEventType/DevtoolsEventType.ts'
 import * as MeasureId from '../MeasureId/MeasureId.ts'
 import * as TargetId from '../TargetId/TargetId.ts'
-import * as V8TurbofanStats from '../V8TurbofanStats/V8TurbofanStats.ts'
 import { DevtoolsProtocolTracing } from '../DevtoolsProtocol/DevtoolsProtocol.ts'
 
 interface TraceState {
@@ -11,6 +16,11 @@ interface TraceState {
   dataLossOccurred: boolean
   dispose: () => void
   events: Dynamic[]
+}
+
+interface V8TurbofanStatsState {
+  trace: TraceState
+  readonly worker: V8SpecificMeasuresWorker
 }
 
 export const id = MeasureId.V8TurbofanStats
@@ -95,52 +105,38 @@ const getTraceOptions = () => {
 }
 
 export const create = (session: Session) => {
-  const state = {
+  const state: V8TurbofanStatsState = {
     trace: emptyTraceState(),
+    worker: createLazyV8SpecificMeasuresWorker(),
   }
   return [session, state]
 }
 
-export const start = async (session: Session, state: { trace: TraceState }) => {
+export const start = async (session: Session, state: V8TurbofanStatsState) => {
   state.trace = createTraceState(session)
   await DevtoolsProtocolTracing.start(session, getTraceOptions())
-  return V8TurbofanStats.getV8TurbofanStats([])
+  return state.worker.invoke('V8TurbofanStats.getV8TurbofanStats', [])
 }
 
-export const stop = async (session: Session, state: { trace: TraceState }) => {
+export const stop = async (session: Session, state: V8TurbofanStatsState) => {
   await DevtoolsProtocolTracing.end(session, {})
   await state.trace.complete
-  return V8TurbofanStats.getV8TurbofanStats(state.trace.events, state.trace.dataLossOccurred)
+  return state.worker.invoke('V8TurbofanStats.getV8TurbofanStats', state.trace.events, state.trace.dataLossOccurred)
 }
 
-export const releaseResources = async (_session: Session, state: { trace: TraceState }) => {
+export const releaseResources = async (_session: Session, state: V8TurbofanStatsState) => {
   state.trace.dispose()
+  await state.worker[Symbol.asyncDispose]()
 }
 
-export const compare = (_before: Dynamic, after: Dynamic) => {
-  return {
-    isLeak: false,
-    metrics: after.metrics,
-    raw: {
-      after: after.rawEvents,
-      before: _before.rawEvents,
-    },
-    topDeoptimizedFunctions: after.topDeoptimizedFunctions,
-    topOptimizedFunctions: after.topOptimizedFunctions,
-    topPhases: after.topPhases,
-  }
+export const compare = (before: Dynamic, after: Dynamic) => {
+  return compareInV8SpecificMeasuresWorker('V8TurbofanStats.compare', before, after)
 }
 
 export const isLeak = () => {
   return false
 }
 
-export const summary = ({ metrics, topDeoptimizedFunctions, topOptimizedFunctions, topPhases }: Dynamic) => {
-  return V8TurbofanStats.formatV8TurbofanStatsSummary({
-    metrics,
-    rawEvents: [],
-    topDeoptimizedFunctions,
-    topOptimizedFunctions,
-    topPhases,
-  })
+export const summary = (result: Dynamic) => {
+  return getV8SpecificMeasureSummary(result)
 }

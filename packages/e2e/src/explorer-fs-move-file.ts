@@ -55,7 +55,9 @@ export const run = async ({ Explorer, Workspace }: TestContext): Promise<void> =
   })
   await Explorer.refresh()
 
-  // Verify file moved from source to destination
+  // Verify file moved from source to destination. Collapse the destination
+  // first, because the moved file would otherwise still be visible there.
+  await Explorer.collapse('destination-folder')
   await Explorer.expand('source-folder')
   await Explorer.not.toHaveItem('file-in-source.txt')
   await Explorer.shouldHaveItem('nested-file.txt') // Other file should remain
@@ -63,6 +65,7 @@ export const run = async ({ Explorer, Workspace }: TestContext): Promise<void> =
   await Explorer.collapse('source-folder')
   await Explorer.expand('destination-folder')
   await Explorer.shouldHaveItem('file-in-source.txt')
+  await Explorer.collapse('destination-folder')
 
   // Move entire folder to another location via file system operation
   await Workspace.remove('source-folder/nested-file.txt')
@@ -74,7 +77,6 @@ export const run = async ({ Explorer, Workspace }: TestContext): Promise<void> =
   await Explorer.refresh()
 
   // Verify folder structure change
-  await Explorer.collapse('source-folder')
   await Explorer.not.toHaveItem('source-folder')
 
   await Explorer.expand('another-folder')
@@ -111,6 +113,7 @@ export const run = async ({ Explorer, Workspace }: TestContext): Promise<void> =
     name: 'source-folder/file-in-source.txt',
   })
   await Workspace.remove('nested-file.txt')
+  await Workspace.remove('another-folder/renamed-source-folder')
   await Workspace.add({
     content: 'nested file content',
     name: 'source-folder/nested-file.txt',

@@ -120,9 +120,8 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         await page.waitForIdle()
         await moreActions.click()
         await page.waitForIdle()
-        const contextMenu = page.locator(
-          '.monaco-dropdown.active .shadow-root-host:enter-shadow() .context-view.monaco-menu-container .actions-container',
-        )
+        // The cell's "More Actions..." menu is no longer rendered inside a shadow root.
+        const contextMenu = page.locator('.context-view.monaco-menu-container .actions-container')
         await expect(contextMenu).toBeVisible()
         await page.waitForIdle()
         const joinAction = contextMenu.locator('.action-item', {

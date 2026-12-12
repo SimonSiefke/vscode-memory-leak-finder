@@ -1,9 +1,10 @@
 const vscode = require('vscode')
 
-const showNotificationStorm = async () => {
-  // Send 50 notifications
+const showNotificationStorm = () => {
+  // Send 50 notifications. Don't await them: the promise only settles when a
+  // notification is dismissed, which would show them one at a time.
   for (let i = 1; i <= 50; i++) {
-    await vscode.window.showInformationMessage(`Notification ${i} of 50`)
+    void vscode.window.showInformationMessage(`Notification ${i} of 50`)
   }
 }
 
