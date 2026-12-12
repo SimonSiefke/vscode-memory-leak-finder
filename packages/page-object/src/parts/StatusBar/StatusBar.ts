@@ -36,7 +36,10 @@ export const create = ({ expect, page, VError }: CreateParams) => {
           .first()
         await expect(contextMenuItem).toBeVisible()
         await page.waitForIdle()
-        await contextMenuItem.click({ force: true })
+        // the menu ignores clicks while it is still opening, so retry until it closes
+        await contextMenuItem.clickExponential({
+          waitForHidden: contextMenu,
+        })
         await page.waitForIdle()
         await expect(contextMenu).toBeHidden({ timeout: 10_000 })
         await expect(item).toBeHidden()
@@ -90,7 +93,10 @@ export const create = ({ expect, page, VError }: CreateParams) => {
           })
           .first()
         await page.waitForIdle()
-        await contextMenuItem.click({ force: true })
+        // the menu ignores clicks while it is still opening, so retry until it closes
+        await contextMenuItem.clickExponential({
+          waitForHidden: contextMenu,
+        })
         await expect(contextMenu).toBeHidden()
         await expect(item).toBeVisible()
       } catch (error) {
