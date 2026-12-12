@@ -69,7 +69,6 @@ export const create = ({
   return {
     blur() {
       return PageBlur.blur({
-        electronObjectId: this.electronObjectId,
         electronRpc: this.electronRpc,
       })
     },
