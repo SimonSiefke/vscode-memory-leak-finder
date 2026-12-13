@@ -253,18 +253,20 @@ test('Windows handles runs separately from ci and pr so cancellation cannot affe
   }
 })
 
-test('the optional Windows handles workflow retains push and pull request runs and uploads charts', async () => {
+test('the optional Windows handles workflow runs on push, labeled pull requests and dispatch and uploads charts', async () => {
   const workflow = await readFile(getWorkflowPath('windows-handles.yml'), 'utf8')
 
-  expect(workflow).toContain(`on:
-  push:
-    branches:
-      - main
-  pull_request:
+  expect(workflow).toContain(`  push:
     branches:
       - main`)
+  expect(workflow).toContain(`  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened, labeled]
+  workflow_dispatch:`)
   expect(workflow).not.toContain('\nconcurrency:')
   expect(workflow).toContain(`  windows-handles:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'windows-handles')
     runs-on: windows-2022
     continue-on-error: true`)
   expect(workflow).toContain(
