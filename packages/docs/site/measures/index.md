@@ -19,6 +19,7 @@ These entries identify what a collector measures, not a promise that every metri
 - [Module resolution](./module-resolution)
 - [Module resolution lookups](./module-resolution-lookups)
 - [Named function count 3](./named-function-count3)
+- [Rpc cancellation tail](./rpc-cancellation-tail)
 - [Peak memory high-water](./peak-memory-high-water)
 - [Sampled allocation churn](./sampled-allocation-churn)
 - [Script compilation and evaluation](./script-compilation-evaluation)
@@ -184,6 +185,7 @@ These entries identify what a collector measures, not a promise that every metri
 | `promises-with-stack-trace`                             | [PromisesWithStackTrace](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasurePromisesWithStackTrace/MeasurePromisesWithStackTrace.ts)                                                                         |
 | `proxy-count`                                           | [ProxyCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureProxyCount/MeasureProxyCount.ts)                                                                                                             |
 | `real-object-count`                                     | [RealObjectCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureRealObjectCount/MeasureRealObjectCount.ts)                                                                                              |
+| `rpc-cancellation-tail`                                 | [RpcCancellationTail](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureRpcCancellationTail/MeasureRpcCancellationTail.ts)                                                                                  |
 | `regex-count`                                           | [RegexCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureRegexCount/MeasureRegexCount.ts)                                                                                                             |
 | `resize-observer-count`                                 | [ResizeObserverCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureResizeObserverCount/MeasureResizeObserverCount.ts)                                                                                  |
 | `resize-observers-with-stack-traces`                    | [ResizeObserversWithStackTraces](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureResizeObserversWithStackTraces/MeasureResizeObserversWithStackTraces.ts)                                                 |
