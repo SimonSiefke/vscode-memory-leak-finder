@@ -39,15 +39,20 @@ export const setup = async ({ Editor, Notification, Outline, QuickPick, SideBar,
   await Outline.shouldHaveMessage(noEditorMessage)
 }
 
-export const run = async ({ Editor, Notification, Outline, QuickPick }: TestContext): Promise<void> => {
+export const run = async ({ Editor, Notification, Outline, QuickPick, Workbench }: TestContext): Promise<void> => {
   await executeFixtureCommand({ Notification, QuickPick }, 'Register Provider', 'provider registered')
 
   await Editor.open(alpha)
   await Outline.shouldHaveSymbols(alphaSymbols)
   await Editor.shouldHaveActiveLineNumber(1)
   // The Outline view keeps each document's tree selection, so each click must change the selection.
-  await Outline.select('alphaTwo')
-  await Editor.shouldHaveActiveLineNumber(2)
+  await Workbench.evaluate({ expression: 'globalThis.__memoryLeakFinderEmitterDeliveriesPerAction?.beginAction?.()' })
+  try {
+    await Outline.select('alphaTwo')
+    await Editor.shouldHaveActiveLineNumber(2)
+  } finally {
+    await Workbench.evaluate({ expression: 'globalThis.__memoryLeakFinderEmitterDeliveriesPerAction?.endAction?.()' })
+  }
   await Outline.select('alphaThree')
   await Editor.shouldHaveActiveLineNumber(3)
 
