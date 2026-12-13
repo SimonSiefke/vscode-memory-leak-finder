@@ -1,7 +1,10 @@
+import { VError } from '@lvce-editor/verror'
 import { DevtoolsProtocolRuntime } from '../DevtoolsProtocol/DevtoolsProtocol.ts'
 
-const script = `function () {
-  const electron = this
+// Like PageFocus, use the globally exposed electron module: the electron object id
+// captured at startup can be gone by the time a test blurs the window.
+const script = `(async function () {
+  const electron = globalThis._____electron
   const { BrowserWindow } = electron
   const browserWindows = BrowserWindow.getAllWindows()
   const browserWindow = browserWindows[0]
@@ -9,11 +12,15 @@ const script = `function () {
     throw new Error("no browser window found")
   }
   browserWindow.blur()
-}`
+})()`
 
-export const blur = async ({ electronObjectId, electronRpc }) => {
-  await DevtoolsProtocolRuntime.callFunctionOn(electronRpc, {
-    functionDeclaration: script,
-    objectId: electronObjectId,
-  })
+export const blur = async ({ electronRpc }) => {
+  try {
+    await DevtoolsProtocolRuntime.evaluate(electronRpc, {
+      awaitPromise: true,
+      expression: script,
+    })
+  } catch (error) {
+    throw new VError(error, `Failed to blur page`)
+  }
 }
