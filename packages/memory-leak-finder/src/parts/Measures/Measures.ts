@@ -88,6 +88,7 @@ export * as MeasureGlobalPropertyDifference from '../MeasureGlobalPropertyDiffer
 export * as MeasureGpuCanvasContextCount from '../MeasureGpuCanvasContextCount/MeasureGpuCanvasContextCount.ts'
 export * as MeasureGrowingArrays from '../MeasureGrowingArrays/MeasureGrowingArrays.ts'
 export * as MeasureGrowingArrays2 from '../MeasureGrowingArrays2/MeasureGrowingArrays2.ts'
+export * as MeasureGrowingCollectionsByOwner from '../MeasureGrowingCollectionsByOwner/MeasureGrowingCollectionsByOwner.ts'
 export * as MeasureGrowingDisposableStores from '../MeasureGrowingDisposableStores/MeasureGrowingDisposableStores.ts'
 export * as MeasureHeapUsage from '../MeasureHeapUsage/MeasureHeapUsage.ts'
 export * as MeasureIdleCallbackCount from '../MeasureIdleCallbackCount/MeasureIdleCallbackCount.ts'

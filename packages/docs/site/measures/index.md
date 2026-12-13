@@ -9,6 +9,7 @@ These entries identify what a collector measures, not a promise that every metri
 - [Event latency](./event-latency)
 - [Event loop delay](./event-loop-delay)
 - [Forced layout count](./forced-layout-count)
+- [Growing collections by owner](./growing-collections-by-owner)
 - [libuv handle census](./libuv-handle-census)
 - [Linux process I/O](./linux-process-io)
 - [Linux process limits](./linux-process-limits)
@@ -114,6 +115,7 @@ These entries identify what a collector measures, not a promise that every metri
 | `gpu-canvas-context-count`                              | [GpuCanvasContextCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureGpuCanvasContextCount/MeasureGpuCanvasContextCount.ts)                                                                            |
 | `growing-arrays`                                        | [GrowingArrays](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureGrowingArrays/MeasureGrowingArrays.ts)                                                                                                    |
 | `growing-arrays2`                                       | [GrowingArrays2](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureGrowingArrays2/MeasureGrowingArrays2.ts)                                                                                                 |
+| `growing-collections-by-owner`                          | [GrowingCollectionsByOwner](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureGrowingCollectionsByOwner/MeasureGrowingCollectionsByOwner.ts)                                                                |
 | `growing-disposable-stores`                             | [GrowingDisposableStores](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureGrowingDisposableStores/MeasureGrowingDisposableStores.ts)                                                                      |
 | `heap-usage`                                            | [HeapUsage](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureHeapUsage/MeasureHeapUsage.ts)                                                                                                                |
 | `idle-cpu-after-scenario`                               | [IdleCpuAfterScenario](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureIdleCpuAfterScenario/MeasureIdleCpuAfterScenario.ts)                                                                               |
