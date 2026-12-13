@@ -34,6 +34,7 @@ import * as GetNamedFunctionCountFromHeapSnapshot from '../GetNamedFunctionCount
 import * as GetObjectShapeCountFromHeapSnapshot from '../GetObjectShapeCountFromHeapSnapshot/GetObjectShapeCountFromHeapSnapshot.ts'
 import * as GetObjectsWithProperties from '../GetObjectsWithProperties/GetObjectsWithProperties.ts'
 import * as GetPrototypeChainAnalysisFromHeapSnapshot from '../GetPrototypeChainAnalysisFromHeapSnapshot/GetPrototypeChainAnalysisFromHeapSnapshot.ts'
+import * as RetainerCutImpact from '../RetainerCutImpact/RetainerCutImpact.ts'
 import * as GetRetainerRiver from '../GetRetainerRiver/GetRetainerRiver.ts'
 import * as GetRegexpObjectsFromHeapSnapshot from '../GetRegexpObjectsFromHeapSnapshot/GetRegexpObjectsFromHeapSnapshot.ts'
 import * as HeapSnapshotState from '../HeapSnapshotState/HeapSnapshotState.ts'
@@ -62,6 +63,7 @@ export const commandMap = {
   'HeapSnapshot.comparePerformanceMarks': ComparePerformanceMarks.comparePerformanceMarks,
   'HeapSnapshot.compareNamedClosureCountWithReferences2':
     CompareNamedClosureCountWithReferences2.compareNamedClosureCountWithReferencesFromHeapSnapshot2,
+  'HeapSnapshot.compareRetainerCutImpact': RetainerCutImpact.compareRetainerCutImpact,
   'HeapSnapshot.compareRetainedSubstrings': CompareRetainedSubstrings.compareRetainedSubstrings,
   'HeapSnapshot.compareStringCount': CompareStringCount.compareStringCount,
   'HeapSnapshot.compareStringObjects': CompareStringObjects.compareStringObjects,

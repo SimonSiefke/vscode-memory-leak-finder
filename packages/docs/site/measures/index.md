@@ -20,6 +20,7 @@ These entries identify what a collector measures, not a promise that every metri
 - [Module resolution lookups](./module-resolution-lookups)
 - [Named function count 3](./named-function-count3)
 - [Peak memory high-water](./peak-memory-high-water)
+- [Retainer cut impact](./retainer-cut-impact)
 - [Sampled allocation churn](./sampled-allocation-churn)
 - [Script compilation and evaluation](./script-compilation-evaluation)
 - [Synchronous DOM read count](./synchronous-dom-read-count)
@@ -189,6 +190,7 @@ These entries identify what a collector measures, not a promise that every metri
 | `resize-observers-with-stack-traces`                    | [ResizeObserversWithStackTraces](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureResizeObserversWithStackTraces/MeasureResizeObserversWithStackTraces.ts)                                                 |
 | `retained-bytes-by-source`                              | [RetainedBytesBySource](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureRetainedBytesBySource/MeasureRetainedBytesBySource.ts)                                                                            |
 | `retained-substrings`                                   | [RetainedSubstrings](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureRetainedSubstrings/MeasureRetainedSubstrings.ts)                                                                                     |
+| `retainer-cut-impact`                                   | [RetainerCutImpact](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureRetainerCutImpact/MeasureRetainerCutImpact.ts)                                                                                        |
 | `retainer-river`                                        | [RetainerRiver](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureRetainerRiver/MeasureRetainerRiver.ts)                                                                                                    |
 | `sampled-allocation-churn`                              | [SampledAllocationChurn](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureSampledAllocationChurn/MeasureSampledAllocationChurn.ts)                                                                         |
 | `scope-count`                                           | [ScopeCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureScopeCount/MeasureScopeCount.ts)                                                                                                             |
