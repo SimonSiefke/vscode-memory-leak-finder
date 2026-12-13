@@ -26,6 +26,7 @@ These entries identify what a collector measures, not a promise that every metri
 - [Synchronous DOM read count with stack traces](./synchronous-dom-read-count-with-stack-traces)
 - [Synchronous file system](./synchronous-file-system)
 - [Tracked allocation bytes](./tracked-allocation-bytes)
+- [WebContents survivors](./web-contents-survivors)
 
 ## Registry
 
@@ -232,6 +233,7 @@ These entries identify what a collector measures, not a promise that every metri
 | `weak-ref-count`                                        | [WeakRefCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureWeakRefCount/MeasureWeakRefCount.ts)                                                                                                       |
 | `weak-set-count`                                        | [WeakSetCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureWeakSetCount/MeasureWeakSetCount.ts)                                                                                                       |
 | `web-gl2-rendering-context-count`                       | [WebGl2RenderingContextCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureWebGl2RenderingContextCount/MeasureWebGl2RenderingContextCount.ts)                                                          |
+| `web-contents-survivors`                                | [WebContentsSurvivors](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureWebContentsSurvivors/MeasureWebContentsSurvivors.ts)                                                                               |
 | `widget-count`                                          | [WidgetCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureWidgetCount/MeasureWidgetCount.ts)                                                                                                          |
 | `windows-handles`                                       | [WindowsHandles](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureWindowsHandles/MeasureWindowsHandles.ts)                                                                                                 |
 | `worker-count`                                          | [WorkerCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureWorkerCount/MeasureWorkerCount.ts)                                                                                                          |
