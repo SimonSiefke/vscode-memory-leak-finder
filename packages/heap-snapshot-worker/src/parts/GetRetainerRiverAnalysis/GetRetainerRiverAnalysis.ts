@@ -367,7 +367,7 @@ const computeRetainedSizes = (snapshot: Snapshot, access: NodeAccess, idom: Int3
   return retainedSizes
 }
 
-export const buildRetainerGraph = (snapshot: Snapshot): Graph => {
+export const buildRetainerPaths = (snapshot: Snapshot) => {
   const nodeAccess = getNodeAccess(snapshot)
   const edgeAccess = getEdgeAccess(snapshot)
   const { outgoingEdgeIndices, outgoingOffsets, outgoingTargets } = buildOutgoingGraph(snapshot, nodeAccess, edgeAccess)
@@ -380,20 +380,21 @@ export const buildRetainerGraph = (snapshot: Snapshot): Graph => {
       parentEdge[node] = outgoingEdgeIndices[offset]
     }
   }
+  return { outgoingEdgeIndices, outgoingOffsets, outgoingTargets, parent, parentEdge, reachable }
+}
+
+export const buildRetainerGraph = (snapshot: Snapshot): Graph => {
+  const paths = buildRetainerPaths(snapshot)
+  const { outgoingOffsets, outgoingTargets, reachable } = paths
   const { incomingOffsets, incomingSources } = buildIncomingGraph(outgoingOffsets, outgoingTargets)
   const rpo = getReversePostOrder(outgoingOffsets, outgoingTargets, reachable)
   const idom = computeDominators(incomingOffsets, incomingSources, reachable, rpo)
-  const retainedSizes = computeRetainedSizes(snapshot, nodeAccess, idom, rpo)
+  const retainedSizes = computeRetainedSizes(snapshot, getNodeAccess(snapshot), idom, rpo)
   return {
     idom,
     incomingOffsets,
     incomingSources,
-    outgoingEdgeIndices,
-    outgoingOffsets,
-    outgoingTargets,
-    parent,
-    parentEdge,
-    reachable,
+    ...paths,
     retainedSizes,
     rpo,
   }
@@ -559,7 +560,7 @@ const getEdgeSegment = (
   const typeIndex = snapshot.edges[offset + edgeAccess.typeOffset]
   const edgeType = edgeAccess.typeNames[typeIndex] || `type_${typeIndex}`
   const nameOrIndex = snapshot.edges[offset + edgeAccess.nameOffset]
-  const property = edgeType === 'element' ? `[${nameOrIndex}]` : snapshot.strings[nameOrIndex] || edgeType
+  const property = edgeType === 'element' || edgeType === 'hidden' ? `[${nameOrIndex}]` : snapshot.strings[nameOrIndex] || edgeType
   return {
     edgeType,
     property,
@@ -567,6 +568,15 @@ const getEdgeSegment = (
     sourceType: getNodeType(snapshot, nodeAccess, source),
     targetName: getNodeName(snapshot, nodeAccess, target),
   }
+}
+
+export const getRetainerPath = (snapshot: Snapshot, graph: Pick<Graph, 'parent' | 'parentEdge'>, node: number): readonly PathSegment[] => {
+  const nodeAccess = getNodeAccess(snapshot)
+  const edgeAccess = getEdgeAccess(snapshot)
+  const path = getPath(node, graph.parent)
+  return path
+    .slice(1)
+    .map((target, index) => getEdgeSegment(snapshot, nodeAccess, edgeAccess, path[index], target, graph.parentEdge[target]))
 }
 
 const getStageNodes = (
@@ -654,7 +664,6 @@ export const getRetainerRiverAnalysis = (
   const graph = buildRetainerGraph(after)
   const candidateGroups = removeDominatedCandidates(getCandidateGroups(before, after, graph, minimumCount), graph.idom)
   const nodeAccess = getNodeAccess(after)
-  const edgeAccess = getEdgeAccess(after)
   const traceStacks = getTraceStacks(after)
   const nodes: RiverNode[] = []
   const links: RiverLink[] = []
@@ -676,21 +685,8 @@ export const getRetainerRiverAnalysis = (
       ? [representative, ...group.filter((candidate) => candidate !== representative).slice(0, MaximumEvidencePerFlow - 1)]
       : group
     const evidence: Evidence[] = evidenceCandidates.map((candidate) => {
-      const candidatePath = getPath(candidate, graph.parent)
-      const pathSegments: PathSegment[] = []
-      for (let index = 1; index < candidatePath.length; index++) {
-        pathSegments.push(
-          getEdgeSegment(
-            after,
-            nodeAccess,
-            edgeAccess,
-            candidatePath[index - 1],
-            candidatePath[index],
-            graph.parentEdge[candidatePath[index]],
-          ),
-        )
-      }
-      const retainingNode = candidatePath.at(-2) || stages.retainer
+      const pathSegments = getRetainerPath(after, graph, candidate)
+      const retainingNode = graph.parent[candidate] || stages.retainer
       const retainingTraceId =
         nodeAccess.traceNodeIdOffset === -1 ? 0 : after.nodes[retainingNode * nodeAccess.itemsPerNode + nodeAccess.traceNodeIdOffset]
       const leakedTraceId =
