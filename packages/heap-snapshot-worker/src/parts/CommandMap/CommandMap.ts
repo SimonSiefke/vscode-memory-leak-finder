@@ -35,6 +35,7 @@ import * as GetObjectShapeCountFromHeapSnapshot from '../GetObjectShapeCountFrom
 import * as GetObjectsWithProperties from '../GetObjectsWithProperties/GetObjectsWithProperties.ts'
 import * as GetPrototypeChainAnalysisFromHeapSnapshot from '../GetPrototypeChainAnalysisFromHeapSnapshot/GetPrototypeChainAnalysisFromHeapSnapshot.ts'
 import * as GetRetainerRiver from '../GetRetainerRiver/GetRetainerRiver.ts'
+import * as GetRetiredResourceOwners from '../GetRetiredResourceOwners/GetRetiredResourceOwners.ts'
 import * as GetRegexpObjectsFromHeapSnapshot from '../GetRegexpObjectsFromHeapSnapshot/GetRegexpObjectsFromHeapSnapshot.ts'
 import * as HeapSnapshotState from '../HeapSnapshotState/HeapSnapshotState.ts'
 import * as LoadHeapSnapshot from '../LoadHeapSnapshot/LoadHeapSnapshot.ts'
@@ -77,6 +78,7 @@ export const commandMap = {
   'HeapSnapshot.getObjectsWithProperties': GetObjectsWithProperties.getObjectsWithProperties,
   'HeapSnapshot.getRegexpObjects': GetRegexpObjectsFromHeapSnapshot.getRegexpObjectsFromHeapSnapshot,
   'HeapSnapshot.getRetainerRiver': GetRetainerRiver.getRetainerRiver,
+  'HeapSnapshot.getRetiredResourceOwners': GetRetiredResourceOwners.getRetiredResourceOwners,
   'HeapSnapshot.load': LoadHeapSnapshot.loadHeapSnapshot,
   'HeapSnapshot.parseDomTimerCount': GetDomTimerCountFromHeapSnapshot.getDomTimerCountFromHeapSnapshot,
   'HeapSnapshot.parseFunctions': GetNamedFunctionCountFromHeapSnapshot.getNamedFunctionCountFromHeapSnapshot,

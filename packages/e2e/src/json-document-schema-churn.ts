@@ -11,7 +11,7 @@ export const setup = async (context: TestContext): Promise<void> => {
   await JsonLanguageFeatures.setup(context, [])
 }
 
-export const run = async (context: TestContext): Promise<void> => {
+export const run = async (context: TestContext): Promise<{ retiredResources: string[] }> => {
   const { Editor, Hover, Panel, Problems, Workspace } = context
   const id = ++iteration
   const documentName = `churn-${id}.json`
@@ -43,6 +43,8 @@ export const run = async (context: TestContext): Promise<void> => {
     await Workspace.remove(documentName)
     await Workspace.remove(schemaName)
   }
+  // Report only after both deletions and editor cleanup completed successfully.
+  return { retiredResources: [documentName, schemaName] }
 }
 
 export const teardown = JsonLanguageFeatures.teardown
