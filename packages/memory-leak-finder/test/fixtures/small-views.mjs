@@ -3,9 +3,26 @@ import * as measure from '../../src/parts/MeasureSmallViewsPinningBuffers/Measur
 
 const inspector = new Session()
 inspector.connect()
+let rejectDirectLookup = false
+let replace = false
+let ownerLookups = 0
 const rpc = {
   /** @param {string} method @param {object} options */
   async invoke(method, options) {
+    if (method === 'HeapProfiler.getObjectByHeapObjectId' && rejectDirectLookup) {
+      rejectDirectLookup = false
+      if (replace) {
+        Reflect.set(Reflect.get(globalThis, 'viewFixture'), 'swapped', new Uint8Array(new ArrayBuffer(9 * mib), 0, 7))
+      }
+      throw new Error('Object is not available')
+    }
+    if (method === 'HeapProfiler.getHeapObjectId') {
+      ownerLookups++
+      if (replace) {
+        replace = false
+        rejectDirectLookup = true
+      }
+    }
     return { result: await inspector.post(method, options) }
   },
   on: inspector.on.bind(inspector),
@@ -26,6 +43,7 @@ function allocate() {
   const many = new ArrayBuffer(2 * mib)
   Reflect.set(globalThis, 'viewFixture', {
     small,
+    swapped: new Uint8Array(new ArrayBuffer(9 * mib), 0, 7),
     overlap: [Buffer.from(overlap, 0, 32), new DataView(overlap, 16, 32)],
     independent: new Uint8Array(parent, 13, 32),
     extra: { parent },
@@ -41,11 +59,20 @@ try {
   const args = measure.create(/** @type {any} */ (rpc))
   const before = await measure.start(...args)
   allocate()
+  // Simulate unavailable lookups for the largest two stores. Replace
+  // the first view after the snapshot, leaving the second one unchanged.
+  replace = true
+  rejectDirectLookup = true
   const after = await measure.stop(...args)
   Reflect.deleteProperty(globalThis, 'viewFixture')
   const released = await measure.stop(...args)
   process.stdout.write(
-    JSON.stringify({ poolSize: Buffer.poolSize, growth: measure.compare(before, after), released: measure.compare(after, released) }),
+    JSON.stringify({
+      ownerLookups,
+      poolSize: Buffer.poolSize,
+      growth: measure.compare(before, after),
+      released: measure.compare(after, released),
+    }),
   )
 } finally {
   inspector.disconnect()

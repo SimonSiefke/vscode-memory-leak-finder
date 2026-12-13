@@ -263,7 +263,7 @@ Finds large backing stores kept alive by small typed arrays, DataViews or Node B
 node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after --measure small-views-pinning-buffers --only '^editor-open.ts'
 ```
 
-This diagnostic works on browser, Node and worker targets. Each capture takes a heap snapshot before obtaining inspector handles. It follows strong edges to the views, checks which backing stores remain reachable when view-to-buffer edges are omitted, then reads view offsets and lengths from the live objects. Overlapping byte ranges count once.
+This diagnostic works on browser, Node and worker targets. Each capture takes a heap snapshot before obtaining inspector handles. It follows strong edges to the views, checks which backing stores remain reachable when view-to-buffer edges are omitted, then reads view offsets and lengths from the live objects. When a renderer declines to resolve a view directly, the collector tries its owning data property and verifies the exact snapshot ID. A missing or replaced view leaves the range unknown. Overlapping byte ranges count once.
 
 The report shows a representative owner path per store. `pinnedBytes` sums uncovered bytes only where the views cover at most one eighth of the store and no independent retaining path was found. `delta` compares that estimate before and after the scenario. Intended reuse or later access through `.buffer` can make those bytes useful, so the measure always reports `isLeak: false`.
 

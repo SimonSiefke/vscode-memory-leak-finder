@@ -15,6 +15,13 @@ export const id = MeasureId.SmallViewsPinningBuffers
 export const targets = [TargetId.Browser, TargetId.Node, TargetId.Worker]
 export const create = (session: Session) => [session] as const
 
+interface View {
+  readonly id: number
+  readonly ownerId?: number
+  readonly key?: string
+  readonly global?: boolean
+}
+
 interface Candidate {
   readonly bytes: number
   readonly independent: boolean
@@ -23,7 +30,7 @@ interface Candidate {
   readonly shared: boolean
   readonly storeId: number
   readonly viewCount: number
-  readonly viewIds: readonly number[]
+  readonly views: readonly View[]
 }
 
 interface Range {
@@ -53,15 +60,38 @@ const readRange = `function(expectedBytes) {
   return { offset, end, possiblePool }
 }`
 
-const resolveRange = async (session: Session, objectGroup: string, viewId: number, bytes: number): Promise<Range | null> => {
-  let view
+const byId = async (session: Session, objectGroup: string, id: number) => {
   try {
-    view = await DevtoolsProtocolHeapProfiler.getObjectByHeapObjectId(session, { objectGroup, objectId: String(viewId) })
+    return await DevtoolsProtocolHeapProfiler.getObjectByHeapObjectId(session, { objectGroup, objectId: String(id) })
   } catch (error) {
-    // A view that disappeared since the snapshot invalidates the whole store's coverage.
-    if (/object is not available|could not find object/i.test(error.message)) return null
-    throw error
+    if (!/object is not available|could not find object/i.test(error.message)) throw error
+    return null
   }
+}
+
+// Some renderers refuse direct heap lookup of typed arrays. A snapshotted
+// data property can still expose the view. Require the exact same heap ID,
+// since an owner can replace or drop its view while we analyze the graph.
+const viaOwner = async (session: Session, objectGroup: string, ref: View) => {
+  if (!ref.ownerId || ref.key === undefined) return null
+  const owner = ref.global
+    ? await DevtoolsProtocolRuntime.evaluate(session, { expression: 'globalThis', objectGroup, returnByValue: false })
+    : await byId(session, objectGroup, ref.ownerId)
+  if (!owner?.objectId || owner.subtype === 'proxy') return null
+  const view = await DevtoolsProtocolRuntime.callFunctionOn(session, {
+    arguments: [{ value: ref.key }],
+    functionDeclaration: 'function(key){const v=Object.getOwnPropertyDescriptor(this,key)?.value;return ArrayBuffer.isView(v) ? v : null}',
+    objectGroup,
+    objectId: owner.objectId,
+    returnByValue: false,
+  })
+  if (!view?.objectId) return null
+  const { heapSnapshotObjectId } = await DevtoolsProtocolHeapProfiler.getHeapObjectId(session, { objectId: view.objectId })
+  return Number(heapSnapshotObjectId) === ref.id ? view : null
+}
+
+const resolveRange = async (session: Session, objectGroup: string, ref: View, bytes: number): Promise<Range | null> => {
+  const view = (await byId(session, objectGroup, ref.id)) ?? (await viaOwner(session, objectGroup, ref))
   if (!view?.objectId) return null
   return DevtoolsProtocolRuntime.callFunctionOn(session, {
     arguments: [{ value: bytes }],
@@ -72,12 +102,12 @@ const resolveRange = async (session: Session, objectGroup: string, viewId: numbe
   })
 }
 
-const coverage = async (session: Session, ids: readonly number[], bytes: number) => {
+const coverage = async (session: Session, views: readonly View[], bytes: number) => {
   const ranges: Range[] = []
-  for (let index = 0; index < ids.length; index += 32) {
+  for (let index = 0; index < views.length; index += 32) {
     const objectGroup = ObjectGroupId.create()
     try {
-      const batch = ids.slice(index, index + 32)
+      const batch = views.slice(index, index + 32)
       // Let every handle request settle before releasing its group, even on failure.
       const results = await Promise.allSettled(batch.map((view) => resolveRange(session, objectGroup, view, bytes)))
       for (const result of results) {
@@ -114,8 +144,8 @@ const analyze = async (session: Session, path: string) => {
   )
   const stores = []
   let pinnedBytes = 0
-  for (const { viewIds, ...store } of candidates) {
-    const result = viewIds.length ? await coverage(session, viewIds, store.bytes) : null
+  for (const { views, ...store } of candidates) {
+    const result = views.length ? await coverage(session, views, store.bytes) : null
     if (result && result.coveredBytes > store.bytes / 8) continue
     const status = classify(store, result)
     const uncoveredBytes = result ? store.bytes - result.coveredBytes : null

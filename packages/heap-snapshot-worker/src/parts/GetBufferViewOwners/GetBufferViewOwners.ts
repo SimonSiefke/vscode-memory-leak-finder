@@ -95,8 +95,19 @@ export const getBufferViewOwners = (snapshot: Snapshot) => {
   let remaining = MaximumViews
   const candidates = ranked.slice(0, MaximumStores).map(([native, store]) => {
     // Partial coverage can falsely implicate a buffer. Skip the entire group instead.
-    const ids = !store.shared && store.views.length <= remaining ? store.views.map(id) : []
-    remaining -= ids.length
+    const views =
+      !store.shared && store.views.length <= remaining
+        ? store.views.map((view) => {
+            const owner = parent[view]
+            const edge = via[view]
+            const kind = edgeType(edge)
+            const key =
+              kind === 'element' ? String(edges[edge + fields.edgeNameFieldIndex]) : kind === 'property' ? edgeName(edge) : undefined
+            if (key === undefined || key.length > 512 || owner <= 0) return { id: id(view) }
+            return { id: id(view), ownerId: id(owner), key, global: name(owner).includes('[JSGlobalObject]') }
+          })
+        : []
+    remaining -= views.length
     return {
       ...ownerPath(store.views[0]),
       bytes: store.bytes,
@@ -104,7 +115,7 @@ export const getBufferViewOwners = (snapshot: Snapshot) => {
       shared: store.shared,
       storeId: id(native),
       viewCount: store.views.length,
-      viewIds: ids,
+      views,
     }
   })
   return { candidates, omittedStores: ranked.length - candidates.length }

@@ -14,13 +14,16 @@ test('resolves small-views-pinning-buffers as an informational measure', () => {
 test('matches real V8 view ranges to owner paths, counts overlaps once, and releases inspector handles', async () => {
   const script = fileURLToPath(new URL('./fixtures/small-views.mjs', import.meta.url))
   const { stdout } = await promisify(execFile)(process.execPath, [script], { timeout: 50000 })
-  const { growth, released, poolSize } = JSON.parse(stdout) as {
+  const { growth, released, poolSize, ownerLookups } = JSON.parse(stdout) as {
+    ownerLookups: number
     poolSize: number
     growth: ReturnType<typeof measure.compare>
     released: ReturnType<typeof measure.compare>
   }
+  expect(ownerLookups).toBeGreaterThanOrEqual(2)
   const mib = 1024 * 1024
   const find = (size: number) => growth.after.stores.find((store) => store.bytes === size * mib)
+  expect(find(9)).toMatchObject({ coveredBytes: null, status: 'unknown', uncoveredBytes: null })
   expect(find(8)).toMatchObject({ coveredBytes: 32, status: 'pinned', uncoveredBytes: 8 * mib - 32 })
   expect(find(8)?.path.map((step) => step.property)).toContain('small')
   expect(find(7)).toMatchObject({ coveredBytes: 48, status: 'pinned', viewCount: 2, uncoveredBytes: 7 * mib - 48 })
