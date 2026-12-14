@@ -19,5 +19,5 @@ echo "Updating dependencies in the root and all npm workspaces..."
 ncu -u --workspaces \
   -x typescript -x jsdom -x babel/core -x @babel/preset-typescript -x @babel/parser \
   -x @babel/core -x @babel/code-frame -x @babel/generator -x @babel/traverse \
-  -x @babel/types
+  -x @babel/types -x @lvce-editor/rpc
 npm install
