@@ -24,6 +24,7 @@ import * as CreatePendingPromiseRetainers from '../CreatePendingPromiseRetainers
 import * as CreateRetainedBytesBySource from '../CreateRetainedBytesBySource/CreateRetainedBytesBySource.ts'
 import { compareStrings2 } from '../CompareStrings2/CompareStrings2.ts'
 import * as GetArraysByClosureLocationFromHeapSnapshotCommand from '../GetArraysByClosureLocationFromHeapSnapshotCommand/GetArraysByClosureLocationFromHeapSnapshotCommand.ts'
+import * as GetCollectionOwners from '../GetCollectionOwners/GetCollectionOwners.ts'
 import * as GetDomTimerCountFromHeapSnapshot from '../GetDomTimerCountFromHeapSnapshot/GetDomTimerCountFromHeapSnapshot.ts'
 import * as GetLargestArraysFromHeapSnapshot from '../GetLargestArraysFromHeapSnapshot/GetLargestArraysFromHeapSnapshot.ts'
 import * as GetMediaQueryListCountFromHeapSnapshot from '../GetMediaQueryListCountFromHeapSnapshot/GetMediaQueryListCountFromHeapSnapshot.ts'
@@ -34,7 +35,9 @@ import * as GetNamedFunctionCountFromHeapSnapshot from '../GetNamedFunctionCount
 import * as GetObjectShapeCountFromHeapSnapshot from '../GetObjectShapeCountFromHeapSnapshot/GetObjectShapeCountFromHeapSnapshot.ts'
 import * as GetObjectsWithProperties from '../GetObjectsWithProperties/GetObjectsWithProperties.ts'
 import * as GetPrototypeChainAnalysisFromHeapSnapshot from '../GetPrototypeChainAnalysisFromHeapSnapshot/GetPrototypeChainAnalysisFromHeapSnapshot.ts'
+import * as RetainerCutImpact from '../RetainerCutImpact/RetainerCutImpact.ts'
 import * as GetRetainerRiver from '../GetRetainerRiver/GetRetainerRiver.ts'
+import * as GetRetiredResourceOwners from '../GetRetiredResourceOwners/GetRetiredResourceOwners.ts'
 import * as GetRegexpObjectsFromHeapSnapshot from '../GetRegexpObjectsFromHeapSnapshot/GetRegexpObjectsFromHeapSnapshot.ts'
 import * as HeapSnapshotState from '../HeapSnapshotState/HeapSnapshotState.ts'
 import * as LoadHeapSnapshot from '../LoadHeapSnapshot/LoadHeapSnapshot.ts'
@@ -62,6 +65,7 @@ export const commandMap = {
   'HeapSnapshot.comparePerformanceMarks': ComparePerformanceMarks.comparePerformanceMarks,
   'HeapSnapshot.compareNamedClosureCountWithReferences2':
     CompareNamedClosureCountWithReferences2.compareNamedClosureCountWithReferencesFromHeapSnapshot2,
+  'HeapSnapshot.compareRetainerCutImpact': RetainerCutImpact.compareRetainerCutImpact,
   'HeapSnapshot.compareRetainedSubstrings': CompareRetainedSubstrings.compareRetainedSubstrings,
   'HeapSnapshot.compareStringCount': CompareStringCount.compareStringCount,
   'HeapSnapshot.compareStringObjects': CompareStringObjects.compareStringObjects,
@@ -73,10 +77,12 @@ export const commandMap = {
   'HeapSnapshot.dispose': HeapSnapshotState.dispose,
   'HeapSnapshot.getArraysByClosureLocation':
     GetArraysByClosureLocationFromHeapSnapshotCommand.getArraysByClosureLocationFromHeapSnapshotCommand,
+  'HeapSnapshot.getCollectionOwners': GetCollectionOwners.getCollectionOwners,
   'HeapSnapshot.getLargestArraysFromHeapSnapshot': GetLargestArraysFromHeapSnapshot.getLargestArraysFromHeapSnapshot,
   'HeapSnapshot.getObjectsWithProperties': GetObjectsWithProperties.getObjectsWithProperties,
   'HeapSnapshot.getRegexpObjects': GetRegexpObjectsFromHeapSnapshot.getRegexpObjectsFromHeapSnapshot,
   'HeapSnapshot.getRetainerRiver': GetRetainerRiver.getRetainerRiver,
+  'HeapSnapshot.getRetiredResourceOwners': GetRetiredResourceOwners.getRetiredResourceOwners,
   'HeapSnapshot.load': LoadHeapSnapshot.loadHeapSnapshot,
   'HeapSnapshot.parseDomTimerCount': GetDomTimerCountFromHeapSnapshot.getDomTimerCountFromHeapSnapshot,
   'HeapSnapshot.parseFunctions': GetNamedFunctionCountFromHeapSnapshot.getNamedFunctionCountFromHeapSnapshot,
