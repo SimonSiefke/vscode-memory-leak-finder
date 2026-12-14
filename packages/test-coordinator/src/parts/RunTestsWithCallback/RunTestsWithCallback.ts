@@ -882,13 +882,14 @@ export const runTestsWithCallback = async ({
             } else {
               const memoryRpc = workers.memoryRpc
               let needsRelease = true
+              let retiredResources
               try {
                 const prepared = await MemoryLeakFinder.prepare(memoryRpc, connectionId)
                 if (measureAfter && (!(inspectIntegratedBrowser || inspectProcess) || prepared)) {
                   await TestWorkerRunTests.testWorkerRunTests(testWorkerRpc, connectionId, absolutePath, forceRun, runMode, platform, 2)
                 }
                 await MemoryLeakFinder.start(memoryRpc, connectionId)
-                await TestWorkerRunTests.testWorkerRunTests(
+                retiredResources = await TestWorkerRunTests.testWorkerRunTests(
                   testWorkerRpc,
                   connectionId,
                   absolutePath,
@@ -910,7 +911,22 @@ export const runTestsWithCallback = async ({
                 }
               }
 
-              result = await MemoryLeakFinder.compare(memoryRpc, connectionId, context, resultPath)
+              const comparisonContext =
+                measure === 'retired-resource-owners' || measure === 'retiredResourceOwners'
+                  ? {
+                      ...context,
+                      retiredResources,
+                      processType:
+                        inspectProcess ||
+                        (inspectExtensions && 'extension-host') ||
+                        (inspectSharedProcess && 'shared-process') ||
+                        (inspectPtyHost && 'pty-host') ||
+                        (inspectIntegratedBrowser && 'integrated-browser') ||
+                        (measureNode && 'node') ||
+                        'renderer',
+                    }
+                  : context
+              result = await MemoryLeakFinder.compare(memoryRpc, connectionId, comparisonContext, resultPath)
             }
             if (result.isLeak) {
               isLeak = true
