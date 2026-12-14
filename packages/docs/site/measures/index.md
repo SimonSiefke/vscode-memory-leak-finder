@@ -24,6 +24,7 @@ These entries identify what a collector measures, not a promise that every metri
 - [Rpc cancellation tail](./rpc-cancellation-tail)
 - [Peak memory high-water](./peak-memory-high-water)
 - [Sampled allocation churn](./sampled-allocation-churn)
+- [Retired resource owners](./retired-resource-owners)
 - [Script compilation and evaluation](./script-compilation-evaluation)
 - [Synchronous DOM read count](./synchronous-dom-read-count)
 - [Synchronous DOM read count with stack traces](./synchronous-dom-read-count-with-stack-traces)
@@ -193,6 +194,7 @@ These entries identify what a collector measures, not a promise that every metri
 | `regex-count`                                           | [RegexCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureRegexCount/MeasureRegexCount.ts)                                                                                                             |
 | `resize-observer-count`                                 | [ResizeObserverCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureResizeObserverCount/MeasureResizeObserverCount.ts)                                                                                  |
 | `resize-observers-with-stack-traces`                    | [ResizeObserversWithStackTraces](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureResizeObserversWithStackTraces/MeasureResizeObserversWithStackTraces.ts)                                                 |
+| `retired-resource-owners`                               | [RetiredResourceOwners](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureRetiredResourceOwners/MeasureRetiredResourceOwners.ts)                                                                            |
 | `retained-bytes-by-source`                              | [RetainedBytesBySource](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureRetainedBytesBySource/MeasureRetainedBytesBySource.ts)                                                                            |
 | `retained-substrings`                                   | [RetainedSubstrings](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureRetainedSubstrings/MeasureRetainedSubstrings.ts)                                                                                     |
 | `retainer-river`                                        | [RetainerRiver](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureRetainerRiver/MeasureRetainerRiver.ts)                                                                                                    |
