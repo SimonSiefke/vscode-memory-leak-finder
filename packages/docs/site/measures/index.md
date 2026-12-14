@@ -9,18 +9,23 @@ These entries identify what a collector measures, not a promise that every metri
 - [Event latency](./event-latency)
 - [Event loop delay](./event-loop-delay)
 - [Forced layout count](./forced-layout-count)
+- [Growing collections by owner](./growing-collections-by-owner)
 - [libuv handle census](./libuv-handle-census)
 - [Linux process I/O](./linux-process-io)
 - [Linux process limits](./linux-process-limits)
 - [Long animation frames](./long-animation-frames)
 - [Idle CPU after scenario](./idle-cpu-after-scenario)
+- [Model reference balance](./model-reference-balance)
 - [Long renderer tasks](./long-renderer-tasks)
 - [Module loading](./module-loading)
 - [Module resolution](./module-resolution)
 - [Module resolution lookups](./module-resolution-lookups)
 - [Named function count 3](./named-function-count3)
+- [Rpc cancellation tail](./rpc-cancellation-tail)
 - [Peak memory high-water](./peak-memory-high-water)
+- [Retainer cut impact](./retainer-cut-impact)
 - [Sampled allocation churn](./sampled-allocation-churn)
+- [Retired resource owners](./retired-resource-owners)
 - [Script compilation and evaluation](./script-compilation-evaluation)
 - [Survivors by run](./survivors-by-run)
 - [Synchronous DOM read count](./synchronous-dom-read-count)
@@ -115,6 +120,7 @@ These entries identify what a collector measures, not a promise that every metri
 | `gpu-canvas-context-count`                              | [GpuCanvasContextCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureGpuCanvasContextCount/MeasureGpuCanvasContextCount.ts)                                                                            |
 | `growing-arrays`                                        | [GrowingArrays](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureGrowingArrays/MeasureGrowingArrays.ts)                                                                                                    |
 | `growing-arrays2`                                       | [GrowingArrays2](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureGrowingArrays2/MeasureGrowingArrays2.ts)                                                                                                 |
+| `growing-collections-by-owner`                          | [GrowingCollectionsByOwner](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureGrowingCollectionsByOwner/MeasureGrowingCollectionsByOwner.ts)                                                                |
 | `growing-disposable-stores`                             | [GrowingDisposableStores](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureGrowingDisposableStores/MeasureGrowingDisposableStores.ts)                                                                      |
 | `heap-usage`                                            | [HeapUsage](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureHeapUsage/MeasureHeapUsage.ts)                                                                                                                |
 | `idle-cpu-after-scenario`                               | [IdleCpuAfterScenario](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureIdleCpuAfterScenario/MeasureIdleCpuAfterScenario.ts)                                                                               |
@@ -148,6 +154,7 @@ These entries identify what a collector measures, not a promise that every metri
 | `memory-city`                                           | [MemoryCity](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureMemoryCity/MeasureMemoryCity.ts)                                                                                                             |
 | `message-port-count`                                    | [MessagePortCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureMessagePortCount/MeasureMessagePortCount.ts)                                                                                           |
 | `minimap-count`                                         | [MinimapCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureMinimapCount/MeasureMinimapCount.ts)                                                                                                       |
+| `model-reference-balance`                               | [ModelReferenceBalance](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureModelReferenceBalance/MeasureModelReferenceBalance.ts)                                                                            |
 | `module-loading`                                        | [ModuleLoading](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureModuleLoading/MeasureModuleLoading.ts)                                                                                                    |
 | `module-resolution-lookups`                             | [ModuleResolutionLookups](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureModuleResolutionLookups/MeasureModuleResolutionLookups.ts)                                                                      |
 | `module-resolution`                                     | [ModuleResolution](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureModuleResolution/MeasureModuleResolution.ts)                                                                                           |
@@ -185,11 +192,14 @@ These entries identify what a collector measures, not a promise that every metri
 | `promises-with-stack-trace`                             | [PromisesWithStackTrace](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasurePromisesWithStackTrace/MeasurePromisesWithStackTrace.ts)                                                                         |
 | `proxy-count`                                           | [ProxyCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureProxyCount/MeasureProxyCount.ts)                                                                                                             |
 | `real-object-count`                                     | [RealObjectCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureRealObjectCount/MeasureRealObjectCount.ts)                                                                                              |
+| `rpc-cancellation-tail`                                 | [RpcCancellationTail](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureRpcCancellationTail/MeasureRpcCancellationTail.ts)                                                                                  |
 | `regex-count`                                           | [RegexCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureRegexCount/MeasureRegexCount.ts)                                                                                                             |
 | `resize-observer-count`                                 | [ResizeObserverCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureResizeObserverCount/MeasureResizeObserverCount.ts)                                                                                  |
 | `resize-observers-with-stack-traces`                    | [ResizeObserversWithStackTraces](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureResizeObserversWithStackTraces/MeasureResizeObserversWithStackTraces.ts)                                                 |
+| `retired-resource-owners`                               | [RetiredResourceOwners](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureRetiredResourceOwners/MeasureRetiredResourceOwners.ts)                                                                            |
 | `retained-bytes-by-source`                              | [RetainedBytesBySource](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureRetainedBytesBySource/MeasureRetainedBytesBySource.ts)                                                                            |
 | `retained-substrings`                                   | [RetainedSubstrings](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureRetainedSubstrings/MeasureRetainedSubstrings.ts)                                                                                     |
+| `retainer-cut-impact`                                   | [RetainerCutImpact](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureRetainerCutImpact/MeasureRetainerCutImpact.ts)                                                                                        |
 | `retainer-river`                                        | [RetainerRiver](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureRetainerRiver/MeasureRetainerRiver.ts)                                                                                                    |
 | `sampled-allocation-churn`                              | [SampledAllocationChurn](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureSampledAllocationChurn/MeasureSampledAllocationChurn.ts)                                                                         |
 | `scope-count`                                           | [ScopeCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureScopeCount/MeasureScopeCount.ts)                                                                                                             |
