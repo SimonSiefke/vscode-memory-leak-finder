@@ -169,6 +169,7 @@ export * as MeasureResizeObserversWithStackTraces from '../MeasureResizeObserver
 export * as MeasureRetiredResourceOwners from '../MeasureRetiredResourceOwners/MeasureRetiredResourceOwners.ts'
 export * as MeasureRetainedBytesBySource from '../MeasureRetainedBytesBySource/MeasureRetainedBytesBySource.ts'
 export * as MeasureRetainedSubstrings from '../MeasureRetainedSubstrings/MeasureRetainedSubstrings.ts'
+export * as MeasureRetainerCutImpact from '../MeasureRetainerCutImpact/MeasureRetainerCutImpact.ts'
 export * as MeasureRetainerRiver from '../MeasureRetainerRiver/MeasureRetainerRiver.ts'
 export * as MeasureSampledAllocationChurn from '../MeasureSampledAllocationChurn/MeasureSampledAllocationChurn.ts'
 export * as MeasureScopeCount from '../MeasureScopeCount/MeasureScopeCount.ts'
