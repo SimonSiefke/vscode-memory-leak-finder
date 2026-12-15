@@ -1,5 +1,6 @@
 import { test, expect, jest } from '@jest/globals'
 import { MockRpc } from '@lvce-editor/rpc'
+import type { Rpc } from '@lvce-editor/rpc'
 import { checkoutCommit } from '../src/parts/CheckoutCommit/CheckoutCommit.ts'
 import * as FileSystemWorker from '../src/parts/FileSystemWorker/FileSystemWorker.ts'
 
@@ -8,8 +9,10 @@ test('checkoutCommit executes git checkout command', async () => {
   const repoUrl = 'https://github.com/microsoft/vscode.git'
   const commit = 'a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0'
 
-  const mockInvoke = jest.fn()
-  mockInvoke.mockReturnValueOnce({ exitCode: 0, stderr: '', stdout: 'old-commit' }).mockReturnValue({ exitCode: 0, stderr: '', stdout: '' })
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke
+    .mockResolvedValueOnce({ exitCode: 0, stderr: '', stdout: 'old-commit' })
+    .mockResolvedValue({ exitCode: 0, stderr: '', stdout: '' })
 
   const mockRpc = MockRpc.create({
     commandMap: {},
@@ -27,8 +30,10 @@ test('checkoutCommit handles different commit formats', async () => {
   const repoUrl = 'https://github.com/microsoft/vscode.git'
   const commit = 'main'
 
-  const mockInvoke = jest.fn()
-  mockInvoke.mockReturnValueOnce({ exitCode: 0, stderr: '', stdout: 'old-commit' }).mockReturnValue({ exitCode: 0, stderr: '', stdout: '' })
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke
+    .mockResolvedValueOnce({ exitCode: 0, stderr: '', stdout: 'old-commit' })
+    .mockResolvedValue({ exitCode: 0, stderr: '', stdout: '' })
 
   const mockRpc = MockRpc.create({
     commandMap: {},
@@ -46,8 +51,10 @@ test('checkoutCommit handles short commit hash', async () => {
   const repoUrl = 'https://github.com/microsoft/vscode.git'
   const commit = 'a1b2c3d'
 
-  const mockInvoke = jest.fn()
-  mockInvoke.mockReturnValueOnce({ exitCode: 0, stderr: '', stdout: 'old-commit' }).mockReturnValue({ exitCode: 0, stderr: '', stdout: '' })
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke
+    .mockResolvedValueOnce({ exitCode: 0, stderr: '', stdout: 'old-commit' })
+    .mockResolvedValue({ exitCode: 0, stderr: '', stdout: '' })
 
   const mockRpc = MockRpc.create({
     commandMap: {},
@@ -65,8 +72,8 @@ test('checkoutCommit skips fetch when the requested commit is already checked ou
   const repoUrl = 'https://github.com/microsoft/vscode.git'
   const commit = 'a1b2c3d'
 
-  const mockInvoke = jest.fn()
-  mockInvoke.mockReturnValue({ exitCode: 0, stderr: '', stdout: `${commit}\n` })
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockResolvedValue({ exitCode: 0, stderr: '', stdout: `${commit}\n` })
 
   const mockRpc = MockRpc.create({
     commandMap: {},

@@ -1,13 +1,14 @@
 import { test, expect, jest } from '@jest/globals'
 import { MockRpc } from '@lvce-editor/rpc'
+import type { Rpc } from '@lvce-editor/rpc'
 import * as FileSystemWorker from '../src/parts/FileSystemWorker/FileSystemWorker.ts'
 import { resolveCommitHash } from '../src/parts/ResolveCommitHash/ResolveCommitHash.ts'
 
 test('resolveCommitHash - returns commitRef when it is already a full commit hash', async () => {
   const fullCommitHash = 'a1b2c3d4e5f6789012345678901234567890abcd'
 
-  const mockInvoke = jest.fn()
-  mockInvoke.mockImplementation(() => {
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockImplementation(async () => {
     throw new Error('should not be called')
   })
 
@@ -27,8 +28,8 @@ test('resolveCommitHash - returns commitRef when it is already a full commit has
 
 test('resolveCommitHash - resolves branch name to commit hash', async () => {
   const mockStdout = 'a1b2c3d4e5f6789012345678901234567890abcd\trefs/heads/main\n'
-  const mockInvoke = jest.fn()
-  mockInvoke.mockReturnValue({ stderr: '', stdout: mockStdout })
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockResolvedValue({ stderr: '', stdout: mockStdout })
 
   const mockRpc = MockRpc.create({
     commandMap: {},
@@ -46,8 +47,8 @@ test('resolveCommitHash - resolves branch name to commit hash', async () => {
 
 test('resolveCommitHash - handles fork commit format', async () => {
   const mockStdout = 'a1b2c3d4e5f6789012345678901234567890abcd\trefs/heads/main\n'
-  const mockInvoke = jest.fn()
-  mockInvoke.mockReturnValue({ stderr: '', stdout: mockStdout })
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockResolvedValue({ stderr: '', stdout: mockStdout })
 
   const mockRpc = MockRpc.create({
     commandMap: {},
@@ -70,8 +71,8 @@ test('resolveCommitHash - handles fork commit format', async () => {
 
 test('resolveCommitHash - uses default repository when null provided', async () => {
   const mockStdout = 'a1b2c3d4e5f6789012345678901234567890abcd\trefs/heads/main\n'
-  const mockInvoke = jest.fn()
-  mockInvoke.mockReturnValue({ stderr: '', stdout: mockStdout })
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockResolvedValue({ stderr: '', stdout: mockStdout })
 
   const mockRpc = MockRpc.create({
     commandMap: {},
@@ -88,8 +89,8 @@ test('resolveCommitHash - uses default repository when null provided', async () 
 })
 
 test('resolveCommitHash - throws error when no commit found', async () => {
-  const mockInvoke = jest.fn()
-  mockInvoke.mockReturnValue({ stderr: '', stdout: '' })
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockResolvedValue({ stderr: '', stdout: '' })
 
   const mockRpc = MockRpc.create({
     commandMap: {},
@@ -109,8 +110,8 @@ test('resolveCommitHash - throws error when no commit found', async () => {
 })
 
 test('resolveCommitHash - throws error when git ls-remote fails', async () => {
-  const mockInvoke = jest.fn()
-  mockInvoke.mockImplementation(() => {
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockImplementation(async () => {
     throw new Error('Repository not found')
   })
 
@@ -126,8 +127,8 @@ test('resolveCommitHash - throws error when git ls-remote fails', async () => {
 
 test('resolveCommitHash - handles fork commit format', async () => {
   const mockStdout = 'a1b2c3d4e5f6789012345678901234567890abcd\trefs/heads/main\n'
-  const mockInvoke = jest.fn()
-  mockInvoke.mockReturnValue({ stderr: '', stdout: mockStdout })
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockResolvedValue({ stderr: '', stdout: mockStdout })
 
   const mockRpc = MockRpc.create({
     commandMap: {},
@@ -150,8 +151,8 @@ test('resolveCommitHash - handles fork commit format', async () => {
 
 test('resolveCommitHash - uses default repository when null provided', async () => {
   const mockStdout = 'a1b2c3d4e5f6789012345678901234567890abcd\trefs/heads/main\n'
-  const mockInvoke = jest.fn()
-  mockInvoke.mockReturnValue({ stderr: '', stdout: mockStdout })
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockResolvedValue({ stderr: '', stdout: mockStdout })
 
   const mockRpc = MockRpc.create({
     commandMap: {},
@@ -169,8 +170,8 @@ test('resolveCommitHash - uses default repository when null provided', async () 
 
 test('resolveCommitHash - resolves tag to commit hash', async () => {
   const mockStdout = 'b2c3d4e5f6789012345678901234567890abcde1\trefs/tags/v1.0.0\n'
-  const mockInvoke = jest.fn()
-  mockInvoke.mockReturnValue({ stderr: '', stdout: mockStdout })
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockResolvedValue({ stderr: '', stdout: mockStdout })
 
   const mockRpc = MockRpc.create({
     commandMap: {},
@@ -188,8 +189,8 @@ test('resolveCommitHash - resolves tag to commit hash', async () => {
 
 test('resolveCommitHash - throws error when invalid commit hash returned', async () => {
   const mockStdout = 'invalid-hash\trefs/heads/main\n'
-  const mockInvoke = jest.fn()
-  mockInvoke.mockReturnValue({ stderr: '', stdout: mockStdout })
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockResolvedValue({ stderr: '', stdout: mockStdout })
 
   const mockRpc = MockRpc.create({
     commandMap: {},
@@ -203,8 +204,8 @@ test('resolveCommitHash - throws error when invalid commit hash returned', async
 
 test('resolveCommitHash - handles fork commit format', async () => {
   const mockStdout = 'a1b2c3d4e5f6789012345678901234567890abcd\trefs/heads/main\n'
-  const mockInvoke = jest.fn()
-  mockInvoke.mockReturnValue({ stderr: '', stdout: mockStdout })
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockResolvedValue({ stderr: '', stdout: mockStdout })
 
   const mockRpc = MockRpc.create({
     commandMap: {},
@@ -227,8 +228,8 @@ test('resolveCommitHash - handles fork commit format', async () => {
 
 test('resolveCommitHash - uses default repository when null provided', async () => {
   const mockStdout = 'a1b2c3d4e5f6789012345678901234567890abcd\trefs/heads/main\n'
-  const mockInvoke = jest.fn()
-  mockInvoke.mockReturnValue({ stderr: '', stdout: mockStdout })
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockResolvedValue({ stderr: '', stdout: mockStdout })
 
   const mockRpc = MockRpc.create({
     commandMap: {},
@@ -247,8 +248,8 @@ test('resolveCommitHash - uses default repository when null provided', async () 
 test('resolveCommitHash - handles multiple lines and takes first result', async () => {
   const mockStdout =
     'a1b2c3d4e5f6789012345678901234567890abcd\trefs/heads/main\nb2c3d4e5f6789012345678901234567890abcde1\trefs/heads/develop\n'
-  const mockInvoke = jest.fn()
-  mockInvoke.mockReturnValue({ stderr: '', stdout: mockStdout })
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockResolvedValue({ stderr: '', stdout: mockStdout })
 
   const mockRpc = MockRpc.create({
     commandMap: {},
@@ -266,8 +267,8 @@ test('resolveCommitHash - handles multiple lines and takes first result', async 
 
 test('resolveCommitHash - handles fork commit format', async () => {
   const mockStdout = 'a1b2c3d4e5f6789012345678901234567890abcd\trefs/heads/main\n'
-  const mockInvoke = jest.fn()
-  mockInvoke.mockReturnValue({ stderr: '', stdout: mockStdout })
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockResolvedValue({ stderr: '', stdout: mockStdout })
 
   const mockRpc = MockRpc.create({
     commandMap: {},
@@ -290,8 +291,8 @@ test('resolveCommitHash - handles fork commit format', async () => {
 
 test('resolveCommitHash - uses default repository when null provided', async () => {
   const mockStdout = 'a1b2c3d4e5f6789012345678901234567890abcd\trefs/heads/main\n'
-  const mockInvoke = jest.fn()
-  mockInvoke.mockReturnValue({ stderr: '', stdout: mockStdout })
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockResolvedValue({ stderr: '', stdout: mockStdout })
 
   const mockRpc = MockRpc.create({
     commandMap: {},
@@ -309,8 +310,8 @@ test('resolveCommitHash - uses default repository when null provided', async () 
 
 test('resolveCommitHash - handles different repository URLs', async () => {
   const mockStdout = 'c3d4e5f6789012345678901234567890abcdef12\trefs/heads/feature\n'
-  const mockInvoke = jest.fn()
-  mockInvoke.mockReturnValue({ stderr: '', stdout: mockStdout })
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockResolvedValue({ stderr: '', stdout: mockStdout })
 
   const mockRpc = MockRpc.create({
     commandMap: {},
@@ -328,8 +329,8 @@ test('resolveCommitHash - handles different repository URLs', async () => {
 
 test('resolveCommitHash - handles short commit hash input', async () => {
   const shortHash = 'a1b2c3d4'
-  const mockInvoke = jest.fn()
-  mockInvoke.mockReturnValue({ stderr: '', stdout: '' })
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockResolvedValue({ stderr: '', stdout: '' })
 
   const mockRpc = MockRpc.create({
     commandMap: {},

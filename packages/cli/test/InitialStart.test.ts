@@ -15,7 +15,7 @@ jest.unstable_mockModule('../src/parts/Stdout/Stdout.ts', () => {
 
 const mockRpc = MockRpc.create({
   commandMap: {},
-  invoke: (method: string) => {
+  invoke: async (method: string) => {
     if (method === 'Stdout.getWatchUsageMessage') {
       return 'watch usage'
     }

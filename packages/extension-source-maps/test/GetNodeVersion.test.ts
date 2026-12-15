@@ -67,7 +67,7 @@ test('getNodeVersion - prefers .nvmrc with major version and fetches latest', as
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string) => {
+    invoke: async (method: string) => {
       if (method === 'Network.getJson') {
         return mockVersions
       }
@@ -106,7 +106,7 @@ test('getNodeVersion - falls back to package.json when .nvmrc is empty', async (
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string) => {
+    invoke: async (method: string) => {
       if (method === 'Network.getJson') {
         return mockVersions
       }
@@ -145,7 +145,7 @@ test('getNodeVersion - falls back to package.json when .nvmrc has invalid conten
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string) => {
+    invoke: async (method: string) => {
       if (method === 'Network.getJson') {
         return mockVersions
       }
@@ -184,7 +184,7 @@ test('getNodeVersion - extracts version from engines.node and fetches latest', a
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string) => {
+    invoke: async (method: string) => {
       if (method === 'Network.getJson') {
         return mockVersions
       }
@@ -222,7 +222,7 @@ test('getNodeVersion - handles version without patch and fetches latest', async 
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string) => {
+    invoke: async (method: string) => {
       if (method === 'Network.getJson') {
         return mockVersions
       }
@@ -260,7 +260,7 @@ test('getNodeVersion - handles version with only major and fetches latest', asyn
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string) => {
+    invoke: async (method: string) => {
       if (method === 'Network.getJson') {
         return mockVersions
       }
@@ -340,7 +340,7 @@ test('getNodeVersion - handles exact version and fetches latest', async () => {
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string) => {
+    invoke: async (method: string) => {
       if (method === 'Network.getJson') {
         return mockVersions
       }
@@ -378,7 +378,7 @@ test('getNodeVersion - handles version with tilde and fetches latest', async () 
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string) => {
+    invoke: async (method: string) => {
       if (method === 'Network.getJson') {
         return mockVersions
       }
