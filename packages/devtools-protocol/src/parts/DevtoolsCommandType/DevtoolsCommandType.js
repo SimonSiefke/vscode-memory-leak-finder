@@ -22,6 +22,7 @@ export const HeapProfilerDisable = 'HeapProfiler.disable'
 
 export const HeapProfilerCollectGarbage = 'HeapProfiler.collectGarbage'
 export const HeapProfilerGetHeapObjectId = 'HeapProfiler.getHeapObjectId'
+export const HeapProfilerGetObjectByHeapObjectId = 'HeapProfiler.getObjectByHeapObjectId'
 export const HeapProfilerGetSamplingProfile = 'HeapProfiler.getSamplingProfile'
 export const HeapProfilerStartSampling = 'HeapProfiler.startSampling'
 export const HeapProfilerStopSampling = 'HeapProfiler.stopSampling'
