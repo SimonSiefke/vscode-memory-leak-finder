@@ -26,6 +26,10 @@ export const getHeapObjectId = (session, options) => {
   return Invoke.invoke(session, DevtoolsCommandType.HeapProfilerGetHeapObjectId, options)
 }
 
+export const getObjectByHeapObjectId = (session, options) => {
+  return Invoke.invoke(session, DevtoolsCommandType.HeapProfilerGetObjectByHeapObjectId, options)
+}
+
 export const startTrackingHeapObjects = (session, options) => {
   return Invoke.invoke(session, DevtoolsCommandType.HeapProfilerStartTrackingHeapObjects, options)
 }
