@@ -193,6 +193,7 @@ export * as MeasureSymbolsWithStackTraces from '../MeasureSymbolsWithStackTraces
 export * as MeasureSynchronousDomReadCount from '../MeasureSynchronousDomReadCount/MeasureSynchronousDomReadCount.ts'
 export * as MeasureSynchronousDomReadCountWithStackTraces from '../MeasureSynchronousDomReadCountWithStackTraces/MeasureSynchronousDomReadCountWithStackTraces.ts'
 export * as MeasureSynchronousFileSystem from '../MeasureSynchronousFileSystem/MeasureSynchronousFileSystem.ts'
+export * as MeasureTerminalBackpressure from '../MeasureTerminalBackpressure/MeasureTerminalBackpressure.ts'
 export * as MeasureTextDecoderCount from '../MeasureTextDecoderCount/MeasureTextDecoderCount.ts'
 export * as MeasureTextEncoderCount from '../MeasureTextEncoderCount/MeasureTextEncoderCount.ts'
 export * as MeasureTrackedAllocationBytes from '../MeasureTrackedAllocationBytes/MeasureTrackedAllocationBytes.ts'

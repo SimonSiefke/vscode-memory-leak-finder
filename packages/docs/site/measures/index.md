@@ -30,6 +30,7 @@ These entries identify what a collector measures, not a promise that every metri
 - [Synchronous DOM read count](./synchronous-dom-read-count)
 - [Synchronous DOM read count with stack traces](./synchronous-dom-read-count-with-stack-traces)
 - [Synchronous file system](./synchronous-file-system)
+- [Terminal backpressure](./terminal-backpressure)
 - [Tracked allocation bytes](./tracked-allocation-bytes)
 
 ## Registry
@@ -222,6 +223,7 @@ These entries identify what a collector measures, not a promise that every metri
 | `synchronous-dom-read-count`                            | [SynchronousDomReadCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureSynchronousDomReadCount/MeasureSynchronousDomReadCount.ts)                                                                      |
 | `synchronous-dom-read-count-with-stack-traces`          | [SynchronousDomReadCountWithStackTraces](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureSynchronousDomReadCountWithStackTraces/MeasureSynchronousDomReadCountWithStackTraces.ts)                         |
 | `synchronous-file-system`                               | [SynchronousFileSystem](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureSynchronousFileSystem/MeasureSynchronousFileSystem.ts)                                                                            |
+| `terminal-backpressure`                                 | [TerminalBackpressure](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureTerminalBackpressure/MeasureTerminalBackpressure.ts)                                                                               |
 | `text-decoder-count`                                    | [TextDecoderCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureTextDecoderCount/MeasureTextDecoderCount.ts)                                                                                           |
 | `text-encoder-count`                                    | [TextEncoderCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureTextEncoderCount/MeasureTextEncoderCount.ts)                                                                                           |
 | `tracked-allocation-bytes`                              | [TrackedAllocationBytes](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureTrackedAllocationBytes/MeasureTrackedAllocationBytes.ts)                                                                         |
