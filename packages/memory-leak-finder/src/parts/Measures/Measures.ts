@@ -63,6 +63,7 @@ export * as MeasureDomTimerCount from '../MeasureDomTimerCount/MeasureDomTimerCo
 export * as MeasureDomTokenListCount from '../MeasureDomTokenListCount/MeasureDomTokenListCount.ts'
 export * as MeasureDuplicatedStrings from '../MeasureDuplicatedStrings/MeasureDuplicatedStrings.ts'
 export * as MeasureEditContextCount from '../MeasureEditContextCount/MeasureEditContextCount.ts'
+export * as MeasureEmitterDeliveriesPerAction from '../MeasureEmitterDeliveriesPerAction/MeasureEmitterDeliveriesPerAction.ts'
 export * as MeasureEmitterCount from '../MeasureEmitterCount/MeasureEmitterCount.ts'
 export * as MeasureErrorCount from '../MeasureErrorCount/MeasureErrorCount.ts'
 export * as MeasureEventListenerCount from '../MeasureEventListenerCount/MeasureEventListenerCount.ts'

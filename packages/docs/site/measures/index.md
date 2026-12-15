@@ -7,6 +7,7 @@ These entries identify what a collector measures, not a promise that every metri
 ## Detailed guides
 
 - [Event latency](./event-latency)
+- [Emitter deliveries per action](./emitter-deliveries-per-action)
 - [Event loop delay](./event-loop-delay)
 - [Forced layout count](./forced-layout-count)
 - [Growing collections by owner](./growing-collections-by-owner)
@@ -96,6 +97,7 @@ These entries identify what a collector measures, not a promise that every metri
 | `dom-token-list-count`                                  | [DomTokenListCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureDomTokenListCount/MeasureDomTokenListCount.ts)                                                                                        |
 | `duplicated-strings`                                    | [DuplicatedStrings](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureDuplicatedStrings/MeasureDuplicatedStrings.ts)                                                                                        |
 | `edit-context-count`                                    | [EditContextCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureEditContextCount/MeasureEditContextCount.ts)                                                                                           |
+| `emitter-deliveries-per-action`                         | [EmitterDeliveriesPerAction](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureEmitterDeliveriesPerAction/MeasureEmitterDeliveriesPerAction.ts)                                                             |
 | `emitter-count`                                         | [EmitterCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureEmitterCount/MeasureEmitterCount.ts)                                                                                                       |
 | `error-count`                                           | [ErrorCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureErrorCount/MeasureErrorCount.ts)                                                                                                             |
 | `event-listener-count`                                  | [EventListenerCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureEventListenerCount/MeasureEventListenerCount.ts)                                                                                     |
