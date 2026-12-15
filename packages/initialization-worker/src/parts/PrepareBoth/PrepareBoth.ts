@@ -25,6 +25,8 @@ export const prepareBoth = async (
   const webSocketUrl = await WaitForDebuggerListening.waitForDebuggerListening(stream)
 
   const devtoolsWebSocketUrlPromise = WaitForDevtoolsListening.waitForDevtoolsListening(stream)
+  // Awaited below; until then, a startup failure must not surface as an unhandled rejection.
+  devtoolsWebSocketUrlPromise.catch(() => {})
 
   const electronIpc = await DebuggerCreateIpcConnection.createConnection(webSocketUrl)
   const electronRpc = DebuggerCreateRpcConnection.createRpc(electronIpc)

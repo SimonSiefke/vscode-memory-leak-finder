@@ -106,3 +106,28 @@ test('buffered startup errors still read the following stack after pausing stder
   expect(stream.listenerCount('data')).toBe(0)
   stream.destroy()
 })
+
+test('timeout error includes the recent output for diagnosis', async () => {
+  jest.useFakeTimers()
+  const stream = new EventEmitter()
+  const result = waitForData(stream, 'DevTools listening on', () => {})
+  const settled = result.catch((error: Error) => error.message)
+  stream.emit('data', 'Debugger attached.\n')
+  await jest.advanceTimersByTimeAsync(300000)
+  expect(await settled).toBe('Timed out after 300000ms waiting for DevTools listening on. Recent output:\nDebugger attached.')
+})
+
+test('already ended output rejects immediately instead of waiting for the deadline', async () => {
+  jest.useFakeTimers()
+  const { PassThrough } = await import('node:stream')
+  const stream = new PassThrough({ objectMode: true })
+  stream.end()
+  stream.resume()
+  await jest.advanceTimersByTimeAsync(0)
+  expect(stream.readableEnded).toBe(true)
+  await expect(waitForData(stream, 'DevTools listening on', () => {})).rejects.toThrow(
+    'Output closed while waiting for DevTools listening on',
+  )
+  expect(jest.getTimerCount()).toBe(0)
+  stream.destroy()
+})
