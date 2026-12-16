@@ -13,4 +13,16 @@ export class PortStream extends Writable {
     this.port.postMessage(chunk)
     callback(null)
   }
+
+  // Closing the port tells the reading side that the source output ended (e.g. the IDE exited),
+  // so it can fail fast instead of waiting for output that will never arrive.
+  _final(callback: (error?: Error | null) => void): void {
+    this.port.close()
+    callback(null)
+  }
+
+  _destroy(error: Error | null, callback: (error?: Error | null) => void): void {
+    this.port.close()
+    callback(error)
+  }
 }
