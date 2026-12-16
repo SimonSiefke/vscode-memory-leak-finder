@@ -324,6 +324,7 @@ export interface Editor {
   shouldHaveCodeLens(options: any): Promise<void>
   shouldHaveCodeLensWithVersion(options: any): Promise<void>
   shouldHaveCursor(estimate: any): Promise<void>
+  shouldHaveCursorPosition(text: string): Promise<void>
   shouldHaveDirtyTabs(names: readonly string[]): Promise<void>
   shouldHaveEmptySelection(): Promise<void>
   shouldHaveError(fileName: any): Promise<void>
