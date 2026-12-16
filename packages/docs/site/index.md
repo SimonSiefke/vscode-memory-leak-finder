@@ -24,4 +24,4 @@ features:
 
 Start with the [project overview](/guide/overview) for the model and vocabulary, then follow the [quick start](/guide/quick-start). The [measure catalog](/measures/) lists every exported measurement family and links to the detailed source guides where they exist.
 
-The [scenario guide](/guide/scenarios) describes the workflows used to exercise VS Code. For current charts and generated reports, visit [reports](/reports).
+The [leak categories](/guide/leak-categories) give each common leak pattern a stable code, such as `ML-1` for an event listener leak, with a short example. The [scenario guide](/guide/scenarios) describes the workflows used to exercise VS Code. For current charts and generated reports, visit [reports](/reports).

@@ -11,6 +11,7 @@ export default defineConfig({
     siteTitle: 'Memory Leak Finder',
     nav: [
       { text: 'Guide', link: '/guide/overview' },
+      { text: 'Leak categories', link: '/guide/leak-categories' },
       { text: 'Measures', link: '/measures/' },
       { text: 'Reports', link: '/reports' },
       { text: 'GitHub', link: 'https://github.com/SimonSiefke/vscode-memory-leak-finder' },
@@ -30,6 +31,10 @@ export default defineConfig({
             { text: 'Execution flow', link: '/guide/execution-flow' },
             { text: 'Scenarios', link: '/guide/scenarios' },
           ],
+        },
+        {
+          text: 'Reference',
+          items: [{ text: 'Leak categories', link: '/guide/leak-categories' }],
         },
       ],
       '/measures/': [
