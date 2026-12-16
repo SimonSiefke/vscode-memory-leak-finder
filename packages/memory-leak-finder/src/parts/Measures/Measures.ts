@@ -189,6 +189,7 @@ export * as MeasureStringObjectCount from '../MeasureStringObjectCount/MeasureSt
 export * as MeasureStringsWithLocations from '../MeasureStringsWithLocations/MeasureStringsWithLocations.ts'
 export * as MeasureStringDifference from '../MeasureStringDifference/MeasureStringDifference.ts'
 export * as MeasureStyleElementCount from '../MeasureStyleElementCount/MeasureStyleElementCount.ts'
+export * as MeasureSurvivorsByRun from '../MeasureSurvivorsByRun/MeasureSurvivorsByRun.ts'
 export * as MeasureSymbolCount from '../MeasureSymbolCount/MeasureSymbolCount.ts'
 export * as MeasureSymbols from '../MeasureSymbols/MeasureSymbols.ts'
 export * as MeasureSymbolsWithStackTraces from '../MeasureSymbolsWithStackTraces/MeasureSymbolsWithStackTraces.ts'

@@ -28,6 +28,7 @@ These entries identify what a collector measures, not a promise that every metri
 - [Sampled allocation churn](./sampled-allocation-churn)
 - [Retired resource owners](./retired-resource-owners)
 - [Script compilation and evaluation](./script-compilation-evaluation)
+- [Survivors by run](./survivors-by-run)
 - [Synchronous DOM read count](./synchronous-dom-read-count)
 - [Synchronous DOM read count with stack traces](./synchronous-dom-read-count-with-stack-traces)
 - [Synchronous file system](./synchronous-file-system)
@@ -221,6 +222,7 @@ These entries identify what a collector measures, not a promise that every metri
 | `strings-with-locations`                                | [StringsWithLocations](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureStringsWithLocations/MeasureStringsWithLocations.ts)                                                                               |
 | `string-difference`                                     | [StringDifference](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureStringDifference/MeasureStringDifference.ts)                                                                                           |
 | `style-element-count`                                   | [StyleElementCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureStyleElementCount/MeasureStyleElementCount.ts)                                                                                        |
+| `survivors-by-run`                                      | [SurvivorsByRun](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureSurvivorsByRun/MeasureSurvivorsByRun.ts)                                                                                                 |
 | `symbol-count`                                          | [SymbolCount](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureSymbolCount/MeasureSymbolCount.ts)                                                                                                          |
 | `symbols`                                               | [Symbols](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureSymbols/MeasureSymbols.ts)                                                                                                                      |
 | `symbols-with-stack-traces`                             | [SymbolsWithStackTraces](https://github.com/SimonSiefke/vscode-memory-leak-finder/blob/main/packages/memory-leak-finder/src/parts/MeasureSymbolsWithStackTraces/MeasureSymbolsWithStackTraces.ts)                                                                         |
