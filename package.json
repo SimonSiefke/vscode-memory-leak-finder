@@ -1,9 +1,12 @@
 {
   "name": "vscode-memory-leak-finder",
   "version": "0.0.0-dev",
-  "description": "",
-  "main": "src/main.js",
+  "private": true,
+  "description": "Find memory leaks in VS Code to improve robustness and performance",
   "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
   "workspaces": [
     "packages/*"
   ],
@@ -34,8 +37,6 @@
     "type": "git",
     "url": "git+https://github.com/SimonSiefke/vscode-memory-leak-finder.git"
   },
-  "keywords": [],
-  "author": "",
   "license": "MIT",
   "bugs": {
     "url": "https://github.com/SimonSiefke/vscode-memory-leak-finder/issues"
