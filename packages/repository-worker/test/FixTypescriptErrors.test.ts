@@ -7,7 +7,6 @@ test.skip('fixTypescriptErrors - adds ts-ignore operations and applies them', as
   const { fixTypescriptErrors } = await import('../src/parts/FixTypescriptErrors/FixTypescriptErrors.ts')
 
   const mockInvoke = jest.fn<Rpc['invoke']>()
-  // @ts-ignore
   mockInvoke.mockImplementation(async (method: string, ...params: any[]) => {
     switch (method) {
       case 'FileSystem.applyFileOperations': {

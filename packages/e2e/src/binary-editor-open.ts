@@ -7,7 +7,6 @@ export const requiresNetwork = 1
 export const setup = async ({ Editor, Explorer, Extensions, SideBar, Workspace }: TestContext): Promise<void> => {
   await Editor.closeAll()
   await SideBar.hide()
-  // @ts-ignore
   await SideBar.hideSecondary()
   await Extensions.install({
     id: 'ms-vscode.hexeditor',

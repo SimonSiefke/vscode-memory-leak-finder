@@ -5,7 +5,7 @@ import * as GetExecutablePathKey from '../GetExecutablePathKey/GetExecutablePath
 export const getExecutablePath = (platform: string, name: 'ffmpeg'): string => {
   const osPaths = ExecutablePaths[name]
   const key = GetExecutablePathKey.getExecutablePathKey(platform)
-  // @ts-ignore
+  // @ts-expect-error
   const osPath = osPaths[key]
   return osPath
 }

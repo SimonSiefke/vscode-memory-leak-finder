@@ -16,7 +16,7 @@ export const createConnection = async (wsUrl: string) => {
       set onmessage(listener: ((this: WebSocket, ev: MessageEvent) => void) | null) {
         const handleMessage = (event: MessageEvent) => {
           const parsed = JSON.parse(event.data)
-          // @ts-ignore
+          // @ts-expect-error
           listener(parsed)
         }
         webSocket.onmessage = handleMessage

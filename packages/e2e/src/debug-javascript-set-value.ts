@@ -28,9 +28,7 @@ setInterval(()=>{
 }
 
 export const run = async ({ RunAndDebug }: TestContext): Promise<void> => {
-  // @ts-ignore
   await RunAndDebug.setValue({ newVariableValue: '5', variableName: 'x', variableValue: '1' })
-  // @ts-ignore
   await RunAndDebug.setValue({ newVariableValue: '1', variableName: 'x', variableValue: '5' })
 }
 

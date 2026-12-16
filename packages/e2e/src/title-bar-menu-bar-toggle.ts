@@ -3,8 +3,8 @@ import type { TestContext } from '../types.js'
 export const skip = process.platform === 'darwin'
 
 export const run = async ({ TitleBar }: TestContext): Promise<void> => {
-  // @ts-ignore
+  // @ts-expect-error
   await TitleBar.hideMenuBar()
-  // @ts-ignore
+  // @ts-expect-error
   await TitleBar.showMenuBar()
 }

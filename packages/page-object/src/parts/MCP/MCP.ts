@@ -153,7 +153,7 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         port: 0,
         requestHandler,
       })
-      // @ts-ignore
+      // @ts-expect-error
       instance.requests = requests
       return instance
     },

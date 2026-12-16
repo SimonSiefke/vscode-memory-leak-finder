@@ -25,7 +25,7 @@ afterEach(() => {
   if (originalWebSocket) {
     Object.defineProperty(globalThis, 'WebSocket', originalWebSocket)
   } else {
-    // @ts-ignore
+    // @ts-expect-error
     delete globalThis.WebSocket
   }
 })

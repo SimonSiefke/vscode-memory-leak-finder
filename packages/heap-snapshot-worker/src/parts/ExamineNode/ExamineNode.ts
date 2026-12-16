@@ -121,7 +121,7 @@ export const examineNodeByIndex = (nodeIndex: number, snapshot: Snapshot): NodeE
           type: getNodeTypeName(targetNode, node_types),
         }
       : undefined
-    // @ts-ignore
+    // @ts-expect-error
     processedEdges.push({ edgeName, nameIndex, targetNodeInfo, toNode, type, typeName })
   }
 
@@ -190,7 +190,7 @@ export const examineNodeByIndex = (nodeIndex: number, snapshot: Snapshot): NodeE
         if (Number.isFinite(parsed)) {
           // keep as number for display in examination output
 
-          // @ts-ignore
+          // @ts-expect-error
           displayValue = parsed
         }
       }
@@ -223,9 +223,7 @@ export const analyzeNodeFromFile = async (filePath: string, nodeId: number): Pro
   const { prepareHeapSnapshot } = await import('../PrepareHeapSnapshot/PrepareHeapSnapshot.ts')
 
   try {
-    // @ts-ignore minimal typing for migration
     const snapshot: any = await prepareHeapSnapshot(filePath, { parseStrings: true })
-    // @ts-ignore minimal typing for migration
     return examineNodeById(nodeId, snapshot)
   } catch (error) {
     console.error(`Error loading heap snapshot from ${filePath}:`, error)

@@ -26,21 +26,18 @@ export const setup = async ({ Editor, SettingsEditor, SideBar, Workspace }: Test
 }
 
 export const run = async ({ Editor, SettingsEditor }: TestContext): Promise<void> => {
-  // @ts-ignore
   await Editor.shouldHaveFontSize('14px')
   await SettingsEditor.setTextInput({
     name: 'editor.fontSize',
     type: 'number',
     value: '40',
   })
-  // @ts-ignore
   await Editor.shouldHaveFontSize('40px')
   await SettingsEditor.setTextInput({
     name: 'editor.fontSize',
     type: 'number',
     value: '14',
   })
-  // @ts-ignore
   await Editor.shouldHaveFontSize('14px')
 }
 

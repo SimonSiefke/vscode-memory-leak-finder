@@ -13,10 +13,10 @@ const visitors = Object.values(Charts).map((value) => {
   return {
     fn: value.createChart,
     getData: value.getData,
-    // @ts-ignore
+    // @ts-expect-error
     multiple: value.multiple,
     name: value.name,
-    // @ts-ignore
+    // @ts-expect-error
     skip: value.skip,
   }
 })
@@ -118,7 +118,6 @@ export const generateCharts = async () => {
       const comparisonData = await getComparisonData(visitor, comparisonBasePath)
 
       const chartMetaData = visitor.fn()
-      // @ts-ignore
       if (visitor.multiple) {
         const comparisonDataByFilename = getComparisonDataByFilename(comparisonData)
         for (let i = 0; i < data.length; i++) {

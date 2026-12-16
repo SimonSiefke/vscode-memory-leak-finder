@@ -12,7 +12,6 @@ export const setup = async ({ Editor, Extensions, SideBar, Workspace }: TestCont
       name: 'test.txt',
     },
   ])
-  // @ts-ignore
   await Extensions.add({
     expectedName: 'inline-completion-provider',
     path: '.vscode-extensions-source/inline-completion-provider',
@@ -23,7 +22,6 @@ export const setup = async ({ Editor, Extensions, SideBar, Workspace }: TestCont
   await Extensions.search(`@id:e2e-tests.inline-completion-provider`)
   await Extensions.first.shouldHaveActivationTime()
   await SideBar.hide()
-  // @ts-ignore
   await Editor.waitforTextFileReady('test.txt')
   await Editor.shouldHaveText('a')
   await Editor.deleteAll()
@@ -32,7 +30,6 @@ export const setup = async ({ Editor, Extensions, SideBar, Workspace }: TestCont
 
 export const run = async ({ Editor }: TestContext): Promise<void> => {
   await Editor.type('a')
-  // @ts-ignore
   await Editor.shouldHaveInlineCompletion('bcdef')
   await Editor.shouldHaveText('abcdef')
   await Editor.deleteAll()

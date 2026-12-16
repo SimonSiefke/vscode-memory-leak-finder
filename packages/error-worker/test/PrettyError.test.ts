@@ -38,7 +38,7 @@ class ExpectError extends Error {
 }
 
 test('prepare - exclude node internal stack', async () => {
-  // @ts-ignore
+  // @ts-expect-error
   FileSystem.readFileSync.mockImplementation(() => {
     return `export const watch = ['']
 `
@@ -59,7 +59,7 @@ test('prepare - exclude node internal stack', async () => {
 })
 
 test('prepare - with root option', async () => {
-  // @ts-ignore
+  // @ts-expect-error
   FileSystem.readFileSync.mockImplementation(() => {
     return `export const watch = ['']
 `
@@ -75,7 +75,7 @@ test('prepare - with root option', async () => {
 })
 
 test('prepare - resolves relative stack paths against root when generating code frames', async () => {
-  // @ts-ignore
+  // @ts-expect-error
   FileSystem.readFileSync.mockImplementation(() => {
     return `import test from 'node:test'
 
@@ -84,7 +84,7 @@ test('example', () => {
 })
 `
   })
-  // @ts-ignore
+  // @ts-expect-error
   FileSystem.existsSync.mockImplementation((path: string) => {
     return path === '/repo/.vscode-test-workspace/test/add.test.js'
   })
@@ -99,7 +99,7 @@ test('example', () => {
 })
 
 test('prepare - ignores node internal undici stack frame for code frame path resolution', async () => {
-  // @ts-ignore
+  // @ts-expect-error
   FileSystem.readFileSync.mockImplementation(() => {
     return `export const read = () => {
   throw new Error('boom')
@@ -122,7 +122,7 @@ test('prepare - ignores node internal undici stack frame for code frame path res
 })
 
 test('prepare - resolves Windows-style relative stack paths against root when generating code frames', async () => {
-  // @ts-ignore
+  // @ts-expect-error
   FileSystem.readFileSync.mockImplementation(() => {
     return `import test from 'node:test'
 
@@ -131,7 +131,7 @@ test('example', () => {
 })
 `
   })
-  // @ts-ignore
+  // @ts-expect-error
   FileSystem.existsSync.mockImplementation((path: string) => {
     return path === 'C:/repo/.vscode-test-workspace/test/add.test.js'
   })
@@ -151,7 +151,7 @@ test('prepare - module not found error', async () => {
 `
   })
   const error = new Error("Cannot find package 'missing-package' imported from /test/e2e/Test.test.ts")
-  // @ts-ignore
+  // @ts-expect-error
   error.code = 'ERR_MODULE_NOT_FOUND'
   error.stack = `Error: Cannot find package 'missing-package' imported from /test/e2e/Test.test.ts
     at Object.<anonymous> (/test/e2e/Test.test.ts:1:1)`
@@ -166,7 +166,7 @@ test('prepare - error with codeFrame already set', async () => {
   const error = new ExpectError('test error')
   error.stack = `ExpectError: test error
     at Object.<anonymous> (/test/e2e/Test.test.ts:1:1)`
-  // @ts-ignore
+  // @ts-expect-error
   error.codeFrame = '  1 | const x = 1\n> 2 | const y = x\n    |           ^'
   const prettyError = await PrettyError.prepare(error, { color: false, root: '/test/e2e' })
   expect(prettyError.codeFrame).toBe('  1 | const x = 1\n> 2 | const y = x\n    |           ^')
@@ -174,7 +174,7 @@ test('prepare - error with codeFrame already set', async () => {
 })
 
 test('prepare - error with cause', async () => {
-  // @ts-ignore
+  // @ts-expect-error
   FileSystem.readFileSync.mockImplementation(() => {
     return `export const watch = ['']
 `
@@ -185,7 +185,6 @@ test('prepare - error with cause', async () => {
   const error = new ExpectError('test error')
   error.stack = `ExpectError: test error
     at Object.<anonymous> (/test/e2e/Test.test.ts:1:1)`
-  // @ts-ignore
   error.cause = () => causeError
   const prettyError = await PrettyError.prepare(error, { color: false, root: '/test/e2e' })
   expect(prettyError.message).toBe('test error')
@@ -193,7 +192,7 @@ test('prepare - error with cause', async () => {
 })
 
 test('prepare - error type is preserved', async () => {
-  // @ts-ignore
+  // @ts-expect-error
   FileSystem.readFileSync.mockImplementation(() => {
     return `export const watch = ['']
 `

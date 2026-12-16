@@ -27,7 +27,7 @@ test.skip('exec returns stdout, stderr, and exitCode', async () => {
     stderr: '',
     stdout: 'hello\n',
   })
-  // @ts-ignore
+  // @ts-expect-error
   expect(mockExeca).toHaveBeenCalledWith(command, args, options)
 })
 
@@ -64,7 +64,7 @@ test.skip('exec uses default options when not provided', async () => {
 
   await exec(command, args)
 
-  // @ts-ignore
+  // @ts-expect-error
   expect(mockExeca).toHaveBeenCalledWith(command, args, {})
 })
 

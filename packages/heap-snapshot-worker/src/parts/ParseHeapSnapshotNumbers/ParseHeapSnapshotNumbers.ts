@@ -3,7 +3,6 @@ import * as PrepareHeapSnapshot from '../PrepareHeapSnapshot/PrepareHeapSnapshot
 
 export const parseHeapSnapshotNumbers = async (path: string): Promise<{ count: number; heapNumbers: any[] }> => {
   // Use the fast parsing function with Uint32Array for nodes
-  // @ts-ignore minimal typing for migration
   const { meta, nodes } = (await PrepareHeapSnapshot.prepareHeapSnapshot(path, {})) as any
   const { node_fields, node_types } = meta
 

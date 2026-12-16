@@ -28,9 +28,7 @@ Second file content.
 
 export const run = async ({ Editor }: TestContext): Promise<void> => {
   await Editor.open('first.md')
-  // @ts-ignore
   await Editor.shouldHaveVisibleLink('second.md')
-  // @ts-ignore
   await Editor.clickLink('second.md')
   await Editor.shouldHaveText(
     `# Second Document

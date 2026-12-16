@@ -3,7 +3,6 @@ import * as ParseHeapSnapshot from '../ParseHeapSnapshot/ParseHeapSnapshot.ts'
 import { prepareHeapSnapshot } from '../PrepareHeapSnapshot/PrepareHeapSnapshot.ts'
 
 export const getArraysFromHeapSnapshot = async (pathUri: string): Promise<any[]> => {
-  // @ts-ignore minimal typing for migration
   const snapshot: any = await prepareHeapSnapshot(pathUri, {
     parseStrings: true,
   })

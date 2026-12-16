@@ -31,7 +31,6 @@ export const setup = async ({ Editor, Explorer, Workspace }: TestContext): Promi
 }
 
 export const run = async ({ DiffEditor, Editor }: TestContext): Promise<void> => {
-  // @ts-ignore
   await DiffEditor.open({
     file1: 'a.txt',
     file1Content: 'a',
@@ -39,7 +38,6 @@ export const run = async ({ DiffEditor, Editor }: TestContext): Promise<void> =>
     file2Content: 'b',
   })
   await Editor.splitDown()
-  // @ts-ignore
   await DiffEditor.open({
     file1: 'c.txt',
     file1Content: 'c',
