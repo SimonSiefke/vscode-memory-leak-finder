@@ -1,1 +1,1 @@
-export const vscodeVersion = process.env.VSCODE_VERSION || '1.150.0'
+export const vscodeVersion = process.env.VSCODE_VERSION || '1.151.0'
