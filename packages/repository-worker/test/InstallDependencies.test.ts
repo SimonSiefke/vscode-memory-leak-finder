@@ -1,5 +1,6 @@
 import { test, expect, jest } from '@jest/globals'
 import { MockRpc, createMockRpc } from '@lvce-editor/rpc'
+import type { Rpc } from '@lvce-editor/rpc'
 import { VError } from '@lvce-editor/verror'
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
@@ -9,8 +10,8 @@ import { ensureNestedDependencies, installDependencies } from '../src/parts/Inst
 import * as Path from '../src/parts/Path/Path.ts'
 
 test('installDependencies - runs npm ci without nice', async () => {
-  const mockInvoke = jest.fn()
-  mockInvoke.mockImplementation((method, ...params) => {
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockImplementation(async (method, ...params) => {
     if (method === 'FileSystem.readFileContent') {
       return '20.0.0'
     }
@@ -38,8 +39,8 @@ test('installDependencies - runs npm ci without nice', async () => {
 })
 
 test('installDependencies - runs npm ci with nice', async () => {
-  const mockInvoke = jest.fn()
-  mockInvoke.mockImplementation((method, ...params) => {
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockImplementation(async (method, ...params) => {
     if (method === 'FileSystem.readFileContent') {
       return '20.0.0'
     }
@@ -67,8 +68,8 @@ test('installDependencies - runs npm ci with nice', async () => {
 })
 
 test('installDependencies - throws VError when exec fails without nice', async () => {
-  const mockInvoke = jest.fn()
-  mockInvoke.mockImplementation((method, ...params) => {
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockImplementation(async (method, ...params) => {
     if (method === 'FileSystem.readFileContent') {
       return '20.0.0'
     }
@@ -106,8 +107,8 @@ test('installDependencies - throws VError when exec fails without nice', async (
 })
 
 test('installDependencies - throws VError when exec fails with nice', async () => {
-  const mockInvoke = jest.fn()
-  mockInvoke.mockImplementation((method, ...params) => {
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockImplementation(async (method, ...params) => {
     if (method === 'FileSystem.readFileContent') {
       return '20.0.0'
     }
@@ -144,8 +145,8 @@ test('installDependencies - throws VError when exec fails with nice', async () =
 })
 
 test('installDependencies - retries npm ci and succeeds', async () => {
-  const mockInvoke = jest.fn()
-  mockInvoke.mockImplementation((method, ...params) => {
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockImplementation(async (method, ...params) => {
     if (method === 'FileSystem.readFileContent') {
       return '20.0.0'
     }
@@ -186,8 +187,8 @@ test('installDependencies - retries npm ci and succeeds', async () => {
 })
 
 test('installDependencies - includes npm stderr after retry failures', async () => {
-  const mockInvoke = jest.fn()
-  mockInvoke.mockImplementation((method, ...params) => {
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockImplementation(async (method, ...params) => {
     if (method === 'FileSystem.readFileContent') {
       return '20.0.0'
     }

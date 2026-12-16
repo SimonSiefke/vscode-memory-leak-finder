@@ -11,7 +11,7 @@ test('handleStdinDataFilterWaitingMode - alt + backspace', async () => {
   const key = AnsiKeys.AltBackspace
 
   const mockRpc = MockRpc.create({
-    invoke(method: any) {
+    async invoke(method: any) {
       if (method === 'Stdout.getCursorBackward') {
         return '\u{1B}[3D'
       }
@@ -35,7 +35,7 @@ test('handleStdinDataFilterWaitingMode - ctrl + backspace', async () => {
   const key = AnsiKeys.ControlBackspace
 
   const mockRpc = MockRpc.create({
-    invoke: (method: any) => {
+    invoke: async (method: any) => {
       if (method === 'Stdout.getCursorBackward') {
         return '\u{1B}[3D'
       }
@@ -94,7 +94,7 @@ test('handleStdinDataFilterWaitingMode - enter', async () => {
   const key = AnsiKeys.Enter
 
   const mockRpc = MockRpc.create({
-    invoke: (method: any) => {
+    invoke: async (method: any) => {
       if (method === 'Stdout.getEraseLine') {
         return '\u{1B}[2K'
       }
@@ -119,7 +119,7 @@ test('handleStdinDataFilterWaitingMode - escape', async () => {
   const key = AnsiKeys.Escape
 
   const mockRpc = MockRpc.create({
-    invoke: (method: any) => {
+    invoke: async (method: any) => {
       if (method === 'Stdout.getClear') {
         return '[ansi-clear]\n'
       }

@@ -136,7 +136,7 @@ beforeEach(() => {
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke(method: string, ...params: unknown[]) {
+    async invoke(method: string, ...params: readonly unknown[]) {
       switch (method) {
         case 'FileSystem.exists':
           return mockPathExists(...params)
