@@ -17,5 +17,6 @@ Measurements have different scopes. Some inspect a renderer or extension host th
 - `packages/electron-e2e` measures standalone Electron lifecycle scenarios.
 - `packages/large-benchmark` runs paired, version-to-version performance investigations.
 - The [measure catalog](/measures/) and [scenario guides](/guide/scenarios) contain detailed measurement and workflow notes.
+- The [leak categories](/guide/leak-categories) name common leak patterns with stable codes such as `ML-1`.
 
 [Read the execution flow](/guide/execution-flow) or [start a local run](/guide/quick-start).
