@@ -67,7 +67,7 @@ export const waitForIdle = async (rpc, canUseIdleCallback, _idleTimeout): Promis
       didTimeout: Boolean(didTimeout),
     }
   } catch (error) {
-    if (error && error.message === 'uniqueContextId not found') {
+    if (error && typeof error === 'object' && 'message' in error && error.message === 'uniqueContextId not found') {
       throw new ExpectError(`Please wait for window to be loaded before evaluating, e.g. await expect(window).toBeLoaded()`)
     }
     throw new VError(error, `Failed to check that page is idle`)

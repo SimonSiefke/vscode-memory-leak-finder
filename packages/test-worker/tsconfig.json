@@ -1,13 +1,7 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "strict": false,
-    "strictNullChecks": true,
-    "noImplicitAny": false,
-    "noImplicitReturns": false,
-    "noUnusedLocals": false,
-    "useUnknownInCatchVariables": false,
-    "esModuleInterop": true
+    "noImplicitAny": false
   },
   "include": ["src", "test"]
 }
