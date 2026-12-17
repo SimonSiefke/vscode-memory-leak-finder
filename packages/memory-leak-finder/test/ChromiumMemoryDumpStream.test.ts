@@ -58,7 +58,9 @@ async function captureTrace(paddingBytes: number, compressed: boolean) {
   let state: Capture.ChromiumMemoryDumpCaptureState | undefined
   let timeout: ReturnType<typeof setTimeout> | undefined
   try {
-    rpc = await Connection.createConnection(`ws://127.0.0.1:${(server.address() as AddressInfo).port}`)
+    rpc = await Connection.createConnection(`ws://127.0.0.1:${(server.address() as AddressInfo).port}`, {
+      webSocketCompression: false,
+    })
     const session = { ...rpc, invokeBrowser: rpc.invoke }
     state = Capture.create(session, join(directory, 'trace.json'))
     await Capture.start(state)

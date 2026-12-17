@@ -35,6 +35,7 @@ export const launchTestWorker = async (
   inspectSharedProcessPort: number,
   inspectExtensionsPort: number,
   trackFunctions: boolean,
+  webSocketCompression: boolean,
 ) => {
   try {
     const url = GetTestWorkerUrl.getTestWorkerUrl()
@@ -65,6 +66,7 @@ export const launchTestWorker = async (
       inspectSharedProcessPort,
       inspectExtensionsPort,
       trackFunctions,
+      webSocketCompression,
     )
     return rpc
   } catch (error) {

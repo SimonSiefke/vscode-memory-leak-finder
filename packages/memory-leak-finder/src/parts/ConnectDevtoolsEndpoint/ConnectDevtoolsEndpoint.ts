@@ -18,13 +18,13 @@ export const waitFor = async <T>(description: string, probe: () => Promise<T | u
   throw new Error(`Timed out waiting for ${description}${lastError ? `: ${String(lastError)}` : ''}`)
 }
 
-export const connectTarget = async (port: number, inspector = false): Promise<Session> => {
+export const connectTarget = async (port: number, inspector = false, webSocketCompression = false): Promise<Session> => {
   const url = await waitFor('VS Code DevTools endpoint', async () => {
     const response = await fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(2000) })
     const targets = (await response.json()) as { type: string; url: string; webSocketDebuggerUrl: string }[]
     return targets.find((entry) => inspector || (entry.type === 'page' && entry.url.includes('workbench')))?.webSocketDebuggerUrl
   })
-  const rpc = await createConnection(url, { connectionTimeoutMs: 10000, requestTimeoutMs: 120000 })
+  const rpc = await createConnection(url, { connectionTimeoutMs: 10000, requestTimeoutMs: 120000, webSocketCompression })
   // Direct target connections do not attach another Target session, but the page APIs
   // use this string to identify their locators and isolated execution context.
   rpc.sessionId = ''

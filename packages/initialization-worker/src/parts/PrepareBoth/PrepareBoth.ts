@@ -17,6 +17,7 @@ export const prepareBoth = async (
   parsedVersion: any,
   trackFunctions: boolean,
   openDevtools: boolean,
+  webSocketCompression: boolean,
   connectionId: number,
   measureId: string,
   pid: number,
@@ -28,7 +29,7 @@ export const prepareBoth = async (
   // Awaited below; until then, a startup failure must not surface as an unhandled rejection.
   devtoolsWebSocketUrlPromise.catch(() => {})
 
-  const electronIpc = await DebuggerCreateIpcConnection.createConnection(webSocketUrl)
+  const electronIpc = await DebuggerCreateIpcConnection.createConnection(webSocketUrl, webSocketCompression)
   const electronRpc = DebuggerCreateRpcConnection.createRpc(electronIpc)
 
   const { electronObjectId, electronPid, monkeyPatchedElectronId } = await connectElectron(
@@ -44,7 +45,7 @@ export const prepareBoth = async (
 
   const devtoolsWebSocketUrl = await devtoolsWebSocketUrlPromise
 
-  const connectDevtoolsPromise = connectDevtools(devtoolsWebSocketUrl, attachedToPageTimeout, measureId)
+  const connectDevtoolsPromise = connectDevtools(devtoolsWebSocketUrl, attachedToPageTimeout, measureId, webSocketCompression)
 
   if (headlessMode) {
     // TODO

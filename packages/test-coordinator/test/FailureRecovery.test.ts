@@ -78,6 +78,7 @@ const options = () => ({
   measureAfter: false,
   measureNode: false,
   openDevtools: false,
+  webSocketCompression: false,
   pageObjectPath: '',
   platform: 'linux',
   recordVideo: false,

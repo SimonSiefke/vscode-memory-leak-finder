@@ -1,7 +1,7 @@
 import type { Dynamic } from '../Types/Types.ts'
 import * as DebuggerCreateIpcConnection from '../DebuggerCreateIpcConnection/DebuggerCreateIpcConnection.ts'
 import { getJson } from '../GetJson/GetJson.ts'
-export const connectToDevtoolsWithJsonUrl = async (port: number): Promise<Dynamic> => {
+export const connectToDevtoolsWithJsonUrl = async (port: number, webSocketCompression: boolean): Promise<Dynamic> => {
   // Fetch the JSON list from the HTTP endpoint
   const targets = await getJson(port)
   if (targets.length === 0) {
@@ -16,6 +16,6 @@ export const connectToDevtoolsWithJsonUrl = async (port: number): Promise<Dynami
     throw new Error(`No WebSocket URL found in DevTools target on port ${port}`)
   }
   // Create connection to the WebSocket URL
-  const rpc = await DebuggerCreateIpcConnection.createConnection(target.webSocketDebuggerUrl)
+  const rpc = await DebuggerCreateIpcConnection.createConnection(target.webSocketDebuggerUrl, { webSocketCompression })
   return rpc
 }

@@ -33,6 +33,7 @@ export const startWorker = async (
   inspectExtensionsPort: number,
   pid: number,
   excludedTargetIds: readonly string[],
+  webSocketCompression: boolean,
   inspectProcess = '',
   testWorkerRpc?: any,
 ) => {
@@ -79,6 +80,7 @@ export const startWorker = async (
     Boolean(externalRuntimeInfo),
     externalRuntimeInfo?.inspectPort ?? 0,
     externalRuntimeInfo?.runtimeName ?? '',
+    webSocketCompression,
   )
   return rpc
 }

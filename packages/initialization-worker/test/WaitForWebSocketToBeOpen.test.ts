@@ -1,8 +1,12 @@
+import type WebSocket from 'ws'
 import { afterEach, expect, jest, test } from '@jest/globals'
 import { waitForWebSocketToBeOpen } from '../src/parts/WaitForWebSocketToBeOpen/WaitForWebSocketToBeOpen.ts'
 
-const createSocket = () => {
-  const socket = new EventTarget() as WebSocket
+// The function only uses readyState, close and the EventTarget methods of a ws socket.
+type FakeSocket = WebSocket & EventTarget
+
+const createSocket = (): FakeSocket => {
+  const socket = new EventTarget() as unknown as FakeSocket
   Object.defineProperty(socket, 'readyState', { value: 0, configurable: true })
   socket.close = jest.fn()
   return socket

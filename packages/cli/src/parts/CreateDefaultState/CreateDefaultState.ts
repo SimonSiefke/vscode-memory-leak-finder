@@ -38,6 +38,7 @@ export const createDefaultState = (): StdinDataState => ({
   measureNode: false,
   mode: ModeType.Waiting,
   openDevtools: false,
+  webSocketCompression: false,
   pageObjectPath: '',
   platform: '',
   previousFilters: [],

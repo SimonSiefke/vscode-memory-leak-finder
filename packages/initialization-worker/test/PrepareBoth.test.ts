@@ -1,10 +1,12 @@
 import { expect, jest, test } from '@jest/globals'
 
-const connectDevtools = jest.fn(async (_devtoolsWebSocketUrl: string, _attachedToPageTimeout: number, _measureId: string) => ({
-  dispose: async () => {},
-  sessionId: 'session-id',
-  targetId: 'target-id',
-}))
+const connectDevtools = jest.fn(
+  async (_devtoolsWebSocketUrl: string, _attachedToPageTimeout: number, _measureId: string, _webSocketCompression: boolean) => ({
+    dispose: async () => {},
+    sessionId: 'session-id',
+    targetId: 'target-id',
+  }),
+)
 
 jest.unstable_mockModule('../src/parts/WaitForDebuggerListening/WaitForDebuggerListening.ts', () => {
   return {
@@ -75,11 +77,12 @@ test('prepareBoth returns real electron process id from runtime evaluation', asy
     '1.0.0',
     false,
     false,
+    false,
     1,
     'cpuPerformanceCountersFromStart',
     1234,
   )
 
   expect(result.pid).toBe(9876)
-  expect(connectDevtools).toHaveBeenCalledWith('ws://devtools', 1000, 'cpuPerformanceCountersFromStart')
+  expect(connectDevtools).toHaveBeenCalledWith('ws://devtools', 1000, 'cpuPerformanceCountersFromStart', false)
 })
