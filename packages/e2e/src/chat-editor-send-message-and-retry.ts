@@ -15,7 +15,6 @@ export const setup = async ({ ChatEditor, Editor, Electron, SideBar }: TestConte
 }
 
 export const run = async ({ ChatEditor }: TestContext): Promise<void> => {
-  // @ts-ignore
   await ChatEditor.retryLastMessage()
 }
 

@@ -35,10 +35,10 @@ const Spawn = await import('../src/parts/Spawn/Spawn.ts')
 
 const createChild = (pid = 123) => {
   const stdout = new EventEmitter()
-  // @ts-ignore
+  // @ts-expect-error
   stdout.setEncoding = () => {}
   const stderr = new EventEmitter()
-  // @ts-ignore
+  // @ts-expect-error
   stderr.setEncoding = () => {}
   return {
     pid,
@@ -50,7 +50,7 @@ const createChild = (pid = 123) => {
 
 test('launch - normal spawn command', async () => {
   const child = createChild()
-  // @ts-ignore
+  // @ts-expect-error
   Spawn.spawn.mockImplementation(() => child)
   await LaunchElectron.launchElectron({
     addDisposable() {},
@@ -72,7 +72,7 @@ test('launch - normal spawn command', async () => {
 
 test('launch - callgrind spawn command', async () => {
   const child = createChild()
-  // @ts-ignore
+  // @ts-expect-error
   Spawn.spawn.mockImplementation(() => child)
   await LaunchElectron.launchElectron({
     addDisposable() {},
@@ -113,7 +113,7 @@ test('launch - callgrind spawn command', async () => {
 
 test('launch - cpu performance counters from start spawn command', async () => {
   const child = createChild()
-  // @ts-ignore
+  // @ts-expect-error
   Spawn.spawn.mockImplementation(() => child)
   await LaunchElectron.launchElectron({
     addDisposable() {},
@@ -165,7 +165,7 @@ test('launch - Linux process-tree resources from start wraps Electron and starts
     workerPid: 456,
     workerStartTimeTicks: '789',
   }
-  // @ts-ignore
+  // @ts-expect-error
   Spawn.spawn.mockImplementationOnce(() => perfChild)
   mockStartLinuxProcessTreeWorker.mockResolvedValue(measurement)
   await LaunchElectron.launchElectron({
@@ -237,13 +237,13 @@ test('launch - Linux process-tree resources from start rejects other platforms',
 })
 
 test.skip('launch - error - address already in use', async () => {
-  // @ts-ignore
+  // @ts-expect-error
   Spawn.spawn.mockImplementation(() => {
     const stdout = new EventEmitter()
-    // @ts-ignore
+    // @ts-expect-error
     stdout.setEncoding = () => {}
     const stderr = new EventEmitter()
-    // @ts-ignore
+    // @ts-expect-error
     stderr.setEncoding = () => {}
 
     setTimeout(() => {
@@ -261,13 +261,13 @@ test.skip('launch - error - address already in use', async () => {
 })
 
 test.skip('launch - error - unexpected first message', async () => {
-  // @ts-ignore
+  // @ts-expect-error
   Spawn.spawn.mockImplementation(() => {
     const stdout = new EventEmitter()
-    // @ts-ignore
+    // @ts-expect-error
     stdout.setEncoding = () => {}
     const stderr = new EventEmitter()
-    // @ts-ignore
+    // @ts-expect-error
     stderr.setEncoding = () => {}
 
     setTimeout(() => {
@@ -284,7 +284,7 @@ test.skip('launch - error - unexpected first message', async () => {
 })
 
 test('launch - error - empty cli path', async () => {
-  // @ts-ignore
+  // @ts-expect-error
   Spawn.spawn.mockImplementation(() => {
     throw new Error("The argument 'file' cannot be empty. Received ''")
   })
@@ -294,13 +294,13 @@ test('launch - error - empty cli path', async () => {
 })
 
 test.skip('launch - error - yarn is not installed', async () => {
-  // @ts-ignore
+  // @ts-expect-error
   Spawn.spawn.mockImplementation(() => {
     const stdout = new EventEmitter()
-    // @ts-ignore
+    // @ts-expect-error
     stdout.setEncoding = () => {}
     const stderr = new EventEmitter()
-    // @ts-ignore
+    // @ts-expect-error
     stderr.setEncoding = () => {}
 
     setTimeout(() => {

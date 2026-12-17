@@ -49,17 +49,14 @@ export const run = async ({ Editor, RunAndDebug }: TestContext): Promise<void> =
     line: 3,
   })
 
-  // @ts-ignore
   await Editor.removeBreakPoint(2)
   await Editor.setBreakpoint(3)
-  // @ts-ignore
   await RunAndDebug.step({
     callStackSize: 0,
     file: 'add.js',
     hasCallStack: false,
     line: 3,
   })
-  // @ts-ignore
   await Editor.removeBreakPoint(3)
 
   await Editor.setBreakpoint(2)

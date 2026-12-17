@@ -39,7 +39,6 @@ export const run = async ({ Editor, RunAndDebug }: TestContext): Promise<void> =
     hasCallStack: false,
     line: 2,
   })
-  // @ts-ignore
   await RunAndDebug.step({
     file: 'main.py',
     hasCallStack: false,

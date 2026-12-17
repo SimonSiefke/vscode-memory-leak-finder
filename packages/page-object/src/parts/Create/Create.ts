@@ -58,7 +58,7 @@ export const create = async (context: any) => {
     if (key === 'WellKnownCommands') {
       api[key] = value
     } else {
-      // @ts-ignore
+      // @ts-expect-error
       api[key] = value.create(partContext)
     }
   }

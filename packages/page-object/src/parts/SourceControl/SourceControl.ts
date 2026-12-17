@@ -525,9 +525,7 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
           platform,
           VError,
         })
-        // @ts-ignore
         await contextMenu.openSubMenu('Views')
-        // @ts-ignore
         await contextMenu.checkSubItem('Graph')
         await page.waitForIdle()
         // await contextMenu.close()

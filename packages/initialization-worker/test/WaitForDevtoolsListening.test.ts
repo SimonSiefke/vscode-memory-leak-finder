@@ -14,7 +14,6 @@ const getError = async (fn: any): Promise<any> => {
     await fn()
     throw new NoErrorThrownError()
   } catch (error) {
-    // @ts-ignore
     return error
   }
 }
@@ -100,9 +99,8 @@ test('waitForDevtoolsListening - reports launch errors after the uncompressed cr
 })
 
 test('waitForDevtoolsListening - error - electron app not found', async () => {
-  // @ts-ignore
   const stream = new EventEmitter()
-  // @ts-ignore
+  // @ts-expect-error
   stream.setEncoding = () => {}
 
   setTimeout(() => {
@@ -125,9 +123,8 @@ Require stack:
 })
 
 test('waitForDevtoolsListening - error - main not found', async () => {
-  // @ts-ignore
   const stream = new EventEmitter()
-  // @ts-ignore
+  // @ts-expect-error
   stream.setEncoding = () => {}
 
   setTimeout(() => {
@@ -147,9 +144,8 @@ test('waitForDevtoolsListening - error - main not found', async () => {
 })
 
 test('waitForDevtoolsListening - error - invalid package json', async () => {
-  // @ts-ignore
   const stream = new EventEmitter()
-  // @ts-ignore
+  // @ts-expect-error
   stream.setEncoding = () => {}
 
   setTimeout(() => {
@@ -169,9 +165,8 @@ test('waitForDevtoolsListening - error - invalid package json', async () => {
 })
 
 test('waitForDevtoolsListening - error - es modules not supported', async () => {
-  // @ts-ignore
   const stream = new EventEmitter()
-  // @ts-ignore
+  // @ts-expect-error
   stream.setEncoding = () => {}
 
   setTimeout(() => {
@@ -202,9 +197,8 @@ test('waitForDevtoolsListening - error - es modules not supported', async () => 
 })
 
 test('waitForDevtoolsListening - error - syntax error in main', async () => {
-  // @ts-ignore
   const stream = new EventEmitter()
-  // @ts-ignore
+  // @ts-expect-error
   stream.setEncoding = () => {}
 
   setTimeout(() => {
@@ -245,7 +239,6 @@ test('waitForDevtoolsListening - error - syntax error in main', async () => {
     at Object.<anonymous> (/test/e2e/node_modules/electron/dist/resources/default_app.asar/main.js:233:9)
     at Module._compile (node:internal/modules/cjs/loader:1137:14)
 `)
-  // @ts-ignore
   expect(error.codeFrame).toBe(
     `
 const { app, BrowserWindow } = require('electron'
@@ -255,9 +248,8 @@ const { app, BrowserWindow } = require('electron'
 })
 
 test('waitForDevtoolsListening - error - reference error in main', async () => {
-  // @ts-ignore
   const stream = new EventEmitter()
-  // @ts-ignore
+  // @ts-expect-error
   stream.setEncoding = () => {}
 
   setTimeout(() => {
@@ -295,9 +287,8 @@ test('waitForDevtoolsListening - error - reference error in main', async () => {
 })
 
 test('waitForDevtoolsListening - dbus error', async () => {
-  // @ts-ignore
   const stream = new EventEmitter()
-  // @ts-ignore
+  // @ts-expect-error
   stream.setEncoding = () => {}
 
   setTimeout(() => {
@@ -321,9 +312,8 @@ test('waitForDevtoolsListening - dbus error', async () => {
 })
 
 test('waitForDevtoolsListening - gpu process error', async () => {
-  // @ts-ignore
   const stream = new EventEmitter()
-  // @ts-ignore
+  // @ts-expect-error
   stream.setEncoding = () => {}
 
   setTimeout(() => {
@@ -338,9 +328,8 @@ test('waitForDevtoolsListening - gpu process error', async () => {
 })
 
 test('waitForDevtoolsListening - gpu memory buffer support error', async () => {
-  // @ts-ignore
   const stream = new EventEmitter()
-  // @ts-ignore
+  // @ts-expect-error
   stream.setEncoding = () => {}
 
   setTimeout(() => {
@@ -355,9 +344,8 @@ test('waitForDevtoolsListening - gpu memory buffer support error', async () => {
 })
 
 test('waitForDevtoolsListening - gpu memory buffer support error', async () => {
-  // @ts-ignore
   const stream = new EventEmitter()
-  // @ts-ignore
+  // @ts-expect-error
   stream.setEncoding = () => {}
 
   setTimeout(() => {

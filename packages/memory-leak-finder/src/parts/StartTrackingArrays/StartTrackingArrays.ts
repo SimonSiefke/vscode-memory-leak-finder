@@ -32,9 +32,9 @@ export const startTrackingArrays = async (session: Session, objectGroup: string)
     objectId: smallerArrays.objectId,
     ownProperties: true,
   })
-  // @ts-ignore
+  // @ts-expect-error
   const enumerableObjectIds = getEnumerableValues(smallerArrayProperties.result).map(getObjectId)
-  // @ts-ignore
+  // @ts-expect-error
   const fullMap = Object.create(null)
   // for (const objectId of enumerableObjectIds) {
   //   const fnResult3 = await DevtoolsProtocolRuntime.getProperties(session, {

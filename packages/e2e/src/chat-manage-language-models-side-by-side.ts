@@ -16,12 +16,12 @@ abc
   await Editor.open('index.css')
   await Editor.shouldHaveBreadCrumb('index.css')
   await Editor.shouldHaveSquigglyError()
-  // @ts-ignore
+  // @ts-expect-error
   await LanguageModelEditor.prepare()
 }
 
 export const run = async ({ Editor, LanguageModelEditor }: TestContext): Promise<void> => {
-  // @ts-ignore
+  // @ts-expect-error
   await LanguageModelEditor.open({ hasItems: false })
   await Editor.splitDown({ groupCount: 0, splitInto: true })
   await Editor.closeAll()

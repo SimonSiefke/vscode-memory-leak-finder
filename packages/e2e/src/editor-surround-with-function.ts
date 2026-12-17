@@ -43,7 +43,6 @@ export const run = async ({ Editor, Workspace }: TestContext): Promise<void> => 
 
   await Editor.setCursor(2, 3)
   await Editor.selectAll()
-  // @ts-ignore
   await Editor.shouldHaveSelectedCharacters(47)
 
   await Editor.showRefactor()

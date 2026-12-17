@@ -239,7 +239,7 @@ const writeProjectFile = async ({
   await writeFile(absolutePath, content)
 }
 
-// @ts-ignore
+// @ts-expect-error
 const sortRecord = (record: Record<string, string> | undefined): Record<string, string> | undefined => {
   if (!record) {
     return undefined

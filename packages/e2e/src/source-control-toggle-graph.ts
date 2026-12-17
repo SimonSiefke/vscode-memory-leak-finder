@@ -3,7 +3,6 @@ import type { TestContext } from '../types.ts'
 export const skip = 1
 
 export const setup = async ({ ActivityBar, Editor, Explorer, SourceControl, Workspace }: TestContext): Promise<void> => {
-  // @ts-ignore
   // await SideBar.hideSecondary()
   await Workspace.setFiles([
     {

@@ -1,7 +1,7 @@
 import { JSDOM } from 'jsdom'
 
 const dom = new JSDOM(`<!DOCTYPE html><html><body></body></html>`)
-// @ts-ignore
+// @ts-expect-error
 globalThis.window = dom.window
 globalThis.document = dom.window.document
 

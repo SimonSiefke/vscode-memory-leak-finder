@@ -15,7 +15,7 @@ export const toHaveValue = (locator: any, { value }: { value: any }) => {
   if (!element) {
     return `expected selector ${locatorString} to have value "${value}" element was not found`
   }
-  // @ts-ignore
+  // @ts-expect-error
   return `expected selector ${locatorString} to have text "${value}" but was "${element.value}"`
 }
 

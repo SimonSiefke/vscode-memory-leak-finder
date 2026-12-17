@@ -5,7 +5,7 @@ const mockFetch = jest.fn()
 jest.unstable_mockModule('node:http', () => ({}))
 jest.unstable_mockModule('node:https', () => ({}))
 
-// @ts-ignore
+// @ts-expect-error
 globalThis.fetch = mockFetch
 
 const { getJson } = await import('../src/parts/GetJson/GetJson.ts')
@@ -17,11 +17,11 @@ beforeEach(() => {
 test('getJson fetches and returns JSON data', async () => {
   const mockData = { name: 'test', value: 123 }
   const mockResponse = {
-    // @ts-ignore
+    // @ts-expect-error
     json: jest.fn().mockResolvedValue(mockData),
     ok: true,
   }
-  // @ts-ignore
+  // @ts-expect-error
   mockFetch.mockResolvedValue(mockResponse)
 
   const result = await getJson('https://example.com/api/data')
@@ -41,14 +41,14 @@ test('getJson throws error when response is not ok', async () => {
     status: 404,
     statusText: 'Not Found',
   }
-  // @ts-ignore
+  // @ts-expect-error
   mockFetch.mockResolvedValue(mockResponse)
 
   await expect(getJson('https://example.com/api/data')).rejects.toThrow('HTTP 404: Not Found')
 })
 
 test('getJson handles timeout', async () => {
-  // @ts-ignore
+  // @ts-expect-error
   mockFetch.mockRejectedValue(new Error('The operation was aborted'))
 
   await expect(getJson('https://example.com/api/data')).rejects.toThrow()

@@ -37,7 +37,6 @@ export const setup = async ({ ChatEditor, Editor, SideBar, SimpleBrowser, Worksp
   await SideBar.hide()
   await ChatEditor.open()
   await Editor.splitRight()
-  // @ts-ignore
   await SimpleBrowser.createWorkspaceFileServer({
     id: testId,
     port: 3001,
@@ -47,7 +46,6 @@ export const setup = async ({ ChatEditor, Editor, SideBar, SimpleBrowser, Worksp
     url: testUrl,
   })
   // TODO
-  // @ts-ignore
   // await Editor.closeOthers()
   await SimpleBrowser.shouldHaveText({
     selector: 'h1',

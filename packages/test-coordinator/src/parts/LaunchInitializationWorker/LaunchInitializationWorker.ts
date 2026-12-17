@@ -14,7 +14,7 @@ export const launchInitializationWorker = async () => {
     await rpc.invoke('Launch.exit')
     await originalDispose()
   }
-  // @ts-ignore
+  // @ts-expect-error
   rpc.dispose = dispose
   return rpc
 }

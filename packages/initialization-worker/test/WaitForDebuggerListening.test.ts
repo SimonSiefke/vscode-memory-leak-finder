@@ -15,9 +15,8 @@ jest.unstable_mockModule('../src/parts/NodeVersion/NodeVersion.ts', () => {
 const WaitForDebuggerListening = await import('../src/parts/WaitForDebuggerListening/WaitForDebuggerListening.ts')
 
 test('waitForDebuggerListening - error - address already in use', async () => {
-  // @ts-ignore
   const stream = new EventEmitter()
-  // @ts-ignore
+  // @ts-expect-error
   stream.setEncoding = () => {}
 
   setTimeout(() => {
@@ -29,9 +28,8 @@ test('waitForDebuggerListening - error - address already in use', async () => {
 })
 
 test('waitForDebuggerListening - error - yarn not installed', async () => {
-  // @ts-ignore
   const stream = new EventEmitter()
-  // @ts-ignore
+  // @ts-expect-error
   stream.setEncoding = () => {}
 
   setTimeout(() => {

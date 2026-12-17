@@ -2,7 +2,7 @@ import type { CreateParams } from '../CreateParams/CreateParams.ts'
 import * as QuickPick from '../QuickPick/QuickPick.ts'
 import * as WellKnownCommands from '../WellKnownCommands/WellKnownCommands.ts'
 
-// @ts-ignore
+// @ts-expect-error
 export const create = ({ browserRpc, electronApp, expect, ideVersion, page, platform, sessionRpc, VError }: CreateParams) => {
   return {
     async show() {

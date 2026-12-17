@@ -60,7 +60,6 @@ export const createConnection = async (wsUrl: string, { connectionTimeoutMs = 0,
       set onmessage(listener: Dynamic) {
         const handleMessage = (event: Dynamic) => {
           const parsed = JSON.parse(event.data)
-          // @ts-ignore
           listener(parsed)
         }
         webSocket.onmessage = handleMessage

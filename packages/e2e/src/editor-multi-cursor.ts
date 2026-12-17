@@ -17,9 +17,7 @@ c`,
 }
 
 export const run = async ({ Editor }: TestContext): Promise<void> => {
-  // @ts-ignore
   await Editor.addCursorBelow()
-  // @ts-ignore
   await Editor.addCursorBelow()
   await Editor.type('1')
   await Editor.shouldHaveText(`1a

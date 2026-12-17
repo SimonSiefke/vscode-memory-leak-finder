@@ -54,7 +54,6 @@ export const generateApiTypes = async (): Promise<void> => {
       }
 
       if (!found) {
-        // @ts-ignore
         console.warn(`Warning: Could not find file for ${partName}, adding as 'any' type`)
         apiProperties.push(`${partName}: any`)
         continue
@@ -74,7 +73,7 @@ export const generateApiTypes = async (): Promise<void> => {
           apiProperties.push(`${partName}: any`)
         }
       } catch (error) {
-        // @ts-ignore
+        // @ts-expect-error
         console.warn(`Warning: Could not process ${partFile}:`, error.message)
         // Still add it to the API as 'any' type
         apiProperties.push(`${partName}: any`)

@@ -20,7 +20,7 @@ test('execute', async () => {
   }
   await ExpectPageToBeMinimized.toBeMinimized(page)
   expect(page.electronRpc.invoke).toHaveBeenCalledTimes(1)
-  // @ts-ignore
+  // @ts-expect-error
   expect(page.electronRpc.invoke).toHaveBeenCalledWith('Runtime.callFunctionOn', {
     arguments: [
       {
