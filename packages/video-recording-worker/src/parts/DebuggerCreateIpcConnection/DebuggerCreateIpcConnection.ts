@@ -5,9 +5,7 @@ import * as WaitForWebsocketToBeOpen from '../WaitForWebSocketToBeOpen/WaitForWe
 
 export const createConnection = async (wsUrl: string): Promise<any> => {
   try {
-    // @ts-ignore
     const webSocket = new WebSocket(wsUrl)
-    // @ts-ignore
     await WaitForWebsocketToBeOpen.waitForWebSocketToBeOpen(webSocket)
     const ipc = {
       get onmessage() {
@@ -16,7 +14,7 @@ export const createConnection = async (wsUrl: string): Promise<any> => {
       set onmessage(listener) {
         const handleMessage = (event: any) => {
           const parsed = JSON.parse(event.data)
-          // @ts-ignore
+          // @ts-expect-error
           listener(parsed)
         }
         webSocket.onmessage = handleMessage

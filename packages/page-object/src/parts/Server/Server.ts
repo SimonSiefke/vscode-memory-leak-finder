@@ -20,7 +20,7 @@ export const create = ({ VError }: CreateParams) => {
 
         const { promise, resolve } = Promise.withResolvers<Error | undefined>()
 
-        // @ts-ignore
+        // @ts-expect-error
         mockServer.listen(port, (error) => resolve(error))
 
         const error = await promise
@@ -29,7 +29,7 @@ export const create = ({ VError }: CreateParams) => {
         }
         const address = mockServer.address()
 
-        // @ts-ignore
+        // @ts-expect-error
         const actualPort = address?.port || port
         const serverUrl = `http://localhost:${actualPort}`
 

@@ -1,4 +1,4 @@
-// @ts-ignore
+// @ts-expect-error
 import * as Callback from '../Callback/Callback.js'
 import * as JsonRpcVersion from '../JsonRpcVersion/JsonRpcVersion.js'
 

@@ -1,7 +1,7 @@
 import type { Session } from '../Session/Session.ts'
 import * as GetArrayNameMap from '../GetArrayNameMap/GetArrayNameMap.ts'
 
-// @ts-ignore
+// @ts-expect-error
 const getAllScopes = async (session: Session, objectGroup: string) => {
   // const scopes = await GetAllScopePropertiesInternal.getAllScopePropertiesInternal(session, objectGroup, functionObjectIds)
   // const firstObjectId = scopes[0].objectId
@@ -22,7 +22,7 @@ export const getArrays = async (session: Session, objectGroup: string) => {
   //   prototypeObjectId: prototypeDescriptor.objectId,
   //   objectGroup,
   // })
-  // @ts-ignore
+  // @ts-expect-error
   const nameMap = await GetArrayNameMap.getArrayNameMap(session, objectGroup)
   // const functionObjectIds = await GetAllFunctions.getAllFunctions(session, objectGroup)
   // functionObjectIds.length = 42 // TODO

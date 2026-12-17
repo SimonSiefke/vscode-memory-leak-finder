@@ -1,27 +1,9 @@
 {
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "lib": ["esnext"],
-    "target": "esnext",
-    "module": "NodeNext",
-    "types": ["node"],
-    "moduleResolution": "NodeNext",
-    "isolatedModules": true,
-    "strict": true,
-    "strictNullChecks": true,
-    "noImplicitAny": true,
-    "skipLibCheck": true,
-    "noEmit": true,
-    "allowSyntheticDefaultImports": true,
-    "assumeChangesOnlyAffectDirectDependencies": true,
-    "resolveJsonModule": true,
-    "rootDir": ".",
-    "forceConsistentCasingInFileNames": true,
-    "noImplicitReturns": true,
-    "noUnusedLocals": true,
-    "composite": true,
     "esModuleInterop": true,
-    "allowImportingTsExtensions": true,
-    "noUnusedParameters": true
+    "noUnusedParameters": true,
+    "exactOptionalPropertyTypes": false
   },
   "include": ["helpers", "src", "test", "types.d.ts"]
 }

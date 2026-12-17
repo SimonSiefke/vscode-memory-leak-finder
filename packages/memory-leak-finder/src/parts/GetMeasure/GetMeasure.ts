@@ -7,9 +7,9 @@ interface Measure {
 export const getMeasure = (MemoryLeakFinder: Dynamic, measureId: string): Measure => {
   const camelCaseId = CamelCase.camelCase(measureId)
   for (const measure of Object.values(MemoryLeakFinder.Measures)) {
-    // @ts-ignore
+    // @ts-expect-error
     if (measure.id === camelCaseId) {
-      // @ts-ignore
+      // @ts-expect-error
       return measure
     }
   }

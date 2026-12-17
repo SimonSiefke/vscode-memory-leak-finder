@@ -13,7 +13,6 @@ export const deduplicateEventListeners = (eventListeners: Dynamic) => {
   for (const [key, value] of Object.entries(eventListenerMap)) {
     const count = countMap[key]
     deduplicated.push({
-      // @ts-ignore
       ...(value as Dynamic),
       count,
     })

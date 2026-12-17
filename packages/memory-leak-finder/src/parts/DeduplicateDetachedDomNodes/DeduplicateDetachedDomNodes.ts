@@ -16,7 +16,7 @@ export const deduplicatedDetachedDomNodes = (detachedDomNodes: Dynamic) => {
   const deduplicated: Dynamic[] = []
   for (const [key, value] of Object.entries(detachedDomNodeMap)) {
     const count = countMap[key]
-    // @ts-ignore
+    // @ts-expect-error
     const { objectId, subtype, type, ...rest } = /** @type {unknown} */ value
     deduplicated.push({
       ...rest,

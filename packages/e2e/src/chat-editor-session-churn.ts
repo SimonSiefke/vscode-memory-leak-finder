@@ -22,12 +22,9 @@ export const run = async ({ ChatEditor }: TestContext): Promise<void> => {
   await ChatEditor.scrollToBottom()
   await ChatEditor.setMode('Edit')
   await ChatEditor.setMode('Ask')
-  // @ts-ignore
   await ChatEditor.addAllProblemsAsContext()
   await ChatEditor.clearContext('All Problems')
-  // @ts-ignore
   await ChatEditor.moveToSideBar()
-  // @ts-ignore
   await ChatEditor.moveToEditor()
   await ChatEditor.clearAll()
   await ChatEditor.sendMessage({

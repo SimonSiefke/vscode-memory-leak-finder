@@ -6,13 +6,10 @@ export const setup = async ({ ActivityBar, Editor, Panel, SideBar }: TestContext
   await Editor.closeAll()
   await SideBar.hide()
   await Panel.hide()
-  // @ts-ignore
   await ActivityBar.resetViewLocations()
 }
 
 export const run = async ({ ActivityBar }: TestContext): Promise<void> => {
-  // @ts-ignore
   await ActivityBar.moveSearchToPanel()
-  // @ts-ignore
   await ActivityBar.resetViewLocations()
 }

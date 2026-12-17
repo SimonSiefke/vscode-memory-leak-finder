@@ -23,7 +23,7 @@ export const start = async (session: Session, objectGroup: Dynamic, scriptHandle
 export const stop = async (session: Session, objectGroup: Dynamic, scriptHandler: IScriptHandler) => {
   await scriptHandler.stop(session)
   const result = await GetNamedFunctionCount.getNamedFunctionCount(session, objectGroup, scriptHandler.scriptMap, includeSourceMap)
-  // @ts-ignore
+  // @ts-expect-error
   result.scriptMap = scriptHandler.scriptMap
   return result
 }

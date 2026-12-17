@@ -20,7 +20,6 @@ export const setup = async ({ Editor, Explorer, Workspace }: TestContext): Promi
 }
 
 export const run = async ({ Editor, Hover }: TestContext): Promise<void> => {
-  // @ts-ignore
   await Editor.hover(/The h1 element represents a section heading/)
   await Hover.hide()
 }

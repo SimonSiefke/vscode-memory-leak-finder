@@ -4,7 +4,6 @@ import { getUniqueLocationMap } from '../GetUniqueLocationMap/GetUniqueLocationM
 import { prepareHeapSnapshot } from '../PrepareHeapSnapshot/PrepareHeapSnapshot.ts'
 
 const prepareFunctions = async (path: string): Promise<any> => {
-  // @ts-ignore minimal typing for migration
   const snapshot: any = await prepareHeapSnapshot(path, {})
   const { columnOffset, itemsPerLocation, lineOffset, scriptIdOffset } = getLocationFieldOffsets(snapshot.meta.location_fields)
   const map = getUniqueLocationMap(snapshot.locations, itemsPerLocation, scriptIdOffset, lineOffset, columnOffset)

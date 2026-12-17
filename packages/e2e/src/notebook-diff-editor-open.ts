@@ -205,7 +205,6 @@ export const setup = async ({ Editor, Explorer, Workspace }: TestContext): Promi
 }
 
 export const run = async ({ DiffEditor, Editor }: TestContext): Promise<void> => {
-  // @ts-ignore
   await DiffEditor.open({
     cell1Content: 'a',
     cell2Content: 'aa',

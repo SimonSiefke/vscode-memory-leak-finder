@@ -22,7 +22,6 @@ export const run = async ({ ContextMenu, Explorer, Search }: TestContext): Promi
   await Explorer.focus()
   await Explorer.openContextMenu('folder')
   await ContextMenu.select('Find in Folder...')
-  // @ts-ignore
   await Search.shouldBeVisible()
   await Explorer.focus()
 }

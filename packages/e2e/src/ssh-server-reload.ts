@@ -11,12 +11,10 @@ export const setup = async ({ Electron, Extensions, SshServer, Workbench }: Test
     name: 'Remote - SSH',
   })
   const connection = await SshServer.launch()
-  // @ts-ignore
   await Workbench.connectToSsh(connection)
 }
 
 export const run = async ({ Workbench }: TestContext): Promise<void> => {
-  // @ts-ignore
   await Workbench.reload()
 }
 

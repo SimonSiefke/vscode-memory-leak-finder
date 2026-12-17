@@ -147,7 +147,7 @@ test('initialStart - watch mode - show details', async () => {
     watch: true,
     workers: false,
   }
-  // @ts-ignore
+  // @ts-expect-error
   WatchUsage.print.mockImplementation(async () => 'watch usage')
   await InitialStart.initialStart(options)
   expect(SpecialStdin.start).toHaveBeenCalledTimes(1)

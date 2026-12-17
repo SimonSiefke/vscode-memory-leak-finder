@@ -110,7 +110,6 @@ export const create = ({ expect, ideVersion, page, platform, VError }: CreatePar
         for (let i = 0; i < count; i++) {
           const text = await commandElements.nth(i).textContent()
           if (text) {
-            // @ts-ignore
             commands.push(text)
           }
         }

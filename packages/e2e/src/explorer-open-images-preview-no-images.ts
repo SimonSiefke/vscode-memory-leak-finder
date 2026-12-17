@@ -20,7 +20,6 @@ export const setup = async ({ Editor, Explorer, Workspace }: TestContext): Promi
 
 export const run = async ({ Explorer, Notification, ImagesPreview }: TestContext): Promise<void> => {
   await Explorer.focus()
-  // @ts-ignore
   await ImagesPreview.open('folder')
   await Notification.shouldHaveItem('No images found in this folder')
   await Notification.closeAll()

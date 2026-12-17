@@ -10,7 +10,6 @@ export const setRpc = (rpc: any): void => {
 }
 
 const send = (message: any): void => {
-  // @ts-ignore
   state.rpc.send(message)
 }
 

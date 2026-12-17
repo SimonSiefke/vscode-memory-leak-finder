@@ -181,7 +181,6 @@ export const setup = async ({ DiffEditor, Editor, Explorer, QuickPick, SideBar, 
   await Explorer.shouldHaveItem('InputHandler.test.modified.ts')
   await SideBar.hide()
 
-  // @ts-ignore
   await DiffEditor.open({
     file1: 'InputHandler.test.ts',
     file1Content: '',

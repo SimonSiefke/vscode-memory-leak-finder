@@ -34,7 +34,7 @@ export const run = async (platform: string, arch: string, argv: readonly string[
     buildVscodeMinified: options.buildVscodeMinified,
     checkLeaks: options.checkLeaks,
     color: options.color,
-    // @ts-ignore
+    // @ts-expect-error
     commit: options.commit,
     continueValue: options.continueValue,
     cwd: options.cwd,
