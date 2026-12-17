@@ -21,7 +21,7 @@ export const evaluate = async (rpc, { awaitPromise = false, expression, replMode
     )
     return result
   } catch (error) {
-    if (error && error.message === 'uniqueContextId not found') {
+    if (error && typeof error === 'object' && 'message' in error && error.message === 'uniqueContextId not found') {
       throw new ExpectError(`Please wait for window to be loaded before evaluating, e.g. await expect(window).toBeLoaded()`)
     }
     throw error

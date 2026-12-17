@@ -1,7 +1,7 @@
 import * as ExpectLocatorIndex from '../ExpectLocatorIndex/ExpectLocatorIndex.ts'
 import * as RegisterPrototype from '../RegisterPrototype/RegisterPrototype.ts'
 
-function ExpectLocator(args) {
+function ExpectLocator(this: { context: unknown }, args) {
   this.context = args
 }
 
