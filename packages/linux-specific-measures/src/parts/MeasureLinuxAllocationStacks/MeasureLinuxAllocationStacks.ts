@@ -1,6 +1,7 @@
 import { spawn, type ChildProcess } from 'node:child_process'
 import { setTimeout } from 'node:timers/promises'
 import type { Dynamic } from '../Types/Types.ts'
+import { getErrorMessage } from '../GetErrorMessage/GetErrorMessage.ts'
 
 export interface StackRow {
   readonly bytes: number
@@ -142,7 +143,7 @@ export const start = async (state: State) => {
     try {
       consume(state, chunk)
     } catch (error) {
-      state.error = error.message
+      state.error = getErrorMessage(error)
       child.kill('SIGTERM')
     }
   })

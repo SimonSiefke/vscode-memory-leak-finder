@@ -13,7 +13,7 @@ const getPort = async (): Promise<number> => {
       await once(server, 'listening')
       return port
     } catch (error) {
-      if (error.code !== 'EADDRINUSE') throw error
+      if (!(error instanceof Error && 'code' in error && error.code === 'EADDRINUSE')) throw error
     } finally {
       if (server.listening) await new Promise<void>((resolve) => server.close(() => resolve()))
     }

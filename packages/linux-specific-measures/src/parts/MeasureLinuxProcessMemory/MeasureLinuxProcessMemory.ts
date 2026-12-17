@@ -1,4 +1,6 @@
 import { readFile, readdir } from 'node:fs/promises'
+import { getErrorCode } from '../GetErrorCode/GetErrorCode.ts'
+import { getErrorMessage } from '../GetErrorMessage/GetErrorMessage.ts'
 
 export interface Identity {
   readonly pid: number
@@ -69,7 +71,8 @@ export const capture = async (rootPid: number, procRoot = '/proc'): Promise<Snap
     try {
       rows.push(await identity(Number(entry)))
     } catch (error) {
-      if (error.code !== 'ENOENT' && error.code !== 'ESRCH') throw error
+      const code = getErrorCode(error)
+      if (code !== 'ENOENT' && code !== 'ESRCH') throw error
     }
   }
   const processes: MemoryRow[] = []
@@ -81,7 +84,7 @@ export const capture = async (rootPid: number, procRoot = '/proc'): Promise<Snap
       processes.push({ ...row, ...memory })
     } catch (error) {
       // An inaccessible or exiting descendant makes this a partial snapshot.
-      errors.push({ pid: row.pid, message: error.message })
+      errors.push({ pid: row.pid, message: getErrorMessage(error) })
     }
   }
   const rootAfter = await identity(rootPid)

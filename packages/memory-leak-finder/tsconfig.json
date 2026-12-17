@@ -1,8 +1,7 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "types": ["node", "babel__code-frame"],
-    "useUnknownInCatchVariables": false
+    "types": ["node", "babel__code-frame"]
   },
   "include": ["src", "test"]
 }
