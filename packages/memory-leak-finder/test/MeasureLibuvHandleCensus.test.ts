@@ -208,6 +208,9 @@ const [expression, directory] = process.argv.slice(1)
 const session = new Session()
 session.connect()
 const snapshot = async () => (await session.post('Runtime.evaluate', { expression, returnByValue: true })).result.value
+// Node creates its single uv timer handle lazily on the first JS timer. Some Node versions schedule one
+// while closing the server, so create it up front to keep it out of the deltas.
+await new Promise((resolve) => setTimeout(resolve, 0))
 const before = await snapshot()
 const server = createServer()
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
