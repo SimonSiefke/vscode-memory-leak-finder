@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
 import { rename } from 'node:fs/promises'
 import { join } from 'node:path'
+import type { Rpc } from '@lvce-editor/rpc'
 import * as Assert from '../Assert/Assert.ts'
 import * as VideoRecordingWorker from '../LaunchVideoRecordingWorker/LaunchVideoRecordingWorker.ts'
 import * as Root from '../Root/Root.ts'
@@ -22,11 +23,11 @@ export const start = async (
   return rpc
 }
 
-export const addChapter = (rpc, name, time) => {
+export const addChapter = (rpc: Rpc, name: string, time: number) => {
   return rpc.invoke('VideoRecording.addChapter', name, time)
 }
 
-export const finalize = async (rpc, archiveName?: string) => {
+export const finalize = async (rpc: Rpc, archiveName?: string): Promise<void> => {
   await rpc.invoke('VideoRecording.finalize')
   if (archiveName) {
     const directory = join(Root.root, '.vscode-videos')
