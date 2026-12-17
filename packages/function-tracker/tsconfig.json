@@ -1,13 +1,9 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "checkJs": false,
     "types": ["node", "jest"],
-    "strict": false,
     "strictNullChecks": true,
-    "noImplicitAny": false,
-    "useUnknownInCatchVariables": false,
-    "exactOptionalPropertyTypes": false
+    "noImplicitAny": false
   },
   "include": ["src", "test", "playground"]
 }

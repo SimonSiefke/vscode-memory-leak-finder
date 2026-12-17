@@ -1,7 +1,7 @@
 import * as ExpectElectronAppIndex from '../ExpectElectronAppIndex/ExpectElectronAppIndex.ts'
 import * as RegisterPrototype from '../RegisterPrototype/RegisterPrototype.ts'
 
-function ExpectElectronApp(args) {
+function ExpectElectronApp(this: { context: unknown }, args) {
   this.context = args
 }
 

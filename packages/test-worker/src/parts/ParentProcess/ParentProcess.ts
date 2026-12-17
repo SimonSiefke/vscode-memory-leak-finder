@@ -8,16 +8,3 @@ const state = {
 export const setRpc = (rpc: any): void => {
   state.rpc = rpc
 }
-
-const send = (message: any): void => {
-  state.rpc.send(message)
-}
-
-const dispose = (): void => {
-  if (!state.rpc) {
-    return
-  }
-
-  state.rpc.dispose()
-  state.rpc = undefined
-}

@@ -3,7 +3,7 @@ import * as FunctionExpectElectronWindowTitle from '../FunctionExpectElectronWin
 
 export const toHaveBounds = async (page, x, y, width, height) => {
   // TODO pass expected bounds as arguments
-  const title = await DevtoolsProtocolRuntime.callFunctionOn(page.electronRpc, {
+  await DevtoolsProtocolRuntime.callFunctionOn(page.electronRpc, {
     arguments: [
       {
         value: page.targetId,
