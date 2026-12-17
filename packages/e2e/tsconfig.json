@@ -2,8 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "esModuleInterop": true,
-    "noUnusedParameters": true,
-    "exactOptionalPropertyTypes": false
+    "noUnusedParameters": true
   },
   "include": ["helpers", "src", "test", "types.d.ts"]
 }
