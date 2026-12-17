@@ -30,7 +30,6 @@ jobs:
           path: |
             **/node_modules
             **/.vscode-test
-            **/.vscode-user-data-dir
             **/.vscode-ffmpeg
             **/.vscode-resolve-source-map-cache
           key: ${{ runner.os }}-cacheNodeModules-${{ steps.nodeModulesCacheKey.outputs.value }}
@@ -182,7 +181,6 @@ jobs:
           path: |
             **/node_modules
             **/.vscode-test
-            **/.vscode-user-data-dir
             **/.vscode-ffmpeg
             **/.vscode-resolve-source-map-cache
           key: ${{ runner.os }}-cacheNodeModules-${{ steps.nodeModulesCacheKey.outputs.value }}
