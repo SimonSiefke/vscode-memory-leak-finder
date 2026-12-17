@@ -2,14 +2,12 @@
   "name": "@vscode-memory-leak-finder/function-tracker",
   "version": "0.0.0-dev",
   "description": "Function call tracking for VS Code performance analysis",
-  "main": "src/index.ts",
+  "main": "src/main.ts",
   "type": "module",
   "scripts": {
     "build": "tsc",
     "test": "node --unhandled-rejections=warn --experimental-vm-modules ../../node_modules/jest/bin/jest.js --detectOpenHandles --forceExit",
-    "test:watch": "node --unhandled-rejections=warn --experimental-vm-modules ../../node_modules/jest/bin/jest.js --watch",
-    "track": "node src/devtools-injector.js",
-    "transform": "node src/transform-script.js"
+    "test:watch": "node --unhandled-rejections=warn --experimental-vm-modules ../../node_modules/jest/bin/jest.js --watch"
   },
   "dependencies": {
     "@babel/core": "^7.29.13",

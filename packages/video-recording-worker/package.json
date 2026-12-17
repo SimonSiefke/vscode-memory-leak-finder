@@ -3,7 +3,7 @@
   "version": "0.0.0-dev",
   "license": "MIT",
   "type": "module",
-  "main": "src/main.js",
+  "main": "src/main.ts",
   "bin": {
     "video-recording-worker": "bin/video-recording-worker.js"
   },

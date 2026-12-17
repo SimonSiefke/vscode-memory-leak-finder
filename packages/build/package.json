@@ -13,7 +13,7 @@
     "analyze-ipc-messages-from-start": "node src/analyzeIpcMessagesFromStart.ts",
     "analyze-ipc-codec-cost": "node src/analyzeIpcCodecCost.ts",
     "compare-ipc-codec-cost": "node src/compareIpcCodecCost.ts",
-    "generate-api-types": "node src/generate-api-types.ts",
+    "generate-api-types": "node src/cli.ts",
     "measure-local-vscode-comparison": "node src/measureLocalVscodeComparison.ts",
     "measure-ipc-codec-cost": "node src/measureIpcCodecCost.ts",
     "measure-codex-webview-load-time": "node src/measureCodexWebviewLoadTime.ts",
