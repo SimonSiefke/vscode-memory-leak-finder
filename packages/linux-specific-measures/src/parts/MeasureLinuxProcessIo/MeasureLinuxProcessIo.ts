@@ -1,6 +1,8 @@
 import { readFile, readdir } from 'node:fs/promises'
 import type { Identity } from '../MeasureLinuxProcessMemory/MeasureLinuxProcessMemory.ts'
 import { parseStat, selectTree } from '../MeasureLinuxProcessMemory/MeasureLinuxProcessMemory.ts'
+import { getErrorCode } from '../GetErrorCode/GetErrorCode.ts'
+import { getErrorMessage } from '../GetErrorMessage/GetErrorMessage.ts'
 
 export interface IoCounters {
   /** Bytes passed to read-like syscalls, including pipes, sockets and page-cache hits. */
@@ -114,7 +116,8 @@ export const capture = async (rootPid: number, procRoot = '/proc'): Promise<Snap
     try {
       rows.push(await identity(Number(entry)))
     } catch (error) {
-      if (error.code !== 'ENOENT' && error.code !== 'ESRCH') throw error
+      const code = getErrorCode(error)
+      if (code !== 'ENOENT' && code !== 'ESRCH') throw error
     }
   }
   const processes: IoRow[] = []
@@ -126,7 +129,7 @@ export const capture = async (rootPid: number, procRoot = '/proc'): Promise<Snap
     } catch (error) {
       // A descendant that exited mid-snapshot has no counters left; an inaccessible one (EACCES) is a real gap.
       if (!(await sameProcess(row))) continue
-      errors.push({ pid: row.pid, code: error.code ?? 'EINVAL', message: error.message })
+      errors.push({ pid: row.pid, code: getErrorCode(error) ?? 'EINVAL', message: getErrorMessage(error) })
       continue
     }
     if (await sameProcess(row)) processes.push({ ...row, io })

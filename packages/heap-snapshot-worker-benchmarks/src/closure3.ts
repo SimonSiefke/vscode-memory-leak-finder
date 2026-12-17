@@ -21,7 +21,7 @@ const testOptimized = async () => {
     await mkdir(dirname(resultPath), { recursive: true })
     await writeFile(resultPath, JSON.stringify(values, null, 2) + '\n')
   } catch (error) {
-    console.error('Error:', error.message)
+    console.error('Error:', error instanceof Error ? error.message : String(error))
   }
 }
 
@@ -29,7 +29,7 @@ const main = async () => {
   try {
     await testOptimized()
   } catch (error) {
-    console.error('Test failed:', error.message)
+    console.error('Test failed:', error instanceof Error ? error.message : String(error))
     process.exit(1)
   }
 }

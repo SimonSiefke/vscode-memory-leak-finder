@@ -1,7 +1,8 @@
 import { constants } from 'node:fs'
 import { open, readFile, readdir, realpath, writeFile } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
-import type { Dynamic } from '../Types/Types.ts'
+import { getErrorCode } from '../GetErrorCode/GetErrorCode.ts'
+import { getErrorMessage } from '../GetErrorMessage/GetErrorMessage.ts'
 import { parseStat, selectTree, type Identity } from '../MeasureLinuxProcessMemory/MeasureLinuxProcessMemory.ts'
 
 export interface ProcessPeak extends Identity {
@@ -49,8 +50,14 @@ export interface State {
   cgroup: CgroupStart | null
 }
 
-const isGone = (error: Dynamic) => error.code === 'ENOENT' || error.code === 'ESRCH'
-const isDenied = (error: Dynamic) => error.code === 'EACCES' || error.code === 'EPERM' || error.code === 'EROFS'
+const isGone = (error: unknown) => {
+  const code = getErrorCode(error)
+  return code === 'ENOENT' || code === 'ESRCH'
+}
+const isDenied = (error: unknown) => {
+  const code = getErrorCode(error)
+  return code === 'EACCES' || code === 'EPERM' || code === 'EROFS'
+}
 
 export const parseStatus = (raw: string) => {
   const value = (key: string) => {
@@ -97,7 +104,7 @@ const captureProcesses = async <T extends ProcessPeak>(
       processes.push(result)
     } catch (error) {
       // A process that exits mid-capture is treated like one absent from the snapshot.
-      if (!isGone(error)) errors.push({ pid: row.pid, message: error.message })
+      if (!isGone(error)) errors.push({ pid: row.pid, message: getErrorMessage(error) })
     }
   }
   const rootAfter = await identity(rootPid)
@@ -173,7 +180,7 @@ export const startCgroup = async (state: State): Promise<CgroupStart> => {
       file = await ops.openPeak(peakPath, false)
     }
   } catch (error) {
-    if (error.code !== 'ENOENT') throw error
+    if (getErrorCode(error) !== 'ENOENT') throw error
     const unavailable = { path, available: false, error: 'memory.peak is unavailable', resettable: false }
     return { ...unavailable, lifetimePeakChargedBytesAtStart: null, currentBytesAtStart: null }
   }
@@ -184,7 +191,7 @@ export const startCgroup = async (state: State): Promise<CgroupStart> => {
       // The reset is per descriptor, so this one descriptor stays open until stop.
       await file.reset()
     } catch (error) {
-      if (!isDenied(error) && error.code !== 'EINVAL') throw error
+      if (!isDenied(error) && getErrorCode(error) !== 'EINVAL') throw error
       resettable = false
     }
   }

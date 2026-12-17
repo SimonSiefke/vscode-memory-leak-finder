@@ -55,7 +55,7 @@ export const collect = (realm: any): Snapshot => {
       raw = JSON.parse(raw)
     }
   } catch (error) {
-    return { available: false, reason: String(error && error.message !== undefined ? error.message : error) }
+    return { available: false, reason: error instanceof Error ? error.message : String(error) }
   } finally {
     if (canExcludeNetwork) {
       report.excludeNetwork = previousExcludeNetwork

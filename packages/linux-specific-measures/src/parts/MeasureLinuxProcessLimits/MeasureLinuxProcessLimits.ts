@@ -1,5 +1,6 @@
 import { readFile, readdir, readlink } from 'node:fs/promises'
 import { parseStat, selectTree, type Identity } from '../MeasureLinuxProcessMemory/MeasureLinuxProcessMemory.ts'
+import { getErrorMessage } from '../GetErrorMessage/GetErrorMessage.ts'
 
 export interface LimitsRow extends Identity {
   readonly threads: number
@@ -110,13 +111,13 @@ export const capture = async (rootPid: number, procRoot = '/proc'): Promise<Snap
       } catch (error) {
         // Keep the thread and address-space data, but mark the inotify counts as unknown.
         inotify = { inotifyInstances: null, inotifyWatches: null }
-        errors.push({ pid: row.pid, message: `inotify: ${error.message}` })
+        errors.push({ pid: row.pid, message: `inotify: ${getErrorMessage(error)}` })
       }
       const after = await identity(row.pid)
       if (after.startTime !== row.startTime) throw new Error('PID identity changed during snapshot')
       processes.push({ ...row, ...status, ...inotify })
     } catch (error) {
-      errors.push({ pid: row.pid, message: error.message })
+      errors.push({ pid: row.pid, message: getErrorMessage(error) })
     }
   }
   const rootAfter = await identity(rootPid)
