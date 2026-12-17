@@ -1,8 +1,4 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": {
-    "checkJs": false,
-    "useUnknownInCatchVariables": false
-  },
   "include": ["src"]
 }

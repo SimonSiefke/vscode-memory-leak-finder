@@ -1,5 +1,6 @@
 import { readFile, realpath, stat } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
+import { getErrorCode } from '../GetErrorCode/GetErrorCode.ts'
 
 interface State {
   readonly path: string
@@ -43,7 +44,7 @@ export const capture = async (state: State) => {
   try {
     swapBytes = parseBytes(await readFile(join(path, 'memory.swap.current'), 'utf8'))
   } catch (error) {
-    if (error.code !== 'ENOENT') throw error
+    if (getErrorCode(error) !== 'ENOENT') throw error
   }
   const after = await stat(path, { bigint: true })
   if (identity.ino !== after.ino || identity.dev !== after.dev) throw new Error('Cgroup changed during capture')

@@ -1,5 +1,4 @@
 import { test, expect } from '@jest/globals'
-import * as HeapSnapshotParsingState from '../src/parts/HeapSnapshotParsingState/HeapSnapshotParsingState.ts'
 import { createHeapSnapshotWriteStream } from '../src/parts/HeapSnapshotWriteStream/HeapSnapshotWriteStream.ts'
 
 test('parseFromStream - reproduces string parsing issue with multiple chunks', async () => {

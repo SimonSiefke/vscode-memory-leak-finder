@@ -64,7 +64,7 @@ const byId = async (session: Session, objectGroup: string, id: number) => {
   try {
     return await DevtoolsProtocolHeapProfiler.getObjectByHeapObjectId(session, { objectGroup, objectId: String(id) })
   } catch (error) {
-    if (!/object is not available|could not find object/i.test(error.message)) throw error
+    if (!/object is not available|could not find object/i.test(error instanceof Error ? error.message : String(error))) throw error
     return null
   }
 }
