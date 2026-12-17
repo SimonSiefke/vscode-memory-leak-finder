@@ -1,7 +1,4 @@
 {
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": {
-    "noImplicitAny": false
-  },
   "include": ["src", "test", "playground"]
 }
