@@ -1,6 +1,11 @@
 import { DevtoolsProtocolError } from '../DevtoolsProtocolError/DevtoolsProtocolError.js'
 import * as ErrorCodes from '../ErrorCodes/ErrorCodes.js'
 
+/** @typedef {import('../DevtoolsRpc/DevtoolsRpc.js').DevtoolsRawResult} DevtoolsRawResult */
+
+/**
+ * @param {DevtoolsRawResult} rawResult
+ */
 const getErrorCode = (rawResult) => {
   if (rawResult && rawResult.error && rawResult.error.code && rawResult.error.code === -32000) {
     return ErrorCodes.E_DEVTOOLS_INTERNAL_ERROR
@@ -11,6 +16,10 @@ const getErrorCode = (rawResult) => {
   return ''
 }
 
+/**
+ * @param {DevtoolsRawResult} rawResult
+ * @returns {unknown}
+ */
 export const unwrapResult = (rawResult) => {
   if ('result' in rawResult) {
     rawResult = rawResult.result

@@ -1,16 +1,28 @@
 import * as DevtoolsCommandType from '../DevtoolsCommandType/DevtoolsCommandType.js'
 import { DevtoolsProtocolError } from '../DevtoolsProtocolError/DevtoolsProtocolError.js'
 
+/** @typedef {import('../DevtoolsRpc/DevtoolsRpc.js').DevtoolsRpc} DevtoolsRpc */
+/** @typedef {import('../DevtoolsRpc/DevtoolsRpc.js').DevtoolsSuccessResponse} DevtoolsSuccessResponse */
+
+/**
+ * @param {DevtoolsRpc} rpc
+ */
 export const enable = async (rpc) => {
   const rawResult = await rpc.invoke(DevtoolsCommandType.DebuggerEnable)
-  return rawResult.result.debuggerId
+  return /** @type {DevtoolsSuccessResponse} */ (rawResult).result.debuggerId
 }
 
+/**
+ * @param {DevtoolsRpc} rpc
+ */
 export const disable = async (rpc) => {
   const rawResult = await rpc.invoke(DevtoolsCommandType.DebuggerDisable)
   return rawResult
 }
 
+/**
+ * @param {DevtoolsRpc} rpc
+ */
 export const pause = async (rpc) => {
   const rawResult = await rpc.invoke(DevtoolsCommandType.DebuggerPause)
   if ('error' in rawResult) {
@@ -18,6 +30,9 @@ export const pause = async (rpc) => {
   }
 }
 
+/**
+ * @param {DevtoolsRpc} rpc
+ */
 export const resume = async (rpc) => {
   const rawResult = await rpc.invoke(DevtoolsCommandType.DebuggerResume)
   if ('error' in rawResult) {
@@ -25,6 +40,9 @@ export const resume = async (rpc) => {
   }
 }
 
+/**
+ * @param {DevtoolsRpc} rpc
+ */
 export const stepInto = async (rpc) => {
   const rawResult = await rpc.invoke(DevtoolsCommandType.DebuggerStepInto)
   if ('error' in rawResult) {
@@ -32,6 +50,9 @@ export const stepInto = async (rpc) => {
   }
 }
 
+/**
+ * @param {DevtoolsRpc} rpc
+ */
 export const stepOver = async (rpc) => {
   const rawResult = await rpc.invoke(DevtoolsCommandType.DebuggerStepOver)
   if ('error' in rawResult) {
@@ -39,6 +60,9 @@ export const stepOver = async (rpc) => {
   }
 }
 
+/**
+ * @param {DevtoolsRpc} rpc
+ */
 export const stepOut = async (rpc) => {
   const rawResult = await rpc.invoke(DevtoolsCommandType.DebuggerStepOut)
   if ('error' in rawResult) {
@@ -46,6 +70,10 @@ export const stepOut = async (rpc) => {
   }
 }
 
+/**
+ * @param {DevtoolsRpc} rpc
+ * @param {object} [options]
+ */
 export const setPauseOnExceptions = async (rpc, options) => {
   const rawResult = await rpc.invoke(DevtoolsCommandType.DebuggerSetPauseOnExceptions, options)
   if ('error' in rawResult) {
@@ -54,9 +82,8 @@ export const setPauseOnExceptions = async (rpc, options) => {
 }
 
 /**
- *
+ * @param {DevtoolsRpc} rpc
  * @param {{callFrameId:string, expression:string, generatePreview?:boolean, includeCommandLineAPI?:boolean}} params
- * @returns
  */
 export const evaluateOnCallFrame = async (rpc, params) => {
   const rawResult = await rpc.invoke(DevtoolsCommandType.DebuggerEvaluateOnCallFrame, params)

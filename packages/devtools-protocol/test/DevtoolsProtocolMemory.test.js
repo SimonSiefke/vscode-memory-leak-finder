@@ -1,12 +1,20 @@
 import { expect, test } from '@jest/globals'
 import * as DevtoolsProtocolMemory from '../src/parts/DevtoolsProtocolMemory/DevtoolsProtocolMemory.js'
 
+/** @typedef {import('../src/parts/DevtoolsRpc/DevtoolsRpc.js').DevtoolsResponse} DevtoolsResponse */
+
 const createSession = () => {
+  /** @type {[string, unknown][]} */
   const calls = []
   const session = {
+    /**
+     * @param {string} method
+     * @param {unknown} params
+     * @returns {Promise<DevtoolsResponse>}
+     */
     async invoke(method, params) {
       calls.push([method, params])
-      return {}
+      return { result: {} }
     },
   }
   return {
