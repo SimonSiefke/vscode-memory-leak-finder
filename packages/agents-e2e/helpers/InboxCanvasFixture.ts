@@ -63,11 +63,22 @@ export const canvasResources = (messages: Message[]): string[] => [
 
 const connect = async (fixtureDirectory: string, userData: string) => {
   const logRoot = join(userData, 'logs')
-  const logs = (await readdir(logRoot)).sort()
-  const logDirectory = join(logRoot, logs.at(-1)!, 'ahp')
+  let logDirectory = ''
+  // VS Code creates the session log directory and its ahp folder lazily, so the
+  // test may start before either exists. Treat a missing directory as not ready yet.
   await waitFor(
     'AHP log readiness',
-    () => readMessages(logDirectory),
+    async () => {
+      try {
+        const logs = (await readdir(logRoot)).sort()
+        if (logs.length === 0) return []
+        logDirectory = join(logRoot, logs.at(-1)!, 'ahp')
+        return await readMessages(logDirectory)
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') return []
+        throw error
+      }
+    },
     (messages) => messages.length > 0,
   )
 
