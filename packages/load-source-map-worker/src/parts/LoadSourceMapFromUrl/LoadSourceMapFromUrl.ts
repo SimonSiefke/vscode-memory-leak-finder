@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs'
-import { writeFile } from 'node:fs/promises'
+import { rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { downloadSourceMap } from '../DownloadSourceMap/DownloadSourceMap.ts'
 import { emptySourceMap } from '../EmptySourceMap/EmptySourceMap.ts'
@@ -22,6 +22,7 @@ export const loadSourceMap = async (url: string, hash: string): Promise<any> => 
       await normalizeSourceMap(originalPath, outFilePath)
     } catch (error) {
       if (isNotFoundOrNotAvailableError(error)) {
+        await rm(originalPath, { force: true })
         await writeFile(outFilePath, JSON.stringify(emptySourceMap))
       } else {
         throw error
@@ -33,7 +34,17 @@ export const loadSourceMap = async (url: string, hash: string): Promise<any> => 
     // so a partial source cache restore cannot leave reports without frames.
     // Once all sources are extracted, the marker lets later runs skip this
     // rebuild, which rewrites thousands of files and takes several seconds.
-    await normalizeSourceMap(originalPath, outFilePath)
+    try {
+      await normalizeSourceMap(originalPath, outFilePath)
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) {
+        throw error
+      }
+      // Older runs left an empty original behind when the download failed
+      // (for example a 404 from the source map CDN), and caches may still hold
+      // one. The normalized map is already usable, so drop the broken original.
+      await rm(originalPath, { force: true })
+    }
   }
   const data = await readJson(outFilePath)
   return data
