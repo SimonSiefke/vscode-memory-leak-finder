@@ -195,6 +195,7 @@ export const runTestsWithCallback = async ({
   measureAfter,
   measureNode,
   openDevtools,
+  webSocketCompression,
   pageObjectPath,
   platform,
   recordVideo,
@@ -325,6 +326,7 @@ export const runTestsWithCallback = async ({
         measure,
         measureNode,
         openDevtools,
+        webSocketCompression,
         pageObjectPathResolved,
         platform,
         proxyTestFolderName: '',
@@ -478,6 +480,7 @@ export const runTestsWithCallback = async ({
               measureId: measure,
               measureNode,
               openDevtools,
+              webSocketCompression,
               pageObjectPath: pageObjectPathResolved,
               platform,
               preparedVscodePath,
@@ -670,6 +673,7 @@ export const runTestsWithCallback = async ({
             measureId: measure,
             measureNode,
             openDevtools,
+            webSocketCompression,
             pageObjectPath: pageObjectPathResolved,
             platform,
             preparedVscodePath,
@@ -713,7 +717,9 @@ export const runTestsWithCallback = async ({
           workers.memoryRpc = emptyRpc
         }
         const integratedBrowserExcludedTargetIds =
-          checkLeaks && inspectIntegratedBrowser ? await BrowserPageTargets.getBrowserPageTargetIds(workers.devtoolsWebSocketUrl) : []
+          checkLeaks && inspectIntegratedBrowser
+            ? await BrowserPageTargets.getBrowserPageTargetIds(workers.devtoolsWebSocketUrl, webSocketCompression)
+            : []
         const testResult = await TestWorkerSetupTest.testWorkerSetupTest(
           testWorkerRpc,
           connectionId,
@@ -771,6 +777,7 @@ export const runTestsWithCallback = async ({
                   inspectExtensionsPort,
                   workers.pid,
                   integratedBrowserExcludedTargetIds,
+                  webSocketCompression,
                   inspectProcess,
                   testWorkerRpc,
                 )
@@ -791,6 +798,7 @@ export const runTestsWithCallback = async ({
                   inspectExtensionsPort,
                   workers.pid,
                   integratedBrowserExcludedTargetIds,
+                  webSocketCompression,
                 )
               }
             }
@@ -823,6 +831,7 @@ export const runTestsWithCallback = async ({
                 inspectExtensionsPort,
                 workers.pid,
                 integratedBrowserExcludedTargetIds,
+                webSocketCompression,
               )
               const rendererResultPath = `${resultPath}.renderer.tmp`
               const extensionHostResultPath = `${resultPath}.extension-host.tmp`

@@ -784,3 +784,15 @@ test.each(['active-timeout-count', 'activeTimeoutCount'])('%s automatically enab
 test.each(['active-interval-count', 'activeIntervalCount'])('%s automatically enables startup instrumentation', (measure) => {
   expect(ParseArgv.parseArgv('linux', 'x64', ['--measure', measure]).trackFunctions).toBe(true)
 })
+
+test('parseArgv - websocket compression is disabled by default', () => {
+  expect(ParseArgv.parseArgv('linux', 'x64', [])).toMatchObject({
+    webSocketCompression: false,
+  })
+})
+
+test('parseArgv - websocket compression can be enabled', () => {
+  expect(ParseArgv.parseArgv('linux', 'x64', ['--enable-websocket-compression'])).toMatchObject({
+    webSocketCompression: true,
+  })
+})

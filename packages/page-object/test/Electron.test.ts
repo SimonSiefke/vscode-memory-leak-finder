@@ -1,4 +1,5 @@
 import { expect, jest, test } from '@jest/globals'
+import * as Vm from 'node:vm'
 import * as Electron from '../src/parts/Electron/Electron.ts'
 
 class TestError extends Error {
@@ -39,29 +40,91 @@ test('setWindowWidth preserves the other window bounds', async () => {
   expect(waitForIdle).toHaveBeenCalledTimes(1)
 })
 
-test('resizeWindowWidth resizes by one pixel with the requested delay', async () => {
-  const expressions: string[] = []
-  const evaluate = jest.fn(async (expression: string) => {
-    expressions.push(expression)
-    if (expression.startsWith('globalThis[')) {
-      return {
-        status: 'resolved',
-        width: 600,
-      }
-    }
-    return undefined
+const createFakeElectronContext = (initialWidth: number) => {
+  const widths: number[] = []
+  let bounds = { height: 800, width: initialWidth, x: 0, y: 0 }
+  const window = {
+    getBounds: () => bounds,
+    isDestroyed: () => false,
+    isVisible: () => true,
+    setBounds: (newBounds: typeof bounds) => {
+      bounds = newBounds
+      widths.push(newBounds.width)
+    },
+  }
+  const context = Vm.createContext({
+    _____electron: {
+      BrowserWindow: {
+        getAllWindows: () => [window],
+        getFocusedWindow: () => window,
+      },
+    },
+    setTimeout,
   })
+  const evaluate = jest.fn(async (expression: string) => Vm.runInContext(expression, context))
+  return { evaluate, widths }
+}
+
+test('resizeWindowWidth resizes by one pixel by default', async () => {
+  const { evaluate, widths } = createFakeElectronContext(605)
   const { electron, waitForIdle } = createElectronPageObject(evaluate)
 
   await electron.resizeWindowWidth({
-    stepDelay: 16,
+    stepDelay: 0,
     width: 600,
   })
 
-  expect(expressions[0]).toContain('const targetWidth = 600')
-  expect(expressions[0]).toContain('width += direction')
-  expect(expressions[0]).toContain('setTimeout(resolve, stepDelay)')
+  expect(widths).toEqual([604, 603, 602, 601, 600])
   expect(waitForIdle).toHaveBeenCalledTimes(1)
+})
+
+test('resizeWindowWidth resizes by the requested step size and ends at the target width', async () => {
+  const { evaluate, widths } = createFakeElectronContext(1000)
+  const { electron } = createElectronPageObject(evaluate)
+
+  await electron.resizeWindowWidth({
+    stepDelay: 0,
+    stepSize: 150,
+    width: 600,
+  })
+
+  expect(widths).toEqual([850, 700, 600])
+})
+
+test('resizeWindowWidth grows the window', async () => {
+  const { evaluate, widths } = createFakeElectronContext(600)
+  const { electron } = createElectronPageObject(evaluate)
+
+  await electron.resizeWindowWidth({
+    stepDelay: 0,
+    stepSize: 10,
+    width: 625,
+  })
+
+  expect(widths).toEqual([610, 620, 625])
+})
+
+test('resizeWindowWidth does nothing when the window already has the target width', async () => {
+  const { evaluate, widths } = createFakeElectronContext(600)
+  const { electron } = createElectronPageObject(evaluate)
+
+  await electron.resizeWindowWidth({
+    stepDelay: 0,
+    stepSize: 10,
+    width: 600,
+  })
+
+  expect(widths).toEqual([])
+})
+
+test('resizeWindowWidth rejects invalid step sizes', async () => {
+  const evaluate = jest.fn(async (_expression: string) => undefined)
+  const { electron } = createElectronPageObject(evaluate)
+
+  await expect(electron.resizeWindowWidth({ stepSize: 0, width: 600 })).rejects.toThrow(
+    'Failed to resize window to width 600: TypeError: Window resize step size must be a positive integer',
+  )
+  expect(evaluate).not.toHaveBeenCalled()
 })
 
 test('resizeWindowWidth rejects invalid widths', async () => {

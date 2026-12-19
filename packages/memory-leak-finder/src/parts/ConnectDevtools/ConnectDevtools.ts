@@ -22,6 +22,7 @@ export const connectDevtools = async (
   inspectExternalRuntime = false,
   externalRuntimeInspectPort = 0,
   externalRuntimeName = '',
+  webSocketCompression = false,
 ): Promise<void> => {
   Assert.string(devtoolsWebSocketUrl)
   Assert.string(electronWebSocketUrl)
@@ -45,8 +46,16 @@ export const connectDevtools = async (
     inspectExternalRuntime,
     externalRuntimeInspectPort,
     externalRuntimeName,
+    webSocketCompression,
   )
 
-  const measure = await GetCombinedMeasure.getCombinedMeasure(measureRpc, measureId, connectionId, pid, electronWebSocketUrl)
+  const measure = await GetCombinedMeasure.getCombinedMeasure(
+    measureRpc,
+    measureId,
+    connectionId,
+    pid,
+    electronWebSocketUrl,
+    webSocketCompression,
+  )
   MemoryLeakFinderState.set(connectionId, { measure, pid, rpc: measureRpc })
 }

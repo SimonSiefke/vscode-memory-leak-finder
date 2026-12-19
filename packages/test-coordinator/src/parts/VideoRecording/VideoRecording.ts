@@ -14,10 +14,18 @@ export const start = async (
   idleTimeout: number,
   screencastQuality: number,
   compressVideo: boolean,
+  webSocketCompression: boolean,
 ) => {
   Assert.string(devtoolsWebsocketUrl)
   const rpc = await VideoRecordingWorker.start(platform, arch)
-  await rpc.invoke('ConnectDevtools.connectDevtools', devtoolsWebsocketUrl, attachedToPageTimeout, idleTimeout, screencastQuality)
+  await rpc.invoke(
+    'ConnectDevtools.connectDevtools',
+    devtoolsWebsocketUrl,
+    attachedToPageTimeout,
+    idleTimeout,
+    screencastQuality,
+    webSocketCompression,
+  )
   const outFile = join(Root.root, '.vscode-videos', 'video.webm')
   await rpc.invoke('VideoRecording.start', platform, outFile, compressVideo)
   return rpc

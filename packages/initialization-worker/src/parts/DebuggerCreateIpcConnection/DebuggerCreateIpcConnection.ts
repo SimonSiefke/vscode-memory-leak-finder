@@ -1,23 +1,25 @@
+import WebSocket from 'ws'
 import * as Json from '../Json/Json.ts'
 import { VError } from '../VError/VError.ts'
 import * as WaitForWebsocketToBeOpen from '../WaitForWebSocketToBeOpen/WaitForWebSocketToBeOpen.ts'
 
-export const createConnection = async (wsUrl: string) => {
+export const createConnection = async (wsUrl: string, webSocketCompression: boolean) => {
   try {
-    const webSocket = new WebSocket(wsUrl)
+    const webSocket = new WebSocket(wsUrl, { perMessageDeflate: webSocketCompression })
     await WaitForWebsocketToBeOpen.waitForWebSocketToBeOpen(webSocket)
+    let messageListener: ((message: unknown) => void) | null = null
     return {
       dispose() {
         webSocket.close()
       },
       get onmessage() {
-        return webSocket.onmessage
+        return messageListener
       },
-      set onmessage(listener: ((this: WebSocket, ev: MessageEvent) => void) | null) {
-        const handleMessage = (event: MessageEvent) => {
-          const parsed = JSON.parse(event.data)
-          // @ts-expect-error
-          listener(parsed)
+      set onmessage(listener: ((message: unknown) => void) | null) {
+        messageListener = listener
+        const handleMessage = (event: WebSocket.MessageEvent) => {
+          const parsed = JSON.parse(String(event.data))
+          listener?.(parsed)
         }
         webSocket.onmessage = handleMessage
       },

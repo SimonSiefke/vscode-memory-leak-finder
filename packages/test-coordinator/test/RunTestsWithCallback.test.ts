@@ -57,6 +57,7 @@ test('runTestsWithCallback - setupOnly skips launching and attaching to the app'
     measureAfter: false,
     measureNode: false,
     openDevtools: false,
+    webSocketCompression: false,
     pageObjectPath: '',
     platform: 'linux',
     recordVideo: false,

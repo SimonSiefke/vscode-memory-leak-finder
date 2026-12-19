@@ -72,7 +72,7 @@ export const launch = async (workspace: string, userDataPath: string, noSandbox:
     child.stderr.on('data', (chunk: Buffer) => {
       logs = (logs + chunk.toString()).slice(-8000)
     })
-    const rpc = await createConnection(endpoint, { connectionTimeoutMs: 10_000, requestTimeoutMs: 120_000 })
+    const rpc = await createConnection(endpoint, { connectionTimeoutMs: 10_000, requestTimeoutMs: 120_000, webSocketCompression: false })
     try {
       const evaluate = async (expression: string): Promise<unknown> => {
         const response = await rpc.invoke('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })

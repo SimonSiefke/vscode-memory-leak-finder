@@ -47,6 +47,15 @@
   font-size: 13px;
   line-height: 1.5;
 }
+.CodeBlock a {
+  font-family: inherit;
+  color: #000;
+  text-decoration: none;
+}
+.CodeBlock a:hover {
+  text-decoration: underline;
+  text-decoration-color: #000;
+}
 .CodeFrameToken-keyword {
   color: #0000ff;
 }

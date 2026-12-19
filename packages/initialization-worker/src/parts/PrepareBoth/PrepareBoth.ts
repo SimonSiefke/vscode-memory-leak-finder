@@ -20,6 +20,7 @@ export const prepareBoth = async (
   parsedVersion: any,
   trackFunctions: boolean,
   openDevtools: boolean,
+  webSocketCompression: boolean,
   connectionId: number,
   measureId: string,
   pid: number,
@@ -48,7 +49,7 @@ export const prepareBoth = async (
     devtoolsWebSocketUrlPromise.catch(reportFailure)
 
     watchdog.setPhase('connecting to the main process inspector')
-    const electronIpc = await DebuggerCreateIpcConnection.createConnection(webSocketUrl)
+    const electronIpc = await DebuggerCreateIpcConnection.createConnection(webSocketUrl, webSocketCompression)
     electronRpc = DebuggerCreateRpcConnection.createRpc(electronIpc)
 
     watchdog.setPhase('preparing the paused main process')
@@ -67,7 +68,7 @@ export const prepareBoth = async (
     watchdog.setPhase('waiting for "DevTools listening on"')
     const devtoolsWebSocketUrl = await devtoolsWebSocketUrlPromise
 
-    const connectDevtoolsPromise = connectDevtools(devtoolsWebSocketUrl, attachedToPageTimeout, measureId)
+    const connectDevtoolsPromise = connectDevtools(devtoolsWebSocketUrl, attachedToPageTimeout, measureId, webSocketCompression)
 
     if (headlessMode) {
       // TODO

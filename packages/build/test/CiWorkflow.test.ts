@@ -9,10 +9,14 @@ const getWorkflowPath = (workflowName = 'ci.yml'): string => {
   return join(testDir, '..', '..', '..', '.github', 'workflows', workflowName)
 }
 
-test('ci retains every run before starting the measure matrix', async () => {
+test('ci runs one workflow per ref at a time without cancelling the running one', async () => {
   const workflow = await readFile(getWorkflowPath(), 'utf8')
 
-  expect(workflow).not.toContain('\nconcurrency:')
+  expect(workflow).toContain(`
+concurrency:
+  group: \${{ github.workflow }}-\${{ github.ref }}
+  cancel-in-progress: false
+`)
 })
 
 test('ci measure failures do not block the Pages deployment', async () => {

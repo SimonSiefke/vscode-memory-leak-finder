@@ -8,8 +8,13 @@ const isObjectUrlCountMeasure = (measureId: string): boolean => {
   return measureId === 'objectUrlCount' || measureId === 'objecturlcount' || measureId === 'object-url-count'
 }
 
-export const connectDevtools = async (devtoolsWebSocketUrl: string, attachedToPageTimeout: number, measureId: string): Promise<any> => {
-  const browserIpc = await DebuggerCreateIpcConnection.createConnection(devtoolsWebSocketUrl)
+export const connectDevtools = async (
+  devtoolsWebSocketUrl: string,
+  attachedToPageTimeout: number,
+  measureId: string,
+  webSocketCompression: boolean,
+): Promise<any> => {
+  const browserIpc = await DebuggerCreateIpcConnection.createConnection(devtoolsWebSocketUrl, webSocketCompression)
   const browserRpc = DebuggerCreateRpcConnection.createRpc(browserIpc)
   const { sessionId, sessionRpc, targetId } = await waitForSession(browserRpc, attachedToPageTimeout)
   const objectUrlTrackerPromise = isObjectUrlCountMeasure(measureId)

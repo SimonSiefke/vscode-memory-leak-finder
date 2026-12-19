@@ -83,6 +83,7 @@ const connect = ({
     0,
     0,
     false,
+    false,
   )
 
 const flush = async (): Promise<void> => {

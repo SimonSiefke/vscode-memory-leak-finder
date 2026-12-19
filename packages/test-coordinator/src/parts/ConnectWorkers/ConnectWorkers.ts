@@ -33,11 +33,21 @@ export const connectWorkers = async (
   inspectSharedProcessPort: number,
   inspectExtensionsPort: number,
   trackFunctions: boolean,
+  webSocketCompression: boolean,
 ) => {
   const promises: Promise<any>[] = []
   if (recordVideo) {
     promises.push(
-      VideoRecording.start(platform, arch, devtoolsWebSocketUrl, attachedToPageTimeout, idleTimeout, screencastQuality, compressVideo),
+      VideoRecording.start(
+        platform,
+        arch,
+        devtoolsWebSocketUrl,
+        attachedToPageTimeout,
+        idleTimeout,
+        screencastQuality,
+        compressVideo,
+        webSocketCompression,
+      ),
     )
   } else {
     promises.push(Promise.resolve(undefined))
@@ -64,6 +74,7 @@ export const connectWorkers = async (
       inspectSharedProcessPort,
       inspectExtensionsPort,
       trackFunctions,
+      webSocketCompression,
     ),
   )
   const startMemoryWorker = () =>
@@ -83,6 +94,7 @@ export const connectWorkers = async (
       inspectExtensionsPort,
       pid,
       [],
+      webSocketCompression,
     )
   // The renderer measure only needs the page session, so its worker can start
   // while the test worker waits for the workbench. Shared process, extension
