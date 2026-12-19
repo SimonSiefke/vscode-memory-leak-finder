@@ -8,9 +8,9 @@ const titleSuffix = ' | VScode Memory Leak Finder'
 const homeTitle = 'Charts'
 const primaryPages = ['index.html', 'startup-performance/index.html', 'instruction-count/index.html', 'css-selector-stats/index.html']
 const reportGroups = [
-  ['general', 'General'],
   ['renderer', 'Renderer'],
   ['extension-host', 'Extension Host'],
+  ['general', 'General'],
   ['node', 'Node'],
   ['shared-process', 'Shared Process'],
   ['pty-host', 'PTY Host'],
@@ -18,6 +18,8 @@ const reportGroups = [
 ] as const
 
 const getReportGroup = (page: string): (typeof reportGroups)[number][0] => {
+  // The home page shows renderer memory leak charts.
+  if (page === 'index.html') return 'renderer'
   if (primaryPages.includes(page) || page === 'map-and-set-size/index.html') return 'general'
   const directory = page.split('/')[0]
   return reportGroups.find(([id]) => id === directory)?.[0] ?? 'renderer'
