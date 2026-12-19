@@ -49,6 +49,8 @@ class TrialError(RuntimeError):
 # ---------------------------------------------------------------- app bundle
 
 def find_app(build_dir: Path) -> tuple[Path, Path]:
+    # Absolute, because the editor is launched with the trial workspace as cwd.
+    build_dir = build_dir.resolve()
     apps = sorted(build_dir.glob("*.app"))
     if len(apps) != 1:
         raise SystemExit(f"expected one .app in {build_dir}, found {[a.name for a in apps]}")
@@ -309,6 +311,7 @@ def main() -> None:
     builds = {"base": find_app(args.base), "candidate": find_app(args.candidate)}
     screens = args.output.parent / f"screens-shard-{args.shard}"
     pairs = []
+    consecutive_invalid = 0
     for index in range(args.pairs):
         # Alternate which build goes first, so drift on the VM does not favor one build.
         order = ["base", "candidate"] if (index + args.shard) % 2 == 0 else ["candidate", "base"]
@@ -328,6 +331,12 @@ def main() -> None:
                 if result["valid"]:
                     break
             pair[name] = result
+            consecutive_invalid = 0 if result["valid"] else consecutive_invalid + 1
+            if consecutive_invalid >= 3:
+                pairs.append(pair)
+                args.output.parent.mkdir(parents=True, exist_ok=True)
+                args.output.write_text(json.dumps({"shard": args.shard, "aborted": True, "pairs": pairs}, indent=2) + "\n")
+                raise SystemExit("aborting: 3 trials in a row were invalid")
         pairs.append(pair)
     payload = {
         "shard": args.shard,
