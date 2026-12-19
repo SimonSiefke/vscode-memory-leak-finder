@@ -150,6 +150,8 @@ test('writes black/red charts and source frames above complete stacks, retaining
       expect(cards[0].querySelector('.CodeFrameToken-keyword')?.getAttribute('style')).toBeNull()
       const promiseCss = await readFile(join(target, 'promise-stack-traces.css'), 'utf8')
       expect(promiseCss).toContain('.CodeFrameToken-keyword')
+      expect(promiseCss).toMatch(/\.CodeBlock a \{\s*font-family: inherit;\s*color: #000;\s*text-decoration: none;\s*\}/)
+      expect(promiseCss).toMatch(/\.CodeBlock a:hover \{\s*text-decoration: underline;\s*text-decoration-color: #000;\s*\}/)
       expect(html).not.toContain('<pending>')
       expect(cards[0].querySelector('.CodeFrame code')?.textContent).toContain('    |    ^')
       expect(cards[0].querySelector('.CodeBlock code')?.textContent).toBe(`at src/promise.ts:10:0\nat src/caller.ts:20:0`)
