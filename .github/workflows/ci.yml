@@ -11,6 +11,13 @@ permissions:
   pages: write
   id-token: write
 
+# At most one run on main executes at a time. A newer push replaces the run
+# that is still waiting instead of queueing behind it, so only the latest
+# commit gets measured once the current run finishes.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   ci:
     runs-on: ${{ matrix.os }}
