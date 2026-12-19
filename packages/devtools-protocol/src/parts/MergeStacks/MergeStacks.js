@@ -1,3 +1,7 @@
+/**
+ * @param {string} parentStack
+ * @param {string} childStack
+ */
 export const mergeStacks = (parentStack, childStack) => {
   if (!childStack) {
     return parentStack
