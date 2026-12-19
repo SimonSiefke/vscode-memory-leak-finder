@@ -1,9 +1,20 @@
 import { expect, test } from '@jest/globals'
 import * as DevtoolsProtocolHeapProfiler from '../src/parts/DevtoolsProtocolHeapProfiler/DevtoolsProtocolHeapProfiler.js'
 
-const createSession = (response = {}) => {
+/** @typedef {import('../src/parts/DevtoolsRpc/DevtoolsRpc.js').DevtoolsResponse} DevtoolsResponse */
+
+/**
+ * @param {DevtoolsResponse} [response]
+ */
+const createSession = (response = { result: {} }) => {
+  /** @type {[string, unknown][]} */
   const calls = []
   const session = {
+    /**
+     * @param {string} method
+     * @param {unknown} params
+     * @returns {Promise<DevtoolsResponse>}
+     */
     async invoke(method, params) {
       calls.push([method, params])
       return response
