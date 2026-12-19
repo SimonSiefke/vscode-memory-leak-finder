@@ -52,9 +52,9 @@ test('every report can reach every available page, including from nested paths a
           links: [...group.querySelectorAll('a')].map((link) => link.textContent),
         })),
       ).toEqual([
-        { label: 'General', links: ['Memory leak charts', 'Instruction counts by test'] },
-        { label: 'Renderer', links: ["Cpu profile / Nested test & example's", 'Named function count 3'] },
+        { label: 'Renderer', links: ['Memory leak charts', "Cpu profile / Nested test & example's", 'Named function count 3'] },
         { label: 'Extension Host', links: ['Overview', 'Named function count 3'] },
+        { label: 'General', links: ['Instruction counts by test'] },
         { label: 'Node', links: ['Named function count 3'] },
         { label: 'PTY Host', links: ['Overview', 'Named function count 3'] },
       ])
