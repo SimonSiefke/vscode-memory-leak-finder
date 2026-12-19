@@ -66,3 +66,23 @@ test('does not rebuild extracted source files once they are complete', async () 
     await rm(`${sourcesDir}.complete`, { force: true })
   }
 })
+
+test('uses the normalized source map when a failed download left an empty original behind', async () => {
+  const hash = `source-map-cache-test-empty-original-${process.pid}-${Date.now()}`
+  const sourceMapDir = join(Root.root, '.vscode-source-maps')
+  const normalizedPath = join(sourceMapDir, `${hash}.js.map`)
+  const originalPath = `${normalizedPath}.original`
+  await mkdir(sourceMapDir, { recursive: true })
+  try {
+    await writeFile(normalizedPath, JSON.stringify({ mappings: [], sources: [], version: '3' }))
+    await writeFile(originalPath, '')
+
+    const sourceMap = await loadSourceMap('unused-on-cache-hit', hash)
+
+    expect(sourceMap).toEqual({ mappings: [], sources: [], version: '3' })
+    expect(existsSync(originalPath)).toBe(false)
+  } finally {
+    await rm(normalizedPath, { force: true })
+    await rm(originalPath, { force: true })
+  }
+})
