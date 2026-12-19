@@ -33,6 +33,7 @@ export interface ChromiumMemoryDumpCaptureState {
   readonly trace: TraceState
   unsupportedReason: string
   readonly electronWebSocketUrl: string
+  readonly webSocketCompression: boolean
 }
 
 export interface ChromiumMemoryDumpCaptureResult {
@@ -245,7 +246,11 @@ async function resolveInspectedPid(state: ChromiumMemoryDumpCaptureState): Promi
     return
   }
   try {
-    state.inspectedPid = await GetElectronWindowProcessId.getElectronWindowProcessId(state.electronWebSocketUrl, state.targetId)
+    state.inspectedPid = await GetElectronWindowProcessId.getElectronWindowProcessId(
+      state.electronWebSocketUrl,
+      state.targetId,
+      state.webSocketCompression,
+    )
   } catch {
     // Process highlighting is best-effort and does not affect the dump itself.
   }
@@ -259,6 +264,7 @@ export function create(session: Session, capturePath: string, periodicIntervalMs
     capturePath,
     captured: false,
     electronWebSocketUrl: typeof dynamicSession.electronWebSocketUrl === 'string' ? dynamicSession.electronWebSocketUrl : '',
+    webSocketCompression: dynamicSession.webSocketCompression === true,
     inspectedPid: undefined,
     periodicIntervalMs,
     supported: true,

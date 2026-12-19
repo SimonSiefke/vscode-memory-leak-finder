@@ -38,6 +38,7 @@ export interface StdinDataState {
   readonly measureNode: boolean
   readonly mode: number
   readonly openDevtools: boolean
+  readonly webSocketCompression: boolean
   readonly pageObjectPath: string
   readonly platform: string
   readonly previousFilters: string[]
@@ -98,6 +99,7 @@ let state: StdinDataState = {
   measureNode: false,
   mode: ModeType.Waiting,
   openDevtools: false,
+  webSocketCompression: false,
   pageObjectPath: '',
   platform: '',
   previousFilters: [],

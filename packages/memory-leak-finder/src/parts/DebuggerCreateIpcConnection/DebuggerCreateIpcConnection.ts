@@ -4,9 +4,18 @@ import { createRpc } from '../DebuggerCreateRpcConnection/DebuggerCreateRpcConne
 import * as Json from '../Json/Json.ts'
 import { VError } from '../VError/VError.ts'
 import * as WaitForWebsocketToBeOpen from '../WaitForWebSocketToBeOpen/WaitForWebSocketToBeOpen.ts'
-export const createConnection = async (wsUrl: string, { connectionTimeoutMs = 0, requestTimeoutMs = 0 } = {}): Promise<Dynamic> => {
+interface CreateConnectionOptions {
+  readonly connectionTimeoutMs?: number
+  readonly requestTimeoutMs?: number
+  readonly webSocketCompression: boolean
+}
+
+export const createConnection = async (
+  wsUrl: string,
+  { connectionTimeoutMs = 0, requestTimeoutMs = 0, webSocketCompression }: CreateConnectionOptions,
+): Promise<Dynamic> => {
   try {
-    const webSocket = new WebSocket(wsUrl)
+    const webSocket = new WebSocket(wsUrl, { perMessageDeflate: webSocketCompression })
     let connectionClosed = false
     let onclose: (() => void) | undefined
     const errorHandler = (error: Dynamic) => {

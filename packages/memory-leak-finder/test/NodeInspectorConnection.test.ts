@@ -29,7 +29,7 @@ test('connects to a Node inspector on a port restricted by Fetch', async () => {
   let rpc: Awaited<ReturnType<typeof connectToDevtoolsWithJsonUrl>> | undefined
   try {
     await once(child.stdout, 'data')
-    rpc = await connectToDevtoolsWithJsonUrl(port)
+    rpc = await connectToDevtoolsWithJsonUrl(port, false)
     const response = await rpc.invoke('Runtime.evaluate', { expression: 'process.pid', returnByValue: true })
     expect(response.result.result.value).toBe(child.pid)
   } finally {
@@ -50,9 +50,9 @@ test('releases a WebSocket connection when the inspector handshake times out', a
   try {
     const address = server.address()
     if (!address || typeof address === 'string') throw new Error('Expected a TCP address')
-    await expect(createConnection(`ws://127.0.0.1:${address.port}`, { connectionTimeoutMs: 50 })).rejects.toThrow(
-      'Failed to create websocket connection',
-    )
+    await expect(
+      createConnection(`ws://127.0.0.1:${address.port}`, { connectionTimeoutMs: 50, webSocketCompression: false }),
+    ).rejects.toThrow('Failed to create websocket connection')
   } finally {
     for (const socket of sockets) socket.destroy()
     await new Promise<void>((resolve) => server.close(() => resolve()))

@@ -1,3 +1,5 @@
+import type WebSocket from 'ws'
+
 const ConnectionTimeout = 5 * 60 * 1000
 
 export const waitForWebSocketToBeOpen = async (webSocket: WebSocket): Promise<void> => {

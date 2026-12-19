@@ -35,6 +35,7 @@ export interface StartRunningOptions {
   readonly measureAfter: boolean
   readonly measureNode: boolean
   readonly openDevtools: boolean
+  readonly webSocketCompression: boolean
   readonly platform: string
   readonly processRootStrategy: string
   readonly recordVideo: boolean

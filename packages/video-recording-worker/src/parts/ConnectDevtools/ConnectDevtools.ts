@@ -8,9 +8,10 @@ export const connectDevtools = async (
   attachedToPageTimeout: number,
   idleTimeout: number,
   screencastQuality: number,
+  webSocketCompression: boolean,
 ): Promise<void> => {
   Assert.string(devtoolsWebSocketUrl)
-  const browserRpc = await DebuggerCreateIpcConnection.createConnection(devtoolsWebSocketUrl)
+  const browserRpc = await DebuggerCreateIpcConnection.createConnection(devtoolsWebSocketUrl, webSocketCompression)
   const { sessionRpc } = await waitForSession(browserRpc, attachedToPageTimeout)
   await connectScreenRecording(sessionRpc, attachedToPageTimeout, screencastQuality)
 }

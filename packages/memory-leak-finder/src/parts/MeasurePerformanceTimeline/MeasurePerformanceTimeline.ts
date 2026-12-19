@@ -13,21 +13,26 @@ interface State {
   main?: Session
   path: string
   electronWebSocketUrl: string
+  webSocketCompression: boolean
   recording: boolean
 }
 export const id = MeasureId.PerformanceTimeline
 export const targets = []
-export const create = (session: Session & { electronWebSocketUrl: string }) =>
+export const create = (session: Session & { electronWebSocketUrl: string; webSocketCompression: boolean }) =>
   [
     session,
     {
       path: join(tmpdir(), `performance-${randomUUID()}.json`),
       electronWebSocketUrl: session.electronWebSocketUrl,
+      webSocketCompression: session.webSocketCompression,
       recording: false,
     } satisfies State,
   ] as const
 export const start = async (session: Session, state: State) => {
-  state.main = await createConnection(state.electronWebSocketUrl, { requestTimeoutMs: 120000 })
+  state.main = await createConnection(state.electronWebSocketUrl, {
+    requestTimeoutMs: 120000,
+    webSocketCompression: state.webSocketCompression,
+  })
   await evaluate(
     state.main!,
     electronExpression(

@@ -1,3 +1,5 @@
+import WebSocket from 'ws'
+
 interface TargetInfo {
   readonly targetId: string
   readonly type: string
@@ -15,8 +17,8 @@ interface RpcResponse {
   readonly result?: TargetListResult
 }
 
-const getTargets = async (devtoolsWebSocketUrl: string): Promise<readonly TargetInfo[]> => {
-  const webSocket = new WebSocket(devtoolsWebSocketUrl)
+const getTargets = async (devtoolsWebSocketUrl: string, webSocketCompression: boolean): Promise<readonly TargetInfo[]> => {
+  const webSocket = new WebSocket(devtoolsWebSocketUrl, { perMessageDeflate: webSocketCompression })
   const opened = Promise.withResolvers<void>()
   const response = Promise.withResolvers<RpcResponse>()
 
@@ -26,7 +28,7 @@ const getTargets = async (devtoolsWebSocketUrl: string): Promise<readonly Target
   const handleError = () => {
     opened.reject(new Error(`Failed to connect to browser devtools websocket`))
   }
-  const handleMessage = (event: MessageEvent) => {
+  const handleMessage = (event: WebSocket.MessageEvent) => {
     const message = JSON.parse(String(event.data)) as RpcResponse
     if (message.id === 0) {
       response.resolve(message)
@@ -58,7 +60,7 @@ const getTargets = async (devtoolsWebSocketUrl: string): Promise<readonly Target
   }
 }
 
-export const getBrowserPageTargetIds = async (devtoolsWebSocketUrl: string): Promise<readonly string[]> => {
-  const targets = await getTargets(devtoolsWebSocketUrl)
+export const getBrowserPageTargetIds = async (devtoolsWebSocketUrl: string, webSocketCompression: boolean): Promise<readonly string[]> => {
+  const targets = await getTargets(devtoolsWebSocketUrl, webSocketCompression)
   return targets.filter((target) => target.type === 'page').map((target) => target.targetId)
 }

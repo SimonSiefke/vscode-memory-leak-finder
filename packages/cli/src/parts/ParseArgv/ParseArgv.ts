@@ -464,6 +464,14 @@ const parseOpenDevtools = (argv: readonly string[]): boolean => {
   return argv.includes('--open-devtools')
 }
 
+/**
+ * CDP connections to VS Code are local, so compressing every message (including
+ * heap snapshot chunks) only costs CPU on both ends. Off unless asked for.
+ */
+const parseWebSocketCompression = (argv: readonly string[]): boolean => {
+  return argv.includes('--enable-websocket-compression')
+}
+
 const parseResolveExtensionSourceMaps = (argv: readonly string[]): boolean => {
   return argv.includes('--resolve-extension-source-maps')
 }
@@ -544,6 +552,7 @@ export const parseArgv = (processPlatform: string, arch: string, argv: readonly 
   const timeouts = parseTimeouts(argv)
   const trackFunctions = parseTrackFunctions(argv)
   const openDevtools = parseOpenDevtools(argv)
+  const webSocketCompression = parseWebSocketCompression(argv)
   const resolveExtensionSourceMaps = parseResolveExtensionSourceMaps(argv)
   const useProxyMock = parseUseProxyMock(argv)
   const updateUrl = parseUpdateUrl(argv)
@@ -593,6 +602,7 @@ export const parseArgv = (processPlatform: string, arch: string, argv: readonly 
     measureAfter,
     measureNode,
     openDevtools,
+    webSocketCompression,
     pageObjectPath,
     platform,
     processRootStrategy,
