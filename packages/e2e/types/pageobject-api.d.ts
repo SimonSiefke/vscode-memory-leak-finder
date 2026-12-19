@@ -409,7 +409,7 @@ export interface Electron {
   getNewWindowId(): Promise<number | null>
   waitForWindowVisible(windowId: any): Promise<void>
   closeWindow(windowId: any): Promise<void>
-  resizeWindowWidth(options: { readonly stepDelay?: number; readonly width: number }): Promise<void>
+  resizeWindowWidth(options: { readonly stepDelay?: number; readonly stepSize?: number; readonly width: number }): Promise<void>
   setWindowWidth(width: number): Promise<void>
   mockDialog(response: any): Promise<void>
   mockElectron(namespace: any, key: any, implementationCode: any): Promise<void>

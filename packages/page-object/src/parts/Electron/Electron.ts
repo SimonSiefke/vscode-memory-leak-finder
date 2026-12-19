@@ -11,6 +11,7 @@ type WebContentsEntry = {
 
 type ResizeWindowWidthOptions = {
   readonly stepDelay?: number
+  readonly stepSize?: number
   readonly width: number
 }
 
@@ -31,6 +32,12 @@ const validateWindowWidth = (width: number): void => {
 const validateStepDelay = (stepDelay: number): void => {
   if (!Number.isInteger(stepDelay) || stepDelay < 0) {
     throw new TypeError(`Window resize step delay must be a non-negative integer`)
+  }
+}
+
+const validateStepSize = (stepSize: number): void => {
+  if (!Number.isInteger(stepSize) || stepSize <= 0) {
+    throw new TypeError(`Window resize step size must be a positive integer`)
   }
 }
 
@@ -211,24 +218,27 @@ export const create = ({ electronApp, page, VError }: CreateParams) => {
         throw new VError(error, `Failed to get window visibility`)
       }
     },
-    async resizeWindowWidth({ stepDelay = 16, width }: ResizeWindowWidthOptions): Promise<void> {
+    async resizeWindowWidth({ stepDelay = 16, stepSize = 1, width }: ResizeWindowWidthOptions): Promise<void> {
       try {
         validateWindowWidth(width)
         validateStepDelay(stepDelay)
+        validateStepSize(stepSize)
 
         const stateKey = `_____windowResizeState${++windowResizeOperationId}`
         const stateKeyLiteral = JSON.stringify(stateKey)
         await this.evaluate(
           getWindowExpression(`const targetWidth = ${width}
   const stepDelay = ${stepDelay}
+  const stepSize = ${stepSize}
   const initialBounds = window.getBounds()
   globalThis[${stateKeyLiteral}] = { status: 'pending' }
   const resize = async () => {
     const direction = Math.sign(targetWidth - initialBounds.width)
-    for (let width = initialBounds.width + direction; direction !== 0 && width !== targetWidth + direction; width += direction) {
+    const distance = Math.abs(targetWidth - initialBounds.width)
+    for (let offset = stepSize; offset < distance + stepSize; offset += stepSize) {
       window.setBounds({
         ...initialBounds,
-        width,
+        width: initialBounds.width + direction * Math.min(offset, distance),
       })
       await new Promise((resolve) => setTimeout(resolve, stepDelay))
     }
