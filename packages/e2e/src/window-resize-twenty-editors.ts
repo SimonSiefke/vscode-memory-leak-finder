@@ -3,6 +3,7 @@ import type { TestContext } from '../types.ts'
 const InitialWindowWidth = 1000
 const TargetWindowWidth = 600
 const ResizeStepDelay = 16
+const ResizeStepSize = 10
 const EditorCount = 20
 
 const createFiles = () => {
@@ -26,6 +27,7 @@ export const run = async ({ Electron }: TestContext): Promise<void> => {
   await Electron.setWindowWidth(InitialWindowWidth)
   await Electron.resizeWindowWidth({
     stepDelay: ResizeStepDelay,
+    stepSize: ResizeStepSize,
     width: TargetWindowWidth,
   })
 }
