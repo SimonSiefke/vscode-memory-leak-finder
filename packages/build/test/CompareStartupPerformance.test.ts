@@ -15,7 +15,7 @@ test('parseOptions reads labeled commits and builds and uses defaults', () => {
   ])
   expect(options.builds).toEqual([
     { label: 'main', commit: 'abc' },
-    { label: 'local', packagePath: '/tmp/VSCode-linux-x64' },
+    { label: 'local', packagePath: resolve('/tmp/VSCode-linux-x64') },
   ])
   expect(options.baseline).toBe('main')
   expect(options.samples).toBe(10)
@@ -37,8 +37,8 @@ test('parseOptions keeps builds where --builds-dir says', () => {
     '/tmp/folder',
     '--cached-data',
   ])
-  expect(options.buildsDir).toBe('/tmp/builds')
-  expect(options.folder).toBe('/tmp/folder')
+  expect(options.buildsDir).toBe(resolve('/tmp/builds'))
+  expect(options.folder).toBe(resolve('/tmp/folder'))
   expect(options.cachedData).toBe(true)
 })
 
