@@ -1,9 +1,20 @@
 import { expect, test } from '@jest/globals'
 import * as DevtoolsProtocolAccessibility from '../src/parts/DevtoolsProtocolAccessibility/DevtoolsProtocolAccessibility.js'
 
+/** @typedef {import('../src/parts/DevtoolsRpc/DevtoolsRpc.js').DevtoolsResponse} DevtoolsResponse */
+
+/**
+ * @param {DevtoolsResponse} result
+ */
 const createSession = (result) => {
+  /** @type {[string, unknown][]} */
   const calls = []
   const session = {
+    /**
+     * @param {string} method
+     * @param {unknown} params
+     * @returns {Promise<DevtoolsResponse>}
+     */
     async invoke(method, params) {
       calls.push([method, params])
       return result

@@ -1,5 +1,6 @@
 import { compareDuplicateObjectGraphs } from '../CompareDuplicateObjectGraphs/CompareDuplicateObjectGraphs.ts'
 import { compareDeadClosureVariables } from '../CompareDeadClosureVariables/CompareDeadClosureVariables.ts'
+import { compareClosureCount } from '../CompareClosureCount/CompareClosureCount.ts'
 import { compareDomTimerCount } from '../CompareDomTimerCount/CompareDomTimerCount.ts'
 import * as CompareArrayBufferBytes from '../CompareArrayBufferBytes/CompareArrayBufferBytes.ts'
 import { readBufferViewOwners } from '../GetBufferViewOwners/GetBufferViewOwners.ts'
@@ -58,6 +59,7 @@ export const commandMap = {
   'HeapSnapshot.compareArrays2': CompareHeapsnapshotArrays2.compareHeapsnapshotArrays2,
   'HeapSnapshot.compareConcatenatedErrorStringCount': compareConcatenatedErrorStringCount,
   'HeapSnapshot.compareConcatenatedStrings': compareConcatenatedStrings,
+  'HeapSnapshot.compareClosureCount': compareClosureCount,
   'HeapSnapshot.compareDomTimerCount': compareDomTimerCount,
   'HeapSnapshot.compareDuplicatedStrings': compareDuplicatedStrings,
   'HeapSnapshot.compareFunctions': CompareHeapSnapshotsFunctions.compareHeapSnapshotFunctions,
