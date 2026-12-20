@@ -269,7 +269,7 @@ def trial(name: str, app: Path, executable: Path, settle: float, seconds: int, s
         settings.write_text(json.dumps({**SETTINGS, **experiment.get("settings", {})}, indent=2) + "\n")
         command = [str(executable), "--user-data-dir", str(home / "profile"), "--extensions-dir", str(home / "extensions"),
                    "--disable-extensions", "--disable-workspace-trust", "--skip-welcome", "--skip-release-notes",
-                   "--new-window", str(workspace)] + ([str(fixture)] if experiment.get("openFile", True) else [])
+                   "--new-window", str(workspace)] + list(experiment.get("args", [])) + ([str(fixture)] if experiment.get("openFile", True) else [])
         stdout_path, stderr_path = home / "stdout.log", home / "stderr.log"
         process = None
         try:
