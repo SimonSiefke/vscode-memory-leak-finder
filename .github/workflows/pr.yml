@@ -33,7 +33,12 @@ concurrency:
 env:
   VSCODE_REPOSITORY: SimonSiefke/vscode
   BASE_REF: ${{ inputs.base_ref || 'efda38e70c05a91a89e6d8261990aa2463b935bd' }}
-  CANDIDATE_REF: ${{ inputs.candidate_ref || 'd446d4b0e5a930ae7563b06f008556a151daaa48' }}
+  CANDIDATE_REF: ${{ inputs.candidate_ref || 'efda38e70c05a91a89e6d8261990aa2463b935bd' }}
+  # One candidate experiment per measure shard; the candidate is the base build with other settings.
+  EXPERIMENTS: >-
+    [{"label": "solid cursor", "settings": {"editor.cursorBlinking": "solid"}},
+     {"label": "smooth (CSS) cursor", "settings": {"editor.cursorBlinking": "smooth"}},
+     {"label": "no editor open", "openFile": false}]
 
 jobs:
   build:
@@ -47,7 +52,7 @@ jobs:
           - name: base
             ref: ${{ inputs.base_ref || 'efda38e70c05a91a89e6d8261990aa2463b935bd' }}
           - name: candidate
-            ref: ${{ inputs.candidate_ref || 'd446d4b0e5a930ae7563b06f008556a151daaa48' }}
+            ref: ${{ inputs.candidate_ref || 'efda38e70c05a91a89e6d8261990aa2463b935bd' }}
     steps:
       - uses: actions/cache@v6
         id: build-cache
@@ -138,6 +143,7 @@ jobs:
             --pairs "${{ inputs.pairs || '5' }}" \
             --idle-seconds "${{ inputs.idle_seconds || '120' }}" \
             --shard "${{ matrix.shard }}" \
+            --candidate-experiment "$(python3 -c 'import json,os,sys; print(json.dumps(json.loads(os.environ["EXPERIMENTS"])[int(sys.argv[1]) - 1]))' "${{ matrix.shard }}")" \
             --output "results/shard-${{ matrix.shard }}.json"
 
       - uses: actions/upload-artifact@v7

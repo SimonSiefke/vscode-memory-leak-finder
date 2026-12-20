@@ -255,7 +255,9 @@ def measure(process, app: Path, seconds: int) -> dict:
     return result
 
 
-def trial(name: str, app: Path, executable: Path, settle: float, seconds: int, screens: Path, label: str) -> dict:
+def trial(name: str, app: Path, executable: Path, settle: float, seconds: int, screens: Path, label: str,
+          experiment: dict | None = None) -> dict:
+    experiment = experiment or {}
     with tempfile.TemporaryDirectory(prefix=f"energy-{name}-") as directory:
         home = Path(directory)
         workspace = home / "workspace"
@@ -264,10 +266,10 @@ def trial(name: str, app: Path, executable: Path, settle: float, seconds: int, s
         fixture.write_text(FIXTURE)
         settings = home / "profile/User/settings.json"
         settings.parent.mkdir(parents=True)
-        settings.write_text(json.dumps(SETTINGS, indent=2) + "\n")
+        settings.write_text(json.dumps({**SETTINGS, **experiment.get("settings", {})}, indent=2) + "\n")
         command = [str(executable), "--user-data-dir", str(home / "profile"), "--extensions-dir", str(home / "extensions"),
                    "--disable-extensions", "--disable-workspace-trust", "--skip-welcome", "--skip-release-notes",
-                   "--new-window", str(workspace), str(fixture)]
+                   "--new-window", str(workspace)] + ([str(fixture)] if experiment.get("openFile", True) else [])
         stdout_path, stderr_path = home / "stdout.log", home / "stderr.log"
         process = None
         try:
@@ -305,10 +307,13 @@ def main() -> None:
     parser.add_argument("--shard", type=int, default=1)
     parser.add_argument("--retries", type=int, default=1, help="extra attempts for an invalid trial")
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--candidate-experiment", default="{}",
+                        help='JSON applied to candidate trials only: {"settings": {...}, "openFile": bool}')
     args = parser.parse_args()
     if platform.system() != "Darwin":
         parser.error("powermetrics needs macOS")
     builds = {"base": find_app(args.base), "candidate": find_app(args.candidate)}
+    experiments = {"base": {}, "candidate": json.loads(args.candidate_experiment)}
     screens = args.output.parent / f"screens-shard-{args.shard}"
     pairs = []
     consecutive_invalid = 0
@@ -321,7 +326,7 @@ def main() -> None:
             for attempt in range(args.retries + 1):
                 label = f"shard{args.shard}-pair{index + 1}-{name}-attempt{attempt + 1}"
                 print(f"{label}: idle {args.idle_seconds} s", flush=True)
-                result = trial(name, app, executable, args.settle_seconds, args.idle_seconds, screens, label)
+                result = trial(name, app, executable, args.settle_seconds, args.idle_seconds, screens, label, experiments[name])
                 result["attempt"] = attempt + 1
                 total = result.get("total", {})
                 renderer = result.get("byRole", {}).get("renderer", {})
@@ -341,6 +346,7 @@ def main() -> None:
     payload = {
         "shard": args.shard,
         "refs": {"base": args.base_ref, "candidate": args.candidate_ref},
+        "candidateExperiment": experiments["candidate"],
         "apps": {name: str(app) for name, (app, _) in builds.items()},
         "protocol": {"settleSeconds": args.settle_seconds, "idleSeconds": args.idle_seconds, "pairs": args.pairs,
                      "sampler": "powermetrics --samplers tasks --show-process-energy -i 1000",
