@@ -33,12 +33,12 @@ concurrency:
 env:
   VSCODE_REPOSITORY: SimonSiefke/vscode
   BASE_REF: ${{ inputs.base_ref || 'efda38e70c05a91a89e6d8261990aa2463b935bd' }}
-  CANDIDATE_REF: ${{ inputs.candidate_ref || 'efda38e70c05a91a89e6d8261990aa2463b935bd' }}
-  # One candidate experiment per measure shard; the candidate is the base build with other settings.
+  CANDIDATE_REF: ${{ inputs.candidate_ref || '7dec9ff9579c4a4c3367d21608950d57b6f7fc56' }}
+  # One experiment per measure shard. applyToBase runs the base build with the same settings.
   EXPERIMENTS: >-
-    [{"label": "solid cursor", "settings": {"editor.cursorBlinking": "solid"}},
-     {"label": "smooth (CSS) cursor", "settings": {"editor.cursorBlinking": "smooth"}},
-     {"label": "no editor open", "openFile": false}]
+    [{"label": "editor focused"},
+     {"label": "editor focused"},
+     {"label": "no editor open, chat input focused", "openFile": false, "applyToBase": true}]
 
 jobs:
   build:
@@ -52,7 +52,7 @@ jobs:
           - name: base
             ref: ${{ inputs.base_ref || 'efda38e70c05a91a89e6d8261990aa2463b935bd' }}
           - name: candidate
-            ref: ${{ inputs.candidate_ref || 'efda38e70c05a91a89e6d8261990aa2463b935bd' }}
+            ref: ${{ inputs.candidate_ref || '7dec9ff9579c4a4c3367d21608950d57b6f7fc56' }}
     steps:
       - uses: actions/cache@v6
         id: build-cache

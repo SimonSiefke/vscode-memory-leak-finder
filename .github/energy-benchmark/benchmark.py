@@ -313,7 +313,9 @@ def main() -> None:
     if platform.system() != "Darwin":
         parser.error("powermetrics needs macOS")
     builds = {"base": find_app(args.base), "candidate": find_app(args.candidate)}
-    experiments = {"base": {}, "candidate": json.loads(args.candidate_experiment)}
+    candidate_experiment = json.loads(args.candidate_experiment)
+    experiments = {"base": candidate_experiment if candidate_experiment.get("applyToBase") else {},
+                   "candidate": candidate_experiment}
     screens = args.output.parent / f"screens-shard-{args.shard}"
     pairs = []
     consecutive_invalid = 0
