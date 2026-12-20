@@ -33,12 +33,12 @@ concurrency:
 env:
   VSCODE_REPOSITORY: SimonSiefke/vscode
   BASE_REF: ${{ inputs.base_ref || 'efda38e70c05a91a89e6d8261990aa2463b935bd' }}
-  CANDIDATE_REF: ${{ inputs.candidate_ref || 'efda38e70c05a91a89e6d8261990aa2463b935bd' }}
-  # One experiment per measure shard, applied to the candidate (here the base build itself).
-  EXPERIMENTS: >-
-    [{"label": "renderer accessibility off", "args": ["--disable-renderer-accessibility"]},
-     {"label": "renderer accessibility forced on", "args": ["--force-renderer-accessibility"]},
-     {"label": "solid cursor", "settings": {"editor.cursorBlinking": "solid"}}]
+  # One candidate build per measure shard, each compared with the base build.
+  # Keep in step with the candidate builds of the build job.
+  CANDIDATES: >-
+    [{"name": "candidate-1", "ref": "cc735b099417", "label": "cursor blink on the compositor (inline opacity 0.001, will-change)"},
+     {"name": "candidate-2", "ref": "d2159e44c7c2", "label": "cursor blink with an opacity class on the cursors layer"},
+     {"name": "candidate-3", "ref": "827d3d67551b", "label": "cursor blink with an opacity class on the composited cursors layer"}]
 
 jobs:
   build:
@@ -51,8 +51,12 @@ jobs:
         include:
           - name: base
             ref: ${{ inputs.base_ref || 'efda38e70c05a91a89e6d8261990aa2463b935bd' }}
-          - name: candidate
-            ref: ${{ inputs.candidate_ref || 'efda38e70c05a91a89e6d8261990aa2463b935bd' }}
+          - name: candidate-1
+            ref: cc735b099417
+          - name: candidate-2
+            ref: d2159e44c7c2
+          - name: candidate-3
+            ref: 827d3d67551b
     steps:
       - uses: actions/cache@v6
         id: build-cache
@@ -119,9 +123,13 @@ jobs:
           pattern: build-*
           path: .tmp/archives
 
+      - name: Select candidate
+        run: |
+          python3 -c 'import json,os,sys; c = json.loads(os.environ["CANDIDATES"])[int(sys.argv[1]) - 1]; print(f"CANDIDATE_NAME={c[\"name\"]}\nCANDIDATE_REF={c[\"ref\"]}\nCANDIDATE_LABEL={c[\"label\"]}")' "${{ matrix.shard }}" >> "$GITHUB_ENV"
+
       - name: Extract and sign builds
         run: |
-          for name in base candidate; do
+          for name in base "$CANDIDATE_NAME"; do
             mkdir -p ".tmp/$name"
             tar -xzf ".tmp/archives/build-$name/VSCode-darwin-arm64.tgz" -C ".tmp/$name"
             app=$(ls -d ".tmp/$name/VSCode-darwin-arm64/"*.app)
@@ -137,13 +145,13 @@ jobs:
         run: |
           python3 .github/energy-benchmark/benchmark.py \
             --base .tmp/base/VSCode-darwin-arm64 \
-            --candidate .tmp/candidate/VSCode-darwin-arm64 \
+            --candidate ".tmp/$CANDIDATE_NAME/VSCode-darwin-arm64" \
             --base-ref "$BASE_REF" \
             --candidate-ref "$CANDIDATE_REF" \
             --pairs "${{ inputs.pairs || '5' }}" \
             --idle-seconds "${{ inputs.idle_seconds || '120' }}" \
             --shard "${{ matrix.shard }}" \
-            --candidate-experiment "$(python3 -c 'import json,os,sys; print(json.dumps(json.loads(os.environ["EXPERIMENTS"])[int(sys.argv[1]) - 1]))' "${{ matrix.shard }}")" \
+            --candidate-experiment "$(python3 -c 'import json,os; print(json.dumps({"label": os.environ["CANDIDATE_LABEL"]}))')" \
             --output "results/shard-${{ matrix.shard }}.json"
 
       - uses: actions/upload-artifact@v7
