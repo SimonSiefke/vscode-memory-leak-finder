@@ -9,7 +9,7 @@ An `AbortSignal` is a convenient way to cancel things. It is also a convenient w
 
 ## Example
 
-Here is an example of an abort signal leak in NodeJS
+Here is an example of an abort signal leak in Node.js, in simplified code:
 
 ```js
 function connect({ port, signal }) {
@@ -24,6 +24,10 @@ function connect({ port, signal }) {
 ```
 
 Nothing removes the listener when the socket closes. The signal keeps `onAbort`, and `onAbort` keeps `socket`. Every closed socket stays in memory for as long as the signal exists.
+
+This chart shows the leak in Node.js 25.8.1, after opening and closing 17 connections with the same signal. Black is the number of objects and functions before, and red is what the 17 connections left behind:
+
+![Bar chart of 18 functions and classes that grew. Socket, Listener and onAbort each grew by 17.](/net-connect-abort-signal-leak.svg)
 
 On a server, this can add up with every connection until the process runs out of memory. In an Electron app or a single-page app, memory grows the longer the window stays open.
 
@@ -70,6 +74,8 @@ Most of the leaking code I looked at did remove the listener, but not when:
 A scenario for the example above exports a `run` function. The test server, which closes each connection, is left out here:
 
 ```ts
+const shutdown = new AbortController()
+
 export const run = async () => {
   const socket = net.connect({ port: 8123, signal: shutdown.signal })
   socket.resume()
