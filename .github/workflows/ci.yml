@@ -1455,6 +1455,8 @@ jobs:
         run: test -s .vscode-charts/css-selector-stats/index.html
       - name: Build documentation site
         run: npm run docs:build --workspace packages/docs
+      - name: Build blog
+        run: npm run blog:build --workspace packages/blog
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
