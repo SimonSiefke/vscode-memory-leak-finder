@@ -257,24 +257,30 @@ test('runTestsWithCallback - inspect integrated browser starts memory worker aft
 
   expect(result.type).toBe('success')
   expect(events).toEqual(['snapshot-targets', 'setup-test', 'start-memory-worker', 'measure-start', 'memory-dispose'])
-  expect(mockStartWorker).toHaveBeenCalledWith(
-    'ws://browser',
-    'ws://electron',
-    expect.any(Number),
-    'named-function-count3',
-    expect.any(Number),
-    false,
-    false,
-    false,
-    true,
-    false,
-    0,
-    0,
-    0,
-    123,
-    ['existing-target'],
-    false,
-  )
+  expect(mockStartWorker.mock.calls).toEqual([
+    [
+      {
+        attachedToPageTimeout: expect.any(Number),
+        connectionId: expect.any(Number),
+        devtoolsWebSocketUrl: 'ws://browser',
+        electronWebSocketUrl: 'ws://electron',
+        excludedTargetIds: ['existing-target'],
+        inspectExtensions: false,
+        inspectExtensionsPort: 0,
+        inspectIntegratedBrowser: true,
+        inspectProcess: '',
+        inspectPtyHost: false,
+        inspectPtyHostPort: 0,
+        inspectSharedProcess: false,
+        inspectSharedProcessPort: 0,
+        measureId: 'named-function-count3',
+        measureNode: false,
+        pid: 123,
+        testWorkerRpc: rpc,
+        webSocketCompression: false,
+      },
+    ],
+  ])
 })
 
 test('runTestsWithCallback - minimal reproduction result path uses scenario name', async () => {
@@ -430,26 +436,30 @@ test('runTestsWithCallback - inspect process starts memory worker after setup', 
   expect(result.type).toBe('success')
   expect(events).toEqual(['setup-test', 'start-memory-worker', 'measure-start', 'memory-dispose'])
   expect(mockGetBrowserPageTargetIds).not.toHaveBeenCalled()
-  expect(mockStartWorker).toHaveBeenCalledWith(
-    'ws://browser',
-    'ws://electron',
-    expect.any(Number),
-    'named-function-count3',
-    expect.any(Number),
-    false,
-    false,
-    false,
-    false,
-    false,
-    0,
-    0,
-    0,
-    123,
-    [],
-    false,
-    'vite.js',
-    rpc,
-  )
+  expect(mockStartWorker.mock.calls).toEqual([
+    [
+      {
+        attachedToPageTimeout: expect.any(Number),
+        connectionId: expect.any(Number),
+        devtoolsWebSocketUrl: 'ws://browser',
+        electronWebSocketUrl: 'ws://electron',
+        excludedTargetIds: [],
+        inspectExtensions: false,
+        inspectExtensionsPort: 0,
+        inspectIntegratedBrowser: false,
+        inspectProcess: 'vite.js',
+        inspectPtyHost: false,
+        inspectPtyHostPort: 0,
+        inspectSharedProcess: false,
+        inspectSharedProcessPort: 0,
+        measureId: 'named-function-count3',
+        measureNode: false,
+        pid: 123,
+        testWorkerRpc: rpc,
+        webSocketCompression: false,
+      },
+    ],
+  ])
   expect(mockMemoryCompare).toHaveBeenCalledWith(
     memoryRpc,
     expect.any(Number),

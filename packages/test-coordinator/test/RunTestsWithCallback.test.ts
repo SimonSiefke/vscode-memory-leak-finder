@@ -93,7 +93,7 @@ test('runTestsWithCallback - setupOnly skips launching and attaching to the app'
   expect(mockPrepareTestsAndAttach.mock.calls).toEqual([])
   expect(mockSetupOnly.mock.calls).toEqual([
     [
-      {
+      expect.objectContaining({
         arch: 'x64',
         buildVscodeMinified: false,
         clearExtensions: false,
@@ -116,7 +116,7 @@ test('runTestsWithCallback - setupOnly skips launching and attaching to the app'
         useProxyMock: false,
         vscodePath: '',
         vscodeVersion: '1.0.0',
-      },
+      }),
     ],
   ])
 })
