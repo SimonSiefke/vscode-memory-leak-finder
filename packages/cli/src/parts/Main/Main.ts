@@ -1,3 +1,4 @@
+import { CliArgumentError } from '../CliArgumentError/CliArgumentError.ts'
 import * as Cli from '../Cli/Cli.ts'
 import * as StdoutWorker from '../StdoutWorker/StdoutWorker.ts'
 
@@ -16,6 +17,12 @@ export const main = async (): Promise<void> => {
   const relevantArgv: string[] = argv.slice(2)
   try {
     await Cli.run(platform, arch, relevantArgv, env)
+  } catch (error) {
+    if (!(error instanceof CliArgumentError)) {
+      throw error
+    }
+    console.error(`Error: ${error.message}`)
+    process.exitCode = 1
   } finally {
     await StdoutWorker.cleanup()
   }

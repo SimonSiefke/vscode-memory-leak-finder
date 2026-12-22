@@ -1,19 +1,29 @@
+import * as CliFlags from '../CliFlags/CliFlags.ts'
 import * as CommandMap from '../CommandMap/CommandMap.ts'
 import * as CommandMapRef from '../CommandMapRef/CommandMapRef.ts'
 import * as CreateAllMockDataZip from '../CreateAllMockDataZip/CreateAllMockDataZip.ts'
 import * as InitialStart from '../InitialStart/InitialStart.ts'
 import * as IsWindows from '../IsWindows/IsWindows.ts'
+import { normalizeArgv } from '../NormalizeArgv/NormalizeArgv.ts'
 import * as ParseArgv from '../ParseArgv/ParseArgv.ts'
 import * as StdinDataState from '../StdinDataState/StdinDataState.ts'
 import * as StdoutWorker from '../StdoutWorker/StdoutWorker.ts'
 import * as Stdout from '../Stdout/Stdout.ts'
 
-export const run = async (platform: string, arch: string, argv: readonly string[], env: NodeJS.ProcessEnv): Promise<void> => {
-  if (argv[argv.lastIndexOf('--measure') + 1] === 'duplicate-code' && argv.includes('--measure')) {
+const isDuplicateCodeMeasure = (argv: readonly string[]): boolean => {
+  const index = argv.findLastIndex((argument) => argument === '--measure' || argument.startsWith('--measure='))
+  return argv[index] === '--measure=duplicate-code' || (argv[index] === '--measure' && argv[index + 1] === 'duplicate-code')
+}
+
+export const run = async (platform: string, arch: string, rawArgv: readonly string[], env: NodeJS.ProcessEnv): Promise<void> => {
+  if (isDuplicateCodeMeasure(rawArgv)) {
+    const argv = normalizeArgv(rawArgv, CliFlags.duplicateCodeFlags)
     const { measureDuplicateCode } = await import('../MeasureDuplicateCode/MeasureDuplicateCode.ts')
     await measureDuplicateCode(argv)
     return
   }
+  // Check the command line before starting any worker.
+  const argv = normalizeArgv(rawArgv, CliFlags.cliFlags)
   await StdoutWorker.initialize()
   Object.assign(CommandMapRef.commandMapRef, CommandMap.commandMap)
   if (argv.includes('--create-all-mock-data-zip')) {
