@@ -23,15 +23,9 @@ function connect({ port, signal }) {
 }
 ```
 
-Nothing removes the listener when the socket closes. The signal keeps `onAbort`, and `onAbort` keeps `socket`. Every closed socket stays in memory for as long as the signal exists.
-
-This chart shows the leak in Node.js 25.8.1, after opening and closing 17 connections with the same signal. Black is the number of objects and functions before, and red is what the 17 connections left behind:
+Nothing removes the listener when the socket closes. The signal keeps `onAbort`, and `onAbort` keeps `socket`. Every closed socket stays in memory for as long as the signal exists:
 
 ![Bar chart of 18 functions and classes that grew. Socket, Listener and onAbort each grew by 17.](/net-connect-abort-signal-leak.svg)
-
-On a server, this can add up with every connection until the process runs out of memory. In an Electron app or a single-page app, memory grows the longer the window stays open.
-
-A signal that is only used for one socket is not a problem, because both are collected together.
 
 ## Remove the listener
 
