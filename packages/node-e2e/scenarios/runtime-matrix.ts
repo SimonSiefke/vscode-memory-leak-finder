@@ -250,7 +250,7 @@ add('vm', {
   'context-options': () => vm.createContext({}, { microtaskMode: 'afterEvaluate', codeGeneration: { strings: false } }),
   'context-timer-closure': () => vm.runInNewContext('clear(set(() => {}, 1e5))', { set: setTimeout, clear: clearTimeout }),
   'context-promise': () => vm.runInNewContext('Promise.resolve(1)'),
-  'context-pending-promise': () => vm.runInNewContext('new Promise(() => {})'),
+  'context-pending-promise': () => void vm.runInNewContext('new Promise(() => {})'),
   'context-error': () => expectError(() => vm.runInNewContext('throw new Error("stop")')),
   'context-syntax-error': () => expectError(() => vm.runInNewContext('{')),
   'context-timeout': () => expectError(() => vm.runInNewContext('for (;;);', {}, { timeout: 5 })),

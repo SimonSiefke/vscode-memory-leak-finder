@@ -39,10 +39,11 @@ for (const [compress, decompress, Compress, Decompress] of codecs) {
   })
   add('stream-close', async () => {
     const stream = z[`create${Compress}`]()
-    await callback((done) => stream.close(done))
+    // Closing before the end reports a premature close.
+    await new Promise((resolve) => stream.close(resolve))
   })
   add('stream-flush-reset', async () => {
-    const stream = z[`create${Compress}`]().resume()
+    const stream = z[`create${Compress}`]().on('error', noop).resume()
     stream.write('a')
     await callback((done) => stream.flush(done))
     stream.reset()

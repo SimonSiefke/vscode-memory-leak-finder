@@ -102,7 +102,12 @@ const handles: Record<string, (handle: fs.promises.FileHandle) => unknown> = {
   },
   'read-stream': (handle) => handle.createReadStream({ autoClose: false, signal: longLivedSignal }).toArray(),
   'read-stream-destroy': (handle) => waitForClose(handle.createReadStream({ autoClose: false }).destroy()),
-  'write-stream': (handle) => waitForClose(handle.createWriteStream({ autoClose: false }).end('a')),
+  'write-stream': async (handle) => {
+    const stream = handle.createWriteStream({ autoClose: false }).end('a')
+    await nextEvent(stream, 'finish')
+    // The handle can't be closed while the stream still uses it.
+    await waitForClose(stream.destroy())
+  },
   'web-stream': async (handle) => {
     for await (const _ of handle.readableWebStream());
   },

@@ -66,36 +66,41 @@ const processes: Record<string, () => unknown> = {
 }
 for (const [name, run] of Object.entries(processes)) scenarios[`process-${name}`] = { skip, run }
 
+// Waits for 'exit': 'close' is not emitted after the parent disconnects.
 const forks: Record<string, (options: child_process.ForkOptions) => Promise<unknown>> = {
   message: async (options) => {
     const child = fork('./child.cjs', options)
+    const exit = nextEvent(child, 'exit')
     child.send('hello')
     await nextEvent(child, 'message')
     child.disconnect()
-    await waitForClose(child)
+    await exit
   },
   kill: async (options) => {
     const child = fork('./child.cjs', options)
+    const exit = nextEvent(child, 'exit')
     child.send('hello')
     child.kill('SIGKILL')
-    await waitForClose(child)
+    await exit
   },
   'send-after-disconnect': async (options) => {
     const child = fork('./child.cjs', options).on('error', noop)
+    const exit = nextEvent(child, 'exit')
     child.disconnect()
     child.send('hello', noop)
-    await waitForClose(child)
+    await exit
   },
   'send-handle': async (options) => {
     const { createServer } = await import('node:net')
     const child = fork('./child.cjs', options)
+    const exit = nextEvent(child, 'exit')
     const server = createServer().listen(0, '127.0.0.1')
     await nextEvent(server, 'listening')
     child.send('server', server)
     await nextEvent(child, 'message')
     server.close()
     child.disconnect()
-    await waitForClose(child)
+    await exit
   },
 }
 for (const serialization of ['json', 'advanced'] as const) {

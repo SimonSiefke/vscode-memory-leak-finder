@@ -28,7 +28,7 @@ const operations: Record<string, (stream: any) => unknown> = {
     finish(stream)
     await ignoreError(() => promises.finished(stream, { signal: AbortSignal.timeout(1) }))
   },
-  destroy: (stream) => waitForClose(stream.destroy()),
+  destroy: (stream) => waitForClose(stream.on('error', noop).destroy()),
   'destroy-error': (stream) => waitForClose(stream.on('error', noop).destroy(new Error('stop'))),
   'finished-cleanup': (stream) => finished(stream, { signal: longLivedSignal }, noop)(),
   'finished-destroy': async (stream) => {
@@ -63,6 +63,15 @@ for (const [type, create] of Object.entries(types)) {
   }
 }
 
+// Operators check the signal between chunks, so the source has to keep producing some.
+const endless = () =>
+  new Readable({
+    objectMode: true,
+    read() {
+      setImmediate(() => this.push('a'))
+    },
+  })
+
 const operators: Record<string, (stream: any, options: any) => any> = {
   map: (stream, options) => stream.map((x: any) => x, options).toArray(),
   filter: (stream, options) => stream.filter(() => true, options).toArray(),
@@ -87,7 +96,7 @@ for (const [name, run] of Object.entries(operators)) {
   scenarios[`operator-${name}-abort`] = {
     async run() {
       const controller = new AbortController()
-      const done = ignoreError(() => run(new Readable({ read() {}, objectMode: true }), { signal: controller.signal }))
+      const done = ignoreError(() => run(endless(), { signal: controller.signal }))
       controller.abort()
       await done
     },
@@ -123,8 +132,7 @@ const longLived: Record<string, () => unknown> = {
     source.write('a')
     for await (const _ of source.iterator({ destroyOnReturn: false })) break
   },
-  'pipeline-callback': () =>
-    callback((done) => pipeline(Readable.from(['a']), new PassThrough(), sink, { end: false } as any, done as any)),
+  'pipeline-callback': () => callback((done) => pipeline(Readable.from(['a']), new PassThrough().resume(), done as any)),
   'compose-functions': async () => {
     const composed: any = compose(
       async function* (chunks: any) {

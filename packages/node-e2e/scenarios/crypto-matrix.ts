@@ -6,6 +6,8 @@ import type { Scenario } from '../src/types.ts'
 export const scenarios: Record<string, Scenario> = {}
 const c = crypto as any
 const data = Buffer.from('hello')
+// Newer versions require an output length for SHAKE.
+const createHash = (hash: string) => crypto.createHash(hash, hash === 'shake256' ? { outputLength: 32 } : undefined)
 
 for (const hash of [
   'md5',
@@ -21,9 +23,15 @@ for (const hash of [
   'ripemd160',
 ]) {
   const skip = () => (crypto.getHashes().some((name) => name.toLowerCase() === hash) ? undefined : `${hash} is not available`)
-  scenarios[`hash-${hash}`] = { skip, run: () => crypto.createHash(hash).update(data).digest('hex') }
-  scenarios[`hash-${hash}-unfinished-copy`] = { skip, run: () => crypto.createHash(hash).update(data).copy() }
-  scenarios[`hash-${hash}-one-shot`] = { skip, run: () => c.hash?.(hash, data) }
+  scenarios[`hash-${hash}`] = { skip, run: () => createHash(hash).update(data).digest('hex') }
+  scenarios[`hash-${hash}-unfinished-copy`] = {
+    skip,
+    run: () =>
+      createHash(hash)
+        .update(data)
+        .copy(hash === 'shake256' ? { outputLength: 32 } : undefined),
+  }
+  scenarios[`hash-${hash}-one-shot`] = { skip, run: () => c.hash?.(hash, data, { outputLength: hash === 'shake256' ? 32 : undefined }) }
   if (hash !== 'shake256') scenarios[`hmac-${hash}`] = { skip, run: () => crypto.createHmac(hash, 'key').update(data).digest() }
 }
 scenarios['hash-stream'] = {
