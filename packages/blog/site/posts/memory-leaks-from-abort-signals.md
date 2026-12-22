@@ -27,7 +27,7 @@ Nothing removes the listener when the server is closed in another way, such as w
 
 ## Remove the listener
 
-Remove the listener when the server closes:
+To fix the leak, remove the listener when the server closes:
 
 ```js
 signal.addEventListener('abort', onAborted, { once: true })
@@ -36,21 +36,6 @@ this.onClose((instance, done) => {
   signal.removeEventListener('abort', onAborted)
   done()
 })
-```
-
-This fix is not part of Fastify yet.
-
-The option `{ once: true }` is not enough. It removes the listener after the signal aborts, and a shutdown signal usually doesn't abort until the application exits.
-
-In an async function, use `finally`, which also runs when the work fails:
-
-```ts
-signal.addEventListener('abort', onAbort)
-try {
-  return await work()
-} finally {
-  signal.removeEventListener('abort', onAbort)
-}
 ```
 
 ## Commonly missed cases
