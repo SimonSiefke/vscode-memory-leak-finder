@@ -9,17 +9,7 @@ An `AbortSignal` is a convenient way to cancel things. It is also a convenient w
 
 ## Example
 
-An application uses one signal to close its connections on shutdown:
-
-```ts
-import net from 'node:net'
-
-const shutdown = new AbortController()
-
-const socket = net.connect({ port: 8123, signal: shutdown.signal })
-```
-
-Inside Node.js, `net.connect` adds a listener to that signal. Simplified, the code looks like this:
+Here is an example of an abort signal leak in NodeJS
 
 ```js
 function connect({ port, signal }) {
@@ -27,7 +17,7 @@ function connect({ port, signal }) {
   const onAbort = () => {
     socket._aborted = true
   }
-  signal.addEventListener('abort', onAbort) // [!code highlight]
+  signal.addEventListener('abort', onAbort) // never removed
   // ... connect to the port
   return socket
 }
@@ -45,9 +35,7 @@ Remove the listener when the socket closes:
 
 ```js
 signal.addEventListener('abort', onAbort)
-socket.once('close', () => { // [!code ++]
-  signal.removeEventListener('abort', onAbort) // [!code ++]
-}) // [!code ++]
+socket.once('close', () => signal.removeEventListener('abort', onAbort)) // [!code ++]
 ```
 
 Node.js doesn't need this listener at all, because every stream with a signal already has one that is removed on `close`. My fix for Node.js deletes the extra listener. It is not merged yet.
