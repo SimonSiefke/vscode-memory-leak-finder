@@ -36,9 +36,9 @@ env:
   # One candidate build per measure shard, each compared with the base build.
   # Keep in step with the candidate builds of the build job.
   CANDIDATES: >-
-    [{"name": "candidate-1", "ref": "cc735b099417", "label": "cursor blink on the compositor (inline opacity 0.001, will-change)"},
-     {"name": "candidate-2", "ref": "d2159e44c7c2", "label": "cursor blink with an opacity class on the cursors layer"},
-     {"name": "candidate-3", "ref": "827d3d67551b", "label": "cursor blink with an opacity class on the composited cursors layer"}]
+    [{"name": "candidate-1", "ref": "cc735b099417dd22d79c48d72c36f10a15de2565", "label": "cursor blink on the compositor (inline opacity 0.001, will-change)"},
+     {"name": "candidate-2", "ref": "d2159e44c7c2b41f1ba1601dfe0cd559e45ba30a", "label": "cursor blink with an opacity class on the cursors layer"},
+     {"name": "candidate-3", "ref": "827d3d67551b118623942fd3527aacc666f1550e", "label": "cursor blink with an opacity class on the composited cursors layer"}]
 
 jobs:
   build:
@@ -52,11 +52,11 @@ jobs:
           - name: base
             ref: ${{ inputs.base_ref || 'efda38e70c05a91a89e6d8261990aa2463b935bd' }}
           - name: candidate-1
-            ref: cc735b099417
+            ref: cc735b099417dd22d79c48d72c36f10a15de2565
           - name: candidate-2
-            ref: d2159e44c7c2
+            ref: d2159e44c7c2b41f1ba1601dfe0cd559e45ba30a
           - name: candidate-3
-            ref: 827d3d67551b
+            ref: 827d3d67551b118623942fd3527aacc666f1550e
     steps:
       - uses: actions/cache@v6
         id: build-cache
