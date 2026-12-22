@@ -9,34 +9,38 @@ An `AbortSignal` is a convenient way to cancel things. It is also a convenient w
 
 ## Example
 
-Here is an example of an abort signal leak in Node.js, in simplified code:
+Fastify can close a server when a signal aborts. In simplified code, `listen` does this:
 
 ```js
-function connect({ port, signal }) {
-  const socket = new Socket()
-  const onAbort = () => {
-    socket._aborted = true
+listen({ port, signal }) {
+  const onAborted = () => {
+    this.close()
   }
-  signal.addEventListener('abort', onAbort) // never removed
-  // ... connect to the port
-  return socket
+  signal.addEventListener('abort', onAborted, { once: true })
+  // ... listen on the port
 }
 ```
 
-Nothing removes the listener when the socket closes. The signal keeps `onAbort`, and `onAbort` keeps `socket`. Every closed socket stays in memory for as long as the signal exists:
+Nothing removes the listener when the server is closed in another way, such as with `app.close()`. The signal keeps `onAborted`, and `onAborted` keeps the server. When several servers use the same signal, for example in tests, every closed server stays in memory for as long as the signal exists.
 
-![Bar chart of 18 functions and classes that grew. Socket, Listener and onAbort each grew by 17.](/net-connect-abort-signal-leak.svg)
+This chart shows 12 of the 135 functions and classes that grew after starting and closing 17 servers. Black is the count before, and red is what the 17 servers left behind:
+
+![Bar chart of 12 functions and classes that grew. Server, Listener and onAborted each grew by 17.](/fastify-abort-signal-leak.svg)
 
 ## Remove the listener
 
-Remove the listener when the socket closes:
+Remove the listener when the server closes:
 
 ```js
-signal.addEventListener('abort', onAbort)
-socket.once('close', () => signal.removeEventListener('abort', onAbort)) // [!code ++]
+signal.addEventListener('abort', onAborted, { once: true })
+// [!code ++:4]
+this.onClose((instance, done) => {
+  signal.removeEventListener('abort', onAborted)
+  done()
+})
 ```
 
-Node.js doesn't need this listener at all, because every stream with a signal already has one that is removed on `close`. My fix for Node.js deletes the extra listener. It is not merged yet.
+This fix is not part of Fastify yet.
 
 The option `{ once: true }` is not enough. It removes the listener after the signal aborts, and a shutdown signal usually doesn't abort until the application exits.
 
@@ -65,32 +69,32 @@ Most of the leaking code I looked at did remove the listener, but not when:
 
 [vscode-memory-leak-finder](https://github.com/SimonSiefke/vscode-memory-leak-finder) runs a scenario 17 times and compares the heap snapshots from before and after. I built it to find memory leaks in VS Code, where it has led to more than 200 merged fixes. It also measures Node.js, npm packages and Electron apps.
 
-A scenario for the example above exports a `run` function. The test server, which closes each connection, is left out here:
+A scenario for the example above exports a `run` function:
 
 ```ts
 const shutdown = new AbortController()
 
 export const run = async () => {
-  const socket = net.connect({ port: 8123, signal: shutdown.signal })
-  socket.resume()
-  await new Promise((resolve) => socket.once('close', resolve))
+  const app = fastify()
+  await app.listen({ port: 0, signal: shutdown.signal })
+  await app.close()
 }
 ```
 
-The result lists what grew, and where it was created. This is an excerpt, measured with Node.js 25.8.1:
+The result lists what grew, and where it was created. This is an excerpt, measured with Fastify 5.12.10 and Node.js 25.8.1:
 
 ```json
 {
   "isLeak": true,
   "namedFunctionCount3": [
-    { "count": 24, "delta": 17, "name": "Socket", "sourceLocation": "node:net:363:15" },
+    { "count": 23, "delta": 17, "name": "Server", "sourceLocation": "node:_http_server:573:15" },
     { "count": 23, "delta": 17, "name": "Listener", "sourceLocation": "node:internal/event_target:459:13" },
-    { "count": 22, "delta": 17, "name": "onAbort", "sourceLocation": "node:net:1724:18" }
+    { "count": 22, "delta": 17, "name": "onAborted", "sourceLocation": "fastify/lib/server.js:52:26" }
   ]
 }
 ```
 
-Each run leaves one socket and its `onAbort` listener behind. Without the extra listener, the list is empty.
+Each run leaves one server and its `onAborted` listener behind. After the fix, the list is empty.
 
 The number 17 is arbitrary, but it stands out. When something runs 17 times and leaves exactly 17 more objects of a kind behind, that is unlikely to be a coincidence. It can still be a cache that stops growing later, so confirm a leak with more runs.
 
