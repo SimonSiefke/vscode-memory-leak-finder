@@ -9,57 +9,34 @@ An `AbortSignal` is a convenient way to cancel things. It is also a convenient w
 
 ## Example
 
-This job stops when the application shuts down:
+This leak is in Node.js itself. An application uses one signal to stop its child processes on shutdown, and tries to start a command that doesn't exist:
 
 ```ts
+import { spawn } from 'node:child_process'
+
 const shutdown = new AbortController()
 
-class Job {
-  buffer = new Uint8Array(1024)
-
-  constructor(signal: AbortSignal) {
-    signal.addEventListener('abort', () => this.stop())
-  }
-
-  stop() {
-    this.buffer.fill(0)
-  }
-}
-
-const job = new Job(shutdown.signal)
-job.stop()
+const child = spawn('missing-command', { signal: shutdown.signal })
+child.on('error', () => {})
 ```
 
-The job has stopped, but it stays in memory. The signal keeps the listener, the listener keeps the job, and the job keeps its buffer. `shutdown` lives as long as the application, so every job does too.
+`spawn` adds an `abort` listener to the signal, and removes it when the child process emits `exit`. A process that never started emits `error` and `close`, but not `exit`. The listener stays on the signal, and keeps the `ChildProcess` and its three sockets in memory for as long as the signal exists.
 
-On a server, this can add up with every request until the process runs out of memory. In an Electron app or a single-page app, memory grows the longer the window stays open.
+On a server, a leak like this can add up with every request until the process runs out of memory. In an Electron app or a single-page app, memory grows the longer the window stays open.
 
-A signal that is only used for one job is not a problem, because the signal and the job are collected together.
+A signal that is only used for one operation is not a problem, because both are collected together.
 
 ## Remove the listener
 
-Remove the listener when the work is done:
+The fix in Node.js is to also remove the listener on `close`. It is not merged yet:
 
-```ts
-class Job {
-  buffer = new Uint8Array(1024)
-  signal: AbortSignal // [!code ++]
-
-  constructor(signal: AbortSignal) {
-    signal.addEventListener('abort', () => this.stop()) // [!code --]
-    this.signal = signal // [!code ++]
-    signal.addEventListener('abort', this.stop) // [!code ++]
-  }
-
-  stop() { // [!code --]
-  stop = () => { // [!code ++]
-    this.signal.removeEventListener('abort', this.stop) // [!code ++]
-    this.buffer.fill(0)
-  }
-}
+```js
+const disposable = addAbortAlgorithmDisposable(signal, onAbortListener)
+child.once('exit', disposable[SymbolDispose])
+child.once('close', disposable[SymbolDispose]) // [!code ++]
 ```
 
-In an async function, use `finally`:
+In your own async functions, use `finally`, which also runs when the work fails:
 
 ```ts
 signal.addEventListener('abort', onAbort)
@@ -86,31 +63,32 @@ Most of the leaking code I looked at did remove the listener, but not when:
 
 [vscode-memory-leak-finder](https://github.com/SimonSiefke/vscode-memory-leak-finder) runs a scenario 17 times and compares the heap snapshots from before and after. I built it to find memory leaks in VS Code, where it has led to more than 200 merged fixes. It also measures Node.js, npm packages and Electron apps.
 
-A scenario for the job above exports a `run` function:
+A scenario for the example above exports a `run` function:
 
 ```ts
-export const run = () => {
-  const job = new Job(shutdown.signal)
-  job.stop()
+export const run = async () => {
+  const child = spawn('missing-command', { signal: shutdown.signal })
+  child.on('error', () => {})
+  await new Promise((resolve) => child.once('close', resolve))
 }
 ```
 
-The result lists what grew, and where it was created:
+The result lists what grew, and where it was created. This is an excerpt, measured with Node.js 25.8.1:
 
 ```json
 {
   "isLeak": true,
   "namedFunctionCount3": [
-    { "count": 23, "delta": 17, "name": "Listener", "sourceLocation": "node:internal/event_target:459:13" },
-    { "count": 23, "delta": 17, "name": "Job", "sourceLocation": "scenarios/blog-leak.ts:5:13" },
-    { "count": 22, "delta": 17, "name": "anonymous", "sourceLocation": "scenarios/blog-leak.ts:6:37" }
+    { "count": 68, "delta": 51, "name": "Socket", "sourceLocation": "node:net:363:15" },
+    { "count": 23, "delta": 17, "name": "ChildProcess", "sourceLocation": "node:internal/child_process:254:21" },
+    { "count": 22, "delta": 17, "name": "onAbortListener", "sourceLocation": "node:child_process:827:28" }
   ]
 }
 ```
 
-After the fix, the list is empty.
+Each run leaves one `ChildProcess`, one listener and three sockets behind. After the fix, the list is empty.
 
-The number 17 is arbitrary, but it stands out. When something runs 17 times and leaves exactly 17 more objects behind, that is unlikely to be a coincidence. It can still be a cache that stops growing later, so confirm a leak with more runs.
+The number 17 is arbitrary, but it stands out. When something runs 17 times and leaves exactly 17 more objects of a kind behind, that is unlikely to be a coincidence. It can still be a cache that stops growing later, so confirm a leak with more runs.
 
 ## Find leaks with an AI agent
 
