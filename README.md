@@ -10,6 +10,14 @@ documentation index.
 See the [`large-benchmark` package documentation](packages/large-benchmark/README.md)
 for workflow usage, benchmark coverage, requirements, and local examples.
 
+## Find leaks with an AI agent
+
+```sh
+npx skills add SimonSiefke/vscode-memory-leak-finder
+```
+
+Then ask your agent to find and fix memory leaks in a repository. See [`skills`](skills/README.md).
+
 ## Quickstart
 
 ```sh
