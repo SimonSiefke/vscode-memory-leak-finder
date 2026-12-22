@@ -1,7 +1,8 @@
 // Matches scenario names against comma-separated regular expressions. Controls are only selected by exact name.
 export const selectScenarios = (names: readonly string[], only: string | undefined): readonly string[] => {
   const available = names.filter((name) => !name.startsWith('control-'))
-  if (!only) return available
+  // Package scenarios install npm packages, so they have to be selected.
+  if (!only) return available.filter((name) => !name.startsWith('npm-'))
   const patterns = only.split(',').map((pattern) => pattern.trim())
   const selected = names.filter((name) =>
     patterns.some((pattern) => name === pattern || (available.includes(name) && new RegExp(pattern).test(name))),
