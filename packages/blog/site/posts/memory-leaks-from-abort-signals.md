@@ -9,34 +9,52 @@ An `AbortSignal` is a convenient way to cancel things. It is also a convenient w
 
 ## Example
 
-This leak is in Node.js itself. An application uses one signal to stop its child processes on shutdown, and tries to start a command that doesn't exist:
+An application uses one signal to close its connections on shutdown:
 
 ```ts
-import { spawn } from 'node:child_process'
+import net from 'node:net'
 
 const shutdown = new AbortController()
 
-const child = spawn('missing-command', { signal: shutdown.signal })
-child.on('error', () => {})
+const socket = net.connect({ port: 8123, signal: shutdown.signal })
 ```
 
-`spawn` adds an `abort` listener to the signal, and removes it when the child process emits `exit`. A process that never started emits `error` and `close`, but not `exit`. The listener stays on the signal, and keeps the `ChildProcess` and its three sockets in memory for as long as the signal exists.
+Inside Node.js, `net.connect` adds a listener to that signal. Simplified, the code looks like this:
 
-On a server, a leak like this can add up with every request until the process runs out of memory. In an Electron app or a single-page app, memory grows the longer the window stays open.
+```js
+function connect({ port, signal }) {
+  const socket = new Socket()
+  const onAbort = () => {
+    socket._aborted = true
+  }
+  signal.addEventListener('abort', onAbort) // [!code highlight]
+  // ... connect to the port
+  return socket
+}
+```
 
-A signal that is only used for one operation is not a problem, because both are collected together.
+Nothing removes the listener when the socket closes. The signal keeps `onAbort`, and `onAbort` keeps `socket`. Every closed socket stays in memory for as long as the signal exists.
+
+On a server, this can add up with every connection until the process runs out of memory. In an Electron app or a single-page app, memory grows the longer the window stays open.
+
+A signal that is only used for one socket is not a problem, because both are collected together.
 
 ## Remove the listener
 
-The fix in Node.js is to also remove the listener on `close`. It is not merged yet:
+Remove the listener when the socket closes:
 
 ```js
-const disposable = addAbortAlgorithmDisposable(signal, onAbortListener)
-child.once('exit', disposable[SymbolDispose])
-child.once('close', disposable[SymbolDispose]) // [!code ++]
+signal.addEventListener('abort', onAbort)
+socket.once('close', () => { // [!code ++]
+  signal.removeEventListener('abort', onAbort) // [!code ++]
+}) // [!code ++]
 ```
 
-In your own async functions, use `finally`, which also runs when the work fails:
+Node.js doesn't need this listener at all, because every stream with a signal already has one that is removed on `close`. My fix for Node.js deletes the extra listener. It is not merged yet.
+
+The option `{ once: true }` is not enough. It removes the listener after the signal aborts, and a shutdown signal usually doesn't abort until the application exits.
+
+In an async function, use `finally`, which also runs when the work fails:
 
 ```ts
 signal.addEventListener('abort', onAbort)
@@ -46,8 +64,6 @@ try {
   signal.removeEventListener('abort', onAbort)
 }
 ```
-
-The option `{ once: true }` is not enough. It removes the listener after the signal aborts, and a shutdown signal usually doesn't abort until the application exits.
 
 ## Commonly missed cases
 
@@ -63,13 +79,13 @@ Most of the leaking code I looked at did remove the listener, but not when:
 
 [vscode-memory-leak-finder](https://github.com/SimonSiefke/vscode-memory-leak-finder) runs a scenario 17 times and compares the heap snapshots from before and after. I built it to find memory leaks in VS Code, where it has led to more than 200 merged fixes. It also measures Node.js, npm packages and Electron apps.
 
-A scenario for the example above exports a `run` function:
+A scenario for the example above exports a `run` function. The test server, which closes each connection, is left out here:
 
 ```ts
 export const run = async () => {
-  const child = spawn('missing-command', { signal: shutdown.signal })
-  child.on('error', () => {})
-  await new Promise((resolve) => child.once('close', resolve))
+  const socket = net.connect({ port: 8123, signal: shutdown.signal })
+  socket.resume()
+  await new Promise((resolve) => socket.once('close', resolve))
 }
 ```
 
@@ -79,14 +95,14 @@ The result lists what grew, and where it was created. This is an excerpt, measur
 {
   "isLeak": true,
   "namedFunctionCount3": [
-    { "count": 68, "delta": 51, "name": "Socket", "sourceLocation": "node:net:363:15" },
-    { "count": 23, "delta": 17, "name": "ChildProcess", "sourceLocation": "node:internal/child_process:254:21" },
-    { "count": 22, "delta": 17, "name": "onAbortListener", "sourceLocation": "node:child_process:827:28" }
+    { "count": 24, "delta": 17, "name": "Socket", "sourceLocation": "node:net:363:15" },
+    { "count": 23, "delta": 17, "name": "Listener", "sourceLocation": "node:internal/event_target:459:13" },
+    { "count": 22, "delta": 17, "name": "onAbort", "sourceLocation": "node:net:1724:18" }
   ]
 }
 ```
 
-Each run leaves one `ChildProcess`, one listener and three sockets behind. After the fix, the list is empty.
+Each run leaves one socket and its `onAbort` listener behind. Without the extra listener, the list is empty.
 
 The number 17 is arbitrary, but it stands out. When something runs 17 times and leaves exactly 17 more objects of a kind behind, that is unlikely to be a coincidence. It can still be a cache that stops growing later, so confirm a leak with more runs.
 
