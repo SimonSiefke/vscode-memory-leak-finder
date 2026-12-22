@@ -381,7 +381,7 @@ jobs:
           - name: file-watcher-count
             args: --measure file-watcher-count --runs 37 --restart-between --run-skipped-tests-anyway
           - name: heap-snapshot-bytes
-            args: --measure heapSnapshotBytes --filter-value window-open-new --runs 5
+            args: --measure heapSnapshotBytes --only window-open-new --runs 5
           - name: pending-promise-count-extensions
             args: --measure pending-promise-count --inspect-extensions
           - name: promise-count-extensions
