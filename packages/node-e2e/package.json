@@ -1,0 +1,11 @@
+{
+  "name": "@vscode-memory-leak-finder/node-e2e",
+  "version": "0.0.0-dev",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "type-check": "tsc -p . && tsc -p scenarios/browser",
+    "e2e:node": "node src/main.ts"
+  }
+}

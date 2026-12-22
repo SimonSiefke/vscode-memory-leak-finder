@@ -31,7 +31,8 @@
     "measure-warm-codex-webview-load-time": "npm --prefix packages/build run measure-warm-codex-webview-load-time --",
     "measure-webview-memory": "npm --prefix packages/build run measure-webview-memory --",
     "backport-prs": "npm --prefix packages/build run backport-prs --",
-    "e2e:electron": "node packages/electron-e2e/src/main.ts"
+    "e2e:electron": "node packages/electron-e2e/src/main.ts",
+    "e2e:node": "node packages/node-e2e/src/main.ts"
   },
   "repository": {
     "type": "git",

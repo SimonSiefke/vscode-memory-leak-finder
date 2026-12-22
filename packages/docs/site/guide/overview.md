@@ -15,6 +15,7 @@ Measurements have different scopes. Some inspect a renderer or extension host th
 - `packages/memory-leak-finder` implements DevTools collectors and comparisons.
 - `packages/charts` turns result files into browsable reports.
 - `packages/electron-e2e` measures standalone Electron lifecycle scenarios.
+- `packages/node-e2e` looks for memory leaks in Node.js core APIs.
 - `packages/large-benchmark` runs paired, version-to-version performance investigations.
 - The [measure catalog](/measures/) and [scenario guides](/guide/scenarios) contain detailed measurement and workflow notes.
 - The [leak categories](/guide/leak-categories) name common leak patterns with stable codes such as `ML-1`.

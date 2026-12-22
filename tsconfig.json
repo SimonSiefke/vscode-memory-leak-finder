@@ -16,6 +16,7 @@
     { "path": "./packages/dashboard" },
     { "path": "./packages/e2e" },
     { "path": "./packages/electron-e2e" },
+    { "path": "./packages/node-e2e" },
     { "path": "./packages/agents-e2e" },
     { "path": "./packages/error-worker" },
     { "path": "./packages/exec-worker" },
