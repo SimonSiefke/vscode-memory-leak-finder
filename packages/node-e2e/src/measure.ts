@@ -35,8 +35,8 @@ export interface MeasureResult {
 
 export const getFileName = (name: string): string => name.replaceAll('/', '-')
 
-// Package locations start at node_modules, independent of where the packages are installed.
-const shortenLocation = (location: string): string => location.replace(/^.*\.vscode-npm-e2e-packages\/[^/]+\//, '')
+// Locations start at node_modules or at the scenarios folder, independent of where this repository is.
+const shortenLocation = (location: string): string => location.replace(/^.*\/(?:\.vscode-npm-e2e-packages\/[^/]+|packages\/node-e2e)\//, '')
 
 const shortenLocations = (row: GrowingFunction): GrowingFunction => ({
   ...row,

@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
-import { mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { promisify } from 'node:util'
 
@@ -46,10 +46,19 @@ const install = async (manifest: string, target: string): Promise<string> => {
   }
 }
 
+/** A local package can be rebuilt under the same name, so its content is part of the key. */
+export const getCacheKey = async (manifest: string, packages: Packages): Promise<string> => {
+  const hash = createHash('sha256').update(manifest)
+  for (const spec of Object.values(packages)) {
+    if (spec.startsWith('file:') && spec.endsWith('.tgz')) hash.update(await readFile(spec.slice('file:'.length)))
+  }
+  return hash.digest('hex').slice(0, 16)
+}
+
 /** Installs packages outside of the workspace, once per set of versions, and returns the folder. */
-export const installPackages = (packages: Packages, overrides?: Packages): Promise<string> => {
+export const installPackages = async (packages: Packages, overrides: Packages = {}): Promise<string> => {
   const manifest = JSON.stringify(getManifest(packages, overrides), null, 2) + '\n'
-  const target = join(cachePath, createHash('sha256').update(manifest).digest('hex').slice(0, 16))
+  const target = join(cachePath, await getCacheKey(manifest, { ...packages, ...overrides }))
   let promise = pending.get(target)
   if (!promise) {
     promise = install(manifest, target)
