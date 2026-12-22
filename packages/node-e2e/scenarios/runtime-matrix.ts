@@ -360,6 +360,18 @@ add('readline', {
     void value.question('?', { signal: longLivedSignal }).catch(noop)
     value.close()
   },
+  'question-callback-pending-close': () => {
+    const value = readline.createInterface({ input: new PassThrough(), output })
+    value.question('?', { signal: longLivedSignal }, noop)
+    value.close()
+  },
+  'question-ctrl-c': async () => {
+    const own = new PassThrough()
+    const value = readlinePromises.createInterface({ input: own, output, terminal: true })
+    const answer = expectError(() => value.question('?', { signal: longLivedSignal }))
+    own.write('\x03')
+    await answer
+  },
   'input-end': () => {
     const own = new PassThrough()
     const value = readline.createInterface({ input: own, signal: longLivedSignal })
