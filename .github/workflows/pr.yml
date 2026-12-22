@@ -124,8 +124,16 @@ jobs:
           path: .tmp/archives
 
       - name: Select candidate
+        env:
+          SHARD: ${{ matrix.shard }}
         run: |
-          python3 -c 'import json,os,sys; c = json.loads(os.environ["CANDIDATES"])[int(sys.argv[1]) - 1]; print(f"CANDIDATE_NAME={c[\"name\"]}\nCANDIDATE_REF={c[\"ref\"]}\nCANDIDATE_LABEL={c[\"label\"]}")' "${{ matrix.shard }}" >> "$GITHUB_ENV"
+          python3 - >> "$GITHUB_ENV" <<'PY'
+          import json, os
+          c = json.loads(os.environ["CANDIDATES"])[int(os.environ["SHARD"]) - 1]
+          print("CANDIDATE_NAME=" + c["name"])
+          print("CANDIDATE_REF=" + c["ref"])
+          print("CANDIDATE_LABEL=" + c["label"])
+          PY
 
       - name: Extract and sign builds
         run: |
