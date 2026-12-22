@@ -262,12 +262,12 @@ add('vm', {
     new vm.Script('function a() {}', { cachedData: script.createCachedData() })
   },
   'script-dynamic-import': async () => {
-    const script = new vm.Script('import("a")', { importModuleDynamically: () => import('node:fs') as any })
+    const script = new vm.Script('import("node:fs")', { importModuleDynamically: vm.constants.USE_MAIN_CONTEXT_DEFAULT_LOADER })
     await script.runInThisContext()
   },
   'compile-function': () => vm.compileFunction('return a', ['a'])(1),
   'compile-function-dynamic-import': () =>
-    vm.compileFunction('return import("a")', [], { importModuleDynamically: () => import('node:fs') as any })(),
+    vm.compileFunction('return import("node:fs")', [], { importModuleDynamically: vm.constants.USE_MAIN_CONTEXT_DEFAULT_LOADER })(),
   'measure-memory': () => (vm as any).measureMemory?.({ mode: 'summary', execution: 'eager' }),
   'is-context': () => vm.isContext(vm.createContext()),
 })
