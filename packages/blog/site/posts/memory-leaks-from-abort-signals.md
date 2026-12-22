@@ -1,13 +1,13 @@
 ---
-title: Memory leaks from abort signals, and how to find them by asking AI
+title: Memory leaks from abort signals
 description: A long-lived AbortSignal keeps every listener you forget to remove. How that leak works, how to fix it, and how an AI agent can find it for you.
 date: 2026-12-22
 tags: [AbortSignal, AI]
 ---
 
-An `AbortSignal` is a convenient way to cancel things. It is also a convenient way to leak memory. While checking widely used open source projects over the last few days, I found the same mistake seven times: an `abort` listener that is added, but not always removed.
+An `AbortSignal` is a convenient way to cancel things. It is also a convenient way to leak memory.
 
-I didn't find them by reading code. I asked an AI agent to look for memory leaks, and gave it a tool to measure them.
+The same mistake can be found in many projects : an `abort` listener that is added, but not always removed.
 
 ## The leak
 
