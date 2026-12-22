@@ -2,6 +2,7 @@ import * as CliFlags from '../CliFlags/CliFlags.ts'
 import * as CommandMap from '../CommandMap/CommandMap.ts'
 import * as CommandMapRef from '../CommandMapRef/CommandMapRef.ts'
 import * as CreateAllMockDataZip from '../CreateAllMockDataZip/CreateAllMockDataZip.ts'
+import { getHelpMessage } from '../GetHelpMessage/GetHelpMessage.ts'
 import * as InitialStart from '../InitialStart/InitialStart.ts'
 import * as IsWindows from '../IsWindows/IsWindows.ts'
 import { normalizeArgv } from '../NormalizeArgv/NormalizeArgv.ts'
@@ -16,6 +17,11 @@ const isDuplicateCodeMeasure = (argv: readonly string[]): boolean => {
 }
 
 export const run = async (platform: string, arch: string, rawArgv: readonly string[], env: NodeJS.ProcessEnv): Promise<void> => {
+  // Print help before validating other options, starting workers or downloading VS Code.
+  if (rawArgv.includes('--help') || rawArgv.includes('-h')) {
+    process.stdout.write(getHelpMessage())
+    return
+  }
   if (isDuplicateCodeMeasure(rawArgv)) {
     const argv = normalizeArgv(rawArgv, CliFlags.duplicateCodeFlags)
     const { measureDuplicateCode } = await import('../MeasureDuplicateCode/MeasureDuplicateCode.ts')

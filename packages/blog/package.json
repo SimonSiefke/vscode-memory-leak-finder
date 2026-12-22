@@ -1,0 +1,15 @@
+{
+  "name": "@vscode-memory-leak-finder/blog",
+  "version": "0.0.0-dev",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "blog:dev": "vitepress dev site",
+    "blog:build": "vitepress build site",
+    "blog:preview": "vitepress preview site"
+  },
+  "devDependencies": {
+    "vitepress": "^1.6.4"
+  }
+}
