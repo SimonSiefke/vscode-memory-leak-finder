@@ -4,5 +4,6 @@
     "rootDir": "${configDir}/..",
     "composite": false
   },
-  "include": ["src", "scenarios", "test"]
+  "include": ["src", "scenarios", "test"],
+  "exclude": ["scenarios/browser"]
 }

@@ -21,4 +21,10 @@ export interface ScenarioRef {
   readonly name: string
   readonly path: string
   readonly key?: string
+  /** npm packages to install before the scenario runs, with their versions. */
+  readonly packages?: Readonly<Record<string, string>>
+  /** Runs in a page of headless Chrome instead of Node.js. */
+  readonly browser?: boolean
+  /** Browser only: import paths used with importPackage. Defaults to the package names. */
+  readonly imports?: readonly string[]
 }

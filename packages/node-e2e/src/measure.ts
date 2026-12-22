@@ -5,7 +5,9 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { takeHeapSnapshot } from '../../memory-leak-finder/src/parts/HeapSnapshot/HeapSnapshot.ts'
 import { launchHeapSnapshotWorker } from '../../memory-leak-finder/src/parts/LaunchHeapSnapshotWorker/LaunchHeapSnapshotWorker.ts'
 import { create as createScriptHandler } from '../../memory-leak-finder/src/parts/ScriptHandler/ScriptHandler.ts'
+import { installPackages, type Packages } from './installPackages.ts'
 import { launch, stopChild } from './launch.ts'
+import { launchBrowser } from './launchBrowser.ts'
 import type { GrowingFunction, ScenarioRef } from './types.ts'
 
 export interface MeasureOptions {
@@ -17,6 +19,8 @@ export interface MeasureOptions {
   readonly resultsDir: string
   readonly keepSnapshots: boolean
   readonly timeout: number
+  /** Package versions or local paths that replace the ones of the scenarios. */
+  readonly packageOverrides?: Packages
 }
 
 export interface MeasureResult {
@@ -31,9 +35,20 @@ export interface MeasureResult {
 
 export const getFileName = (name: string): string => name.replaceAll('/', '-')
 
+// Package locations start at node_modules, independent of where the packages are installed.
+const shortenLocation = (location: string): string => location.replace(/^.*\.vscode-npm-e2e-packages\/[^/]+\//, '')
+
+const shortenLocations = (row: GrowingFunction): GrowingFunction => ({
+  ...row,
+  ...(row.sourceLocation && { sourceLocation: shortenLocation(row.sourceLocation) }),
+  ...(row.originalLocation && { originalLocation: shortenLocation(row.originalLocation) }),
+})
+
 // Measures all given scenarios together, with one pair of heap snapshots.
 export const measure = async (refs: readonly ScenarioRef[], options: MeasureOptions): Promise<MeasureResult> => {
   const { nodeArgs, nodePath, resultsDir, runs, settle, warmup } = options
+  const { browser, packages } = refs[0]
+  const packagesPath = packages && (await installPackages(packages, options.packageOverrides))
   // Scenarios write only below this folder. Unix socket paths need it to stay short.
   const cwd = await mkdtemp(join(tmpdir(), 'node-e2e-'))
   let app: Awaited<ReturnType<typeof launch>> | undefined
@@ -44,7 +59,7 @@ export const measure = async (refs: readonly ScenarioRef[], options: MeasureOpti
     app?.rpc.dispose()
   }, options.timeout)
   try {
-    app = await launch(nodePath, refs, cwd, nodeArgs)
+    app = browser ? await launchBrowser(refs, cwd, packagesPath!) : await launch(nodePath, refs, cwd, nodeArgs, packagesPath)
     const { evaluate, rpc } = app
     const exited = new Promise<never>((_, reject) => {
       app!.child.once('exit', (code, signal) =>
@@ -52,7 +67,7 @@ export const measure = async (refs: readonly ScenarioRef[], options: MeasureOpti
           new Error(
             timedOut
               ? `Timed out after ${options.timeout} ms`
-              : `Node.js exited during the scenario (${signal ?? code})\n${app!.getLogs()}`,
+              : `${browser ? 'Chrome' : 'Node.js'} exited during the scenario (${signal ?? code})\n${app!.getLogs()}`,
           ),
         ),
       )
@@ -79,10 +94,11 @@ export const measure = async (refs: readonly ScenarioRef[], options: MeasureOpti
       await snapshot(afterPath)
       await evaluate('nodeE2E.teardown()')
       await using worker = await launchHeapSnapshotWorker()
-      const namedFunctionCount3: readonly GrowingFunction[] = await worker.invoke('HeapSnapshot.compareFunctions2', beforePath, afterPath, {
+      const growing: readonly GrowingFunction[] = await worker.invoke('HeapSnapshot.compareFunctions2', beforePath, afterPath, {
         minCount: runs,
         scriptMap: scriptHandler.scriptMap,
       })
+      const namedFunctionCount3 = growing.map(shortenLocations)
       if (options.keepSnapshots) {
         const target = join(resultsDir, '..', 'snapshots', getFileName(refs[0].name))
         await mkdir(target, { recursive: true })
