@@ -21,9 +21,7 @@ listen({ port, signal }) {
 }
 ```
 
-Nothing removes the listener when the server is closed in another way, such as with `app.close()`. The signal keeps `onAborted`, and `onAborted` keeps the server. When several servers use the same signal, for example in tests, every closed server stays in memory for as long as the signal exists.
-
-This chart shows 12 of the 135 functions and classes that grew after starting and closing 17 servers. Black is the count before, and red is what the 17 servers left behind:
+Nothing removes the listener when the server is closed in another way, such as with `app.close()`. The signal keeps `onAborted`, and `onAborted` keeps the server.
 
 ![Bar chart of 12 functions and classes that grew. Server, Listener and onAborted each grew by 17.](/fastify-abort-signal-leak.svg)
 
