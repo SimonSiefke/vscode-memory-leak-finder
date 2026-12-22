@@ -13,10 +13,10 @@ beforeEach(() => {
 test('MeasureTrackedTimeouts reads the application-lifetime count before and after the test', async () => {
   mockGetTrackedTimeoutCount.mockResolvedValueOnce(12).mockResolvedValueOnce(15)
   const MeasureTrackedTimeouts = await import('../src/parts/MeasureTrackedTimeouts/MeasureTrackedTimeouts.ts')
-  const session = {} as any
+  const args = MeasureTrackedTimeouts.create({} as any)
 
-  const before = await MeasureTrackedTimeouts.start(session)
-  const after = await MeasureTrackedTimeouts.stop(session)
+  const before = await MeasureTrackedTimeouts.start(...args)
+  const after = await MeasureTrackedTimeouts.stop(...args)
 
   expect(before).toBe(12)
   expect(after).toBe(15)
