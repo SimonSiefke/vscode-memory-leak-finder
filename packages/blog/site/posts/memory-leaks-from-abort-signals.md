@@ -5,11 +5,9 @@ date: 2026-12-22
 tags: [AbortSignal, AI]
 ---
 
-An `AbortSignal` is a convenient way to cancel things. It is also a convenient way to leak memory.
+An `AbortSignal` is a convenient way to cancel things. It is also a convenient way to leak memory. The same mistake can be found in many projects : an `abort` listener that is added, but not always removed.
 
-The same mistake can be found in many projects : an `abort` listener that is added, but not always removed.
-
-## The leak
+## Example
 
 Here is a job that stops when the application shuts down:
 
