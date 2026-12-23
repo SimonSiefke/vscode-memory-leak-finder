@@ -17,7 +17,8 @@ The runner needs Node.js 24 or newer. `--node` selects the binary to measure, su
 npm run e2e:node -- --node ~/node/out/Release/node --only '^net-matrix'
 ```
 
-Scenarios report `SKIP` when the measured version doesn't support an API.
+Scenarios report `SKIP` when the measured version doesn't support an API. Some APIs need a flag, for example
+`--node-arg=--experimental-vfs` or `--node-arg=--experimental-eventsource`.
 
 ## Options
 
@@ -56,7 +57,7 @@ Browser scenarios need Google Chrome. Set `CHROME_PATH` when it is not found.
 2. It collects garbage twice, so finalizers can run in between, and takes a heap snapshot.
 3. It runs the measured cycles and takes a second snapshot.
 4. The `named-function-count3` comparison reports every function or constructor whose count grew by at least the number
-   of cycles.
+   of cycles. On Linux, files, sockets and pipes that stay open are reported as well.
 
 Up to 20 scenarios of a file are screened together with one pair of snapshots. When a group grows or fails, it is split
 until each responsible scenario is measured in its own process. `--group 1` measures everything separately. In a group,

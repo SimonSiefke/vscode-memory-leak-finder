@@ -5,6 +5,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { takeHeapSnapshot } from '../../memory-leak-finder/src/parts/HeapSnapshot/HeapSnapshot.ts'
 import { launchHeapSnapshotWorker } from '../../memory-leak-finder/src/parts/LaunchHeapSnapshotWorker/LaunchHeapSnapshotWorker.ts'
 import { create as createScriptHandler } from '../../memory-leak-finder/src/parts/ScriptHandler/ScriptHandler.ts'
+import { compareOpenFiles } from './compareOpenFiles.ts'
 import { installPackages, type Packages } from './installPackages.ts'
 import { launch, stopChild } from './launch.ts'
 import { launchBrowser } from './launchBrowser.ts'
@@ -108,18 +109,19 @@ export const measure = (refs: readonly ScenarioRef[], options: MeasureOptions): 
       await evaluate('nodeE2E.run(0, 100)')
       await rpc.invoke('HeapProfiler.collectGarbage')
       await takeHeapSnapshot(rpc, path, { reportProgress: false })
+      return refs[0].browser ? {} : evaluate('nodeE2E.countOpenFiles()')
     }
     await evaluate(`nodeE2E.run(${warmup}, ${settle})`)
-    await snapshot(beforePath)
+    const openBefore = await snapshot(beforePath)
     await evaluate(`nodeE2E.run(${runs}, ${settle})`)
-    await snapshot(afterPath)
+    const openAfter = await snapshot(afterPath)
     await evaluate('nodeE2E.teardown()')
     await using worker = await launchHeapSnapshotWorker()
     const growing: readonly GrowingFunction[] = await worker.invoke('HeapSnapshot.compareFunctions2', beforePath, afterPath, {
       minCount: runs,
       scriptMap: scriptHandler.scriptMap,
     })
-    const namedFunctionCount3 = growing.map(shortenLocations)
+    const namedFunctionCount3 = [...compareOpenFiles(openBefore, openAfter, runs), ...growing.map(shortenLocations)]
     if (options.keepSnapshots) {
       const target = join(resultsDir, '..', 'snapshots', getFileName(refs[0].name))
       await mkdir(target, { recursive: true })
