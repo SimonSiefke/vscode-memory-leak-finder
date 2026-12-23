@@ -2,6 +2,7 @@
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { createHost, loadScenarios } from './createHost.ts'
+import { countOpenFiles } from './openFiles.ts'
 import type { ScenarioRef } from './types.ts'
 
 const errors: unknown[] = []
@@ -20,4 +21,4 @@ const load = async () => {
   return loadScenarios(await import(pathToFileURL(refs[0].path).href), refs, importPackage)
 }
 
-;(globalThis as any).nodeE2E = createHost(process.version, errors, load())
+;(globalThis as any).nodeE2E = { ...createHost(process.version, errors, load()), countOpenFiles }
