@@ -23,6 +23,7 @@ Scenarios report `SKIP` when the measured version doesn't support an API. Some A
 ## Options
 
 - `--only <patterns>`: comma-separated names or regular expressions. `--list` prints all names.
+- `--measure <name>`: `named-function-count3` (default) or `memory`, see below.
 - `--runs <n>` and `--warmup <n>`: measured cycles (17) and cycles before the first snapshot (5).
 - `--concurrency <n>`: processes running at the same time (3).
 - `--shard <i>/<n>`: run one part of the scenarios.
@@ -65,11 +66,30 @@ investigating a specific API.
 
 A growing scenario is measured a second time with a longer wait, because some timers and caches are cleaned up lazily.
 
+### Memory measure
+
+`named-function-count3` only counts functions and class instances. `--measure memory` compares the JavaScript heap, external
+memory and the resident set size over three windows of up to 3,000 cycles each, and reports bytes per cycle:
+
+```sh
+npm run e2e:node -- --measure memory --only '^sqlite-v8-matrix'
+```
+
+It also finds native memory, strings, plain objects, and objects kept by V8's compilation cache, which is cleared when a heap
+snapshot is taken. It doesn't show what is leaking, and it is noisier: source code that is different in every cycle grows until
+V8 ages its caches. Browser scenarios are not supported. Heap growth below 200 bytes
+per cycle is not reported, so use the default measure for small leaks.
+
+To rule out memory that is only released late, run the suspicious code in a loop with `--max-old-space-size=100`. A real leak in
+the JavaScript heap runs out of memory.
+
 Growth is a hint, not proof. Objects can be kept on purpose, for example modules in the module cache, or be released
 later. Confirm a finding with a small script that doesn't use this runner, and with more `--runs`.
 
 Results are written to `.vscode-memory-leak-finder-results/node/named-function-count3`. `npm run build-charts` renders
 them as charts.
+
+Some scenarios are skipped without `--node-arg=--experimental-vm-modules` and `--node-arg=--experimental-eventsource`.
 
 ## Add a scenario
 

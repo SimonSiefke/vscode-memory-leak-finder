@@ -28,3 +28,12 @@ export interface ScenarioRef {
   /** Browser only: import paths used with importPackage. Defaults to the package names. */
   readonly imports?: readonly string[]
 }
+
+/** Bytes per cycle that were still in use after garbage collection. */
+export interface MemoryGrowth {
+  readonly name: string
+  readonly cycles: number
+  readonly heap: number
+  readonly external: number
+  readonly rss: number
+}
