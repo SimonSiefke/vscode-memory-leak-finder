@@ -13,7 +13,8 @@ import { Duplex, PassThrough, Readable, Writable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import timers from 'node:timers/promises'
 import tls from 'node:tls'
-import { locks as threadLocks, MessageChannel, Worker } from 'node:worker_threads'
+import vm from 'node:vm'
+import { locks as threadLocks, MessageChannel, moveMessagePortToContext, Worker } from 'node:worker_threads'
 import { cert, key } from '../src/certificate.ts'
 import { ignoreError, listen, nextEvent, noop, waitForClose } from '../src/helpers.ts'
 import type { Scenario } from '../src/types.ts'
@@ -618,3 +619,23 @@ add(
   },
   allAddresses,
 )
+
+// Message ports
+add('message-port-unread-peer-closed', async () => {
+  const { port1 } = new MessageChannel()
+  port1.postMessage('unread')
+  port1.close()
+  await tick()
+})
+add('message-port-unread-closed', async () => {
+  const { port1, port2 } = new MessageChannel()
+  port1.postMessage('unread')
+  port2.close()
+  await tick()
+})
+add('message-port-moved-to-context', async () => {
+  const { port1, port2 } = new MessageChannel()
+  moveMessagePortToContext(port2, vm.createContext()).close()
+  port1.close()
+  await tick()
+})
