@@ -78,5 +78,43 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Failed to toggle panel`)
       }
     },
+    async moveTo(position: 'bottom' | 'left' | 'right') {
+      try {
+        const commands = { bottom: 'View: Move Panel To Bottom', left: 'View: Move Panel Left', right: 'View: Move Panel Right' }
+        await QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError }).executeCommand(commands[position])
+        const panel = page.locator('.part.panel')
+        await expect(panel).toBeVisible()
+        await expect(panel).toHaveClass(position)
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to move panel to ${position}`)
+      }
+    },
+    async setMaximized(maximized: boolean) {
+      try {
+        await QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError }).executeCommand('View: Toggle Maximized Panel')
+        const editorPart = page.locator('.part.editor')
+        if (maximized) {
+          await expect(editorPart).toBeHidden()
+        } else {
+          await expect(editorPart).toBeVisible()
+        }
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to set panel maximized to ${maximized}`)
+      }
+    },
+    async setAlignment(alignment: 'center' | 'justify') {
+      try {
+        const label = alignment === 'center' ? 'Center' : 'Justify'
+        await QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError }).executeCommand(
+          `View: Set Panel Alignment to ${label}`,
+        )
+        await expect(page.locator('.monaco-workbench')).toHaveClass(`panel-alignment-${alignment}`)
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to set panel alignment to ${alignment}`)
+      }
+    },
   }
 }
