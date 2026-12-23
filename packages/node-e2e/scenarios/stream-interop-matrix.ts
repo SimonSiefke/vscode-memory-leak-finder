@@ -4,6 +4,8 @@ import promises from 'node:stream/promises'
 import { ignoreError, longLivedSignal, noop, waitForClose } from '../src/helpers.ts'
 import type { Scenario } from '../src/types.ts'
 
+export const runtimes = ['node', 'bun']
+
 export const scenarios: Record<string, Scenario> = {}
 const add = (group: string, runs: Record<string, () => unknown>) => {
   for (const [name, run] of Object.entries(runs)) scenarios[`${group}-${name}`] = { run }

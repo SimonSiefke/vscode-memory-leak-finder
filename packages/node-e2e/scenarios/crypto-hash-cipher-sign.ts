@@ -1,6 +1,8 @@
 import crypto from 'node:crypto'
 import { promisify } from 'node:util'
 
+export const runtimes = ['node', 'bun']
+
 export const run = async () => {
   crypto.createHash('sha256').update('a').digest('hex')
   crypto.createHmac('sha256', 'key').update('a').digest('hex')

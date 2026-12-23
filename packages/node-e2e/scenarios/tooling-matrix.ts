@@ -14,13 +14,15 @@ import readline from 'node:readline'
 import repl from 'node:repl'
 import { PassThrough, Writable } from 'node:stream'
 import { mock, run as runTests } from 'node:test'
-import reporters from 'node:test/reporters'
 import timersPromises from 'node:timers/promises'
 import tty from 'node:tty'
 import util from 'node:util'
 import zlib from 'node:zlib'
 import { callback, expectError, ignoreError, listen, longLivedSignal, nextEvent, noop, waitForClose } from '../src/helpers.ts'
 import type { Scenario } from '../src/types.ts'
+
+export const runtimes = ['node', 'bun']
+export const nodeOnly = ['fs-file-handle-transfer', 'process-inspector-promises', 'test-run-reporter-spec', 'test-run-reporter-tap']
 
 export const scenarios: Record<string, Scenario> = {}
 const add = (group: string, runs: Record<string, () => unknown>, extra: Partial<Scenario> = {}) => {
@@ -63,6 +65,8 @@ test('subtests', async (t) => { await t.test('e', { timeout: 10000 }, () => {}) 
 const drain = async (stream: any) => {
   for await (const _ of stream);
 }
+// Not available in Bun, which would fail to load the whole file with a static import.
+const loadReporters = async (): Promise<any> => (await import('node:test/reporters')).default
 const testRuns: Record<string, () => unknown> = {
   'isolated-process': () => drain(runTests({ files: [fs.realpathSync('tests/a.mjs')], signal: longLivedSignal } as any)),
   'missing-file': () => drain(runTests({ files: ['./missing.mjs'], signal: longLivedSignal } as any)),
@@ -72,9 +76,10 @@ const testRuns: Record<string, () => unknown> = {
     controller.abort()
     await drain(stream)
   },
-  'reporter-spec': () =>
-    drain((runTests({ files: [fs.realpathSync('tests/a.mjs')] } as any) as any).compose(new (reporters as any).spec())),
-  'reporter-tap': () => drain((runTests({ files: [fs.realpathSync('tests/a.mjs')] } as any) as any).compose(reporters.tap)),
+  'reporter-spec': async () =>
+    drain((runTests({ files: [fs.realpathSync('tests/a.mjs')] } as any) as any).compose(new (await loadReporters()).spec())),
+  'reporter-tap': async () =>
+    drain((runTests({ files: [fs.realpathSync('tests/a.mjs')] } as any) as any).compose((await loadReporters()).tap)),
 }
 add('test-run', testRuns, {
   setup() {

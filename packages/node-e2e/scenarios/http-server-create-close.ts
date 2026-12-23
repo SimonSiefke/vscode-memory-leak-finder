@@ -2,6 +2,8 @@ import { once } from 'node:events'
 import http from 'node:http'
 import type { AddressInfo } from 'node:net'
 
+export const runtimes = ['node', 'bun']
+
 export const run = async () => {
   const server = http.createServer((request, response) => response.end('ok'))
   server.listen(0, '127.0.0.1')

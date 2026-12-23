@@ -1,6 +1,8 @@
 import { once } from 'node:events'
 import net, { type AddressInfo } from 'node:net'
 
+export const runtimes = ['node', 'bun']
+
 const server = net.createServer((socket) => {
   socket.on('error', () => {})
   socket.setTimeout(300_000)

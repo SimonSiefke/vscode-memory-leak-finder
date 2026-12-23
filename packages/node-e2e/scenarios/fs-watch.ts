@@ -1,6 +1,8 @@
 import { once } from 'node:events'
 import { mkdirSync, watch } from 'node:fs'
 
+export const runtimes = ['node', 'bun']
+
 const { signal } = new AbortController()
 
 export const setup = () => {

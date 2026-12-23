@@ -4,6 +4,8 @@ import { createHash } from 'node:crypto'
 import { ignoreError, listen, longLivedSignal, noop } from '../src/helpers.ts'
 import type { Scenario } from '../src/types.ts'
 
+export const runtimes = ['node', 'bun']
+
 export const scenarios: Record<string, Scenario> = {}
 
 // A minimal WebSocket server: it echoes small unmasked frames and can close or drop the connection.

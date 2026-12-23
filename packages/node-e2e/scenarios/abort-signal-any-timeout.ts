@@ -1,3 +1,5 @@
+export const runtimes = ['node', 'bun']
+
 const { signal } = new AbortController()
 
 // The source signal is long-lived, so unreferenced dependent signals must be collectable.

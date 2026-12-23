@@ -2,6 +2,11 @@ import fs from 'node:fs'
 import { callback, expectError, longLivedSignal, nextEvent, noop, waitForClose } from '../src/helpers.ts'
 import type { Scenario } from '../src/types.ts'
 
+export const runtimes = ['node', 'bun']
+
+// Bun does not support these.
+export const nodeOnly = ['misc-promises-watch-return']
+
 export const scenarios: Record<string, Scenario> = {}
 const f = fs as any
 

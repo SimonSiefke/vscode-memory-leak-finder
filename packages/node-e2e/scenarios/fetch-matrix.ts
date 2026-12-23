@@ -2,6 +2,8 @@ import http from 'node:http'
 import { listen, longLivedSignal, noop } from '../src/helpers.ts'
 import type { Scenario } from '../src/types.ts'
 
+export const runtimes = ['node', 'bun']
+
 const server = http.createServer(async (request, response) => {
   request.on('error', noop)
   response.on('error', noop)

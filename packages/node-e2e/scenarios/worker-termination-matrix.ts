@@ -2,6 +2,8 @@ import { nextEvent } from '../src/helpers.ts'
 import type { Scenario } from '../src/types.ts'
 import { Worker } from 'node:worker_threads'
 
+export const runtimes = ['node', 'bun']
+
 // The worker is terminated while it keeps starting these operations. Nothing may stay open in the process.
 const operations: Record<string, string> = {
   idle: '',

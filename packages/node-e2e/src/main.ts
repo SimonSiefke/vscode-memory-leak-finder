@@ -6,7 +6,7 @@ import { isMemoryLeak } from './isMemoryLeak.ts'
 import { listScenarios } from './listScenarios.ts'
 import { getFileName, measure, measureMemory } from './measure.ts'
 import { groupScenarios, selectScenarios } from './selectScenarios.ts'
-import type { ScenarioRef } from './types.ts'
+import type { Runtime, ScenarioRef } from './types.ts'
 
 const root = resolve(import.meta.dirname, '../../..')
 
@@ -22,6 +22,8 @@ const parsePackage = (value: string): [string, string] => {
   return [value.slice(0, index), value.slice(index + 1)]
 }
 
+const runtimes: readonly Runtime[] = ['node', 'bun']
+
 const main = async (): Promise<void> => {
   const { values } = parseArgs({
     options: {
@@ -34,8 +36,11 @@ const main = async (): Promise<void> => {
       concurrency: { type: 'string', default: '3' },
       group: { type: 'string', default: '20' },
       shard: { type: 'string', default: '1/1' },
+      runtime: { type: 'string', default: 'node' },
       node: { type: 'string', default: process.execPath },
       'node-arg': { type: 'string', multiple: true, default: [] },
+      bun: { type: 'string', default: 'bun' },
+      'bun-arg': { type: 'string', multiple: true, default: [] },
       package: { type: 'string', multiple: true, default: [] },
       'results-dir': { type: 'string' },
       'keep-snapshots': { type: 'boolean', default: false },
@@ -49,8 +54,11 @@ const main = async (): Promise<void> => {
   --only <patterns>      Comma-separated scenario names or regular expressions (default: all except controls
                          and npm packages)
   --measure <name>       named-function-count3 or memory (default: named-function-count3)
+  --runtime <name>       node or bun. Only runs scenarios that support it (default: node)
   --node <path>          Node.js binary to measure (default: the current one)
   --node-arg <arg>       Extra argument for the measured process, can be repeated
+  --bun <path>           Bun binary to measure (default: bun)
+  --bun-arg <arg>        Like --node-arg, for Bun
   --package <name>=<spec>
                          Replace a package version, for example with a local tarball. Can be repeated
   --runs <n>             Measured cycles (default: 17)
@@ -68,8 +76,10 @@ const main = async (): Promise<void> => {
     return
   }
   if (values.measure !== 'named-function-count3' && values.measure !== 'memory') throw new Error(`Unknown measure ${values.measure}`)
+  const runtime = runtimes.find((name) => name === values.runtime)
+  if (!runtime) throw new Error(`Unknown runtime ${values.runtime}`)
   const isMemory = values.measure === 'memory'
-  const available = await listScenarios()
+  const available = (await listScenarios()).filter((ref) => ref.runtimes.includes(runtime))
   if (values.list) return console.log(available.map((ref) => ref.name).join('\n'))
   const names = selectScenarios(
     available.map((ref) => ref.name),
@@ -77,14 +87,15 @@ const main = async (): Promise<void> => {
   )
   const selectedNames = new Set(names)
   const selected = available.filter((ref) => selectedNames.has(ref.name))
-  if (isMemory && selected.some((ref) => ref.browser)) throw new Error('--measure memory only supports Node.js scenarios')
+  if (isMemory && selected.some((ref) => ref.browser)) throw new Error("--measure memory doesn't support browser scenarios")
   const resultsDir = values['results-dir']
     ? resolve(values['results-dir'])
-    : join(root, '.vscode-memory-leak-finder-results', 'node', values.measure)
+    : join(root, '.vscode-memory-leak-finder-results', runtime, values.measure)
   await mkdir(resultsDir, { recursive: true })
   const options = {
-    nodePath: values.node,
-    nodeArgs: values['node-arg'],
+    runtime,
+    runtimePath: runtime === 'bun' ? values.bun : values.node,
+    runtimeArgs: values[`${runtime}-arg`],
     runs: positiveInteger(values.runs, '--runs'),
     warmup: positiveInteger(values.warmup, '--warmup'),
     settle: positiveInteger(values.settle, '--settle'),
@@ -130,7 +141,7 @@ const main = async (): Promise<void> => {
   const reportMemory = async (ref: ScenarioRef) => {
     try {
       // Longer than the screening, because short windows are noisy.
-      const { growth, nodeVersion, skipped } = await measureMemory([ref], options, 500)
+      const { growth, runtimeVersion, skipped } = await measureMemory([ref], options, 500)
       if (skipped[ref.name]) {
         counts.skipped++
         return console.log(`SKIP  ${ref.name}: ${skipped[ref.name]}`)
@@ -138,7 +149,7 @@ const main = async (): Promise<void> => {
       const isLeak = isMemoryLeak(growth[0])
       await writeFile(
         join(resultsDir, `${getFileName(ref.name)}.json`),
-        JSON.stringify({ ...growth[0], nodeVersion, isLeak }, null, 2) + '\n',
+        JSON.stringify({ ...growth[0], runtimeVersion, isLeak }, null, 2) + '\n',
       )
       if (!isLeak) {
         counts.clean++

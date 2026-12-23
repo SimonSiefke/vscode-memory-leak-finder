@@ -3,6 +3,8 @@ import { cert, key } from '../src/certificate.ts'
 import { listen, longLivedSignal, nextEvent, noop, waitForClose } from '../src/helpers.ts'
 import type { Scenario } from '../src/types.ts'
 
+export const runtimes = ['node', 'bun']
+
 const { constants } = http2
 
 const respond = (stream: http2.ServerHttp2Stream, path: string) => {

@@ -6,6 +6,7 @@ Read `packages/node-e2e/README.md` in the checkout for all options. `npm run e2e
 | Folder in `packages/node-e2e` | For                     | Names                                  |
 | ----------------------------- | ----------------------- | -------------------------------------- |
 | `scenarios`                   | Node.js core APIs       | `<file>` or `<file>/<key>`             |
+| `scenarios/bun`               | APIs of Bun             | `bun-<file>/<key>`, with `e2e:bun`     |
 | `scenarios/npm`               | npm packages in Node.js | `npm-<file>/<key>`, only when selected |
 | `scenarios/browser`           | npm packages in Chrome  | `npm-<file>/<key>`, only when selected |
 

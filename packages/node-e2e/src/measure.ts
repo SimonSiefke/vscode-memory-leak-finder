@@ -5,15 +5,19 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { takeHeapSnapshot } from '../../memory-leak-finder/src/parts/HeapSnapshot/HeapSnapshot.ts'
 import { launchHeapSnapshotWorker } from '../../memory-leak-finder/src/parts/LaunchHeapSnapshotWorker/LaunchHeapSnapshotWorker.ts'
 import { create as createScriptHandler } from '../../memory-leak-finder/src/parts/ScriptHandler/ScriptHandler.ts'
+import { compareBunSnapshots } from './compareBunSnapshots.ts'
 import { compareOpenFiles } from './compareOpenFiles.ts'
 import { installPackages, type Packages } from './installPackages.ts'
 import { launch, stopChild } from './launch.ts'
 import { launchBrowser } from './launchBrowser.ts'
-import type { GrowingFunction, MemoryGrowth, ScenarioRef } from './types.ts'
+import { launchBun } from './launchBun.ts'
+import type { GrowingFunction, MemoryGrowth, Runtime, ScenarioRef } from './types.ts'
 
 export interface MeasureOptions {
-  readonly nodePath: string
-  readonly nodeArgs: readonly string[]
+  readonly runtime: Runtime
+  /** The Node.js or Bun binary to measure. */
+  readonly runtimePath: string
+  readonly runtimeArgs: readonly string[]
   readonly runs: number
   readonly warmup: number
   readonly settle: number
@@ -26,7 +30,7 @@ export interface MeasureOptions {
 
 export interface MeasureResult {
   readonly scenarios: readonly string[]
-  readonly nodeVersion: string
+  readonly runtimeVersion: string
   readonly runs: number
   readonly warmup: number
   readonly skipped: Readonly<Record<string, string>>
@@ -45,12 +49,17 @@ const shortenLocations = (row: GrowingFunction): GrowingFunction => ({
   ...(row.originalLocation && { originalLocation: shortenLocation(row.originalLocation) }),
 })
 
-type App = Awaited<ReturnType<typeof launch>>
+type App = Awaited<ReturnType<typeof launch>> | (Awaited<ReturnType<typeof launchBun>> & { readonly rpc?: undefined })
+
+const dispose = (app: App): void => {
+  if ('dispose' in app) app.dispose()
+  else app.rpc.dispose()
+}
 
 const withApp = async <T>(
   refs: readonly ScenarioRef[],
   options: MeasureOptions,
-  nodeArgs: readonly string[],
+  runtimeArgs: readonly string[],
   use: (app: App, cwd: string) => Promise<T>,
 ): Promise<T> => {
   const { browser, packages } = refs[0]
@@ -62,23 +71,26 @@ const withApp = async <T>(
   const timer = setTimeout(() => {
     timedOut = true
     app?.child.kill('SIGKILL')
-    app?.rpc.dispose()
+    if (app) dispose(app)
   }, options.timeout)
   try {
-    app = browser ? await launchBrowser(refs, cwd, packagesPath!) : await launch(options.nodePath, refs, cwd, nodeArgs, packagesPath)
+    const launchRuntime = options.runtime === 'bun' ? launchBun : launch
+    app = browser
+      ? await launchBrowser(refs, cwd, packagesPath!)
+      : await launchRuntime(options.runtimePath, refs, cwd, runtimeArgs, packagesPath)
     const exited = new Promise<never>((_, reject) => {
       app!.child.once('exit', (code, signal) =>
         reject(
           new Error(
             timedOut
               ? `Timed out after ${options.timeout} ms`
-              : `${browser ? 'Chrome' : 'Node.js'} exited during the scenario (${signal ?? code})\n${app!.getLogs()}`,
+              : `${browser ? 'Chrome' : options.runtime === 'bun' ? 'Bun' : 'Node.js'} exited during the scenario (${signal ?? code})\n${app!.getLogs()}`,
           ),
         ),
       )
     })
     exited.catch(() => {})
-    // A dying process closes the inspector first. Prefer the exit reason and its output over that error.
+    // A dying process closes the connection first. Prefer the exit reason and its output over that error.
     const driven = use(app, cwd).catch(async (error) => {
       await Promise.race([exited, delay(1000)])
       throw error
@@ -86,29 +98,44 @@ const withApp = async <T>(
     return await Promise.race([driven, exited])
   } finally {
     clearTimeout(timer)
-    app?.rpc.dispose()
-    if (app) await stopChild(app.child)
+    if (app) {
+      dispose(app)
+      await stopChild(app.child)
+    }
     await rm(cwd, { recursive: true, force: true, maxRetries: 3 })
   }
 }
 
+const compareSnapshots = async (
+  beforePath: string,
+  afterPath: string,
+  minCount: number,
+  scriptMap: unknown,
+): Promise<readonly GrowingFunction[]> => {
+  if (!scriptMap) return compareBunSnapshots(beforePath, afterPath, minCount)
+  await using worker = await launchHeapSnapshotWorker()
+  return await worker.invoke('HeapSnapshot.compareFunctions2', beforePath, afterPath, { minCount, scriptMap })
+}
+
 // Measures all given scenarios together, with one pair of heap snapshots.
 export const measure = (refs: readonly ScenarioRef[], options: MeasureOptions): Promise<MeasureResult> =>
-  withApp(refs, options, options.nodeArgs, async ({ evaluate, rpc }, cwd) => {
+  withApp(refs, options, options.runtimeArgs, async ({ evaluate, rpc }, cwd) => {
     const { resultsDir, runs, settle, warmup } = options
     const scriptHandler = createScriptHandler()
-    await scriptHandler.start(rpc)
+    if (rpc) await scriptHandler.start(rpc)
     const { active, skipped, version } = await evaluate('nodeE2E.ready()')
-    const base = { scenarios: refs.map((ref) => ref.name), nodeVersion: version, runs, warmup, skipped }
+    const base = { scenarios: refs.map((ref) => ref.name), runtimeVersion: version, runs, warmup, skipped }
     if (!active) return { ...base, isLeak: false, namedFunctionCount3: [] }
     const beforePath = join(cwd, 'before.heapsnapshot')
     const afterPath = join(cwd, 'after.heapsnapshot')
+    const collectGarbage = () => (rpc ? rpc.invoke('HeapProfiler.collectGarbage') : evaluate('nodeE2E.collectGarbage()'))
     const snapshot = async (path: string) => {
       // The first collection queues FinalizationRegistry callbacks. Run them, then collect what they released.
-      await rpc.invoke('HeapProfiler.collectGarbage')
+      await collectGarbage()
       await evaluate('nodeE2E.run(0, 100)')
-      await rpc.invoke('HeapProfiler.collectGarbage')
-      await takeHeapSnapshot(rpc, path, { reportProgress: false })
+      await collectGarbage()
+      if (rpc) await takeHeapSnapshot(rpc, path, { reportProgress: false })
+      else await evaluate(`nodeE2E.writeSnapshot(${JSON.stringify(path)})`)
       return refs[0].browser ? {} : evaluate('nodeE2E.countOpenFiles()')
     }
     await evaluate(`nodeE2E.run(${warmup}, ${settle})`)
@@ -116,11 +143,7 @@ export const measure = (refs: readonly ScenarioRef[], options: MeasureOptions): 
     await evaluate(`nodeE2E.run(${runs}, ${settle})`)
     const openAfter = await snapshot(afterPath)
     await evaluate('nodeE2E.teardown()')
-    await using worker = await launchHeapSnapshotWorker()
-    const growing: readonly GrowingFunction[] = await worker.invoke('HeapSnapshot.compareFunctions2', beforePath, afterPath, {
-      minCount: runs,
-      scriptMap: scriptHandler.scriptMap,
-    })
+    const growing = await compareSnapshots(beforePath, afterPath, runs, rpc && scriptHandler.scriptMap)
     const namedFunctionCount3 = [...compareOpenFiles(openBefore, openAfter, runs), ...growing.map(shortenLocations)]
     if (options.keepSnapshots) {
       const target = join(resultsDir, '..', 'snapshots', getFileName(refs[0].name))
@@ -140,13 +163,18 @@ export const measureMemory = (
   options: MeasureOptions,
   windowMs: number,
 ): Promise<{
-  readonly nodeVersion: string
+  readonly runtimeVersion: string
   readonly skipped: Readonly<Record<string, string>>
   readonly growth: readonly MemoryGrowth[]
 }> =>
-  withApp(refs, options, ['--expose-gc', ...options.nodeArgs], async ({ evaluate }) => {
-    const { skipped, version } = await evaluate('nodeE2E.ready()')
-    const growth = await evaluate(`nodeE2E.memory(${windowMs})`)
-    await evaluate('nodeE2E.teardown()')
-    return { nodeVersion: version, skipped, growth }
-  })
+  withApp(
+    refs,
+    options,
+    options.runtime === 'bun' ? options.runtimeArgs : ['--expose-gc', ...options.runtimeArgs],
+    async ({ evaluate }) => {
+      const { skipped, version } = await evaluate('nodeE2E.ready()')
+      const growth = await evaluate(`nodeE2E.memory(${windowMs})`)
+      await evaluate('nodeE2E.teardown()')
+      return { runtimeVersion: version, skipped, growth }
+    },
+  )

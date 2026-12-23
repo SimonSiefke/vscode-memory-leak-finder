@@ -1,6 +1,8 @@
 import diagnostics from 'node:diagnostics_channel'
 import { AsyncLocalStorage } from 'node:async_hooks'
 
+export const runtimes = ['node', 'bun']
+
 const storage = new AsyncLocalStorage()
 
 export const run = async () => {

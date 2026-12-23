@@ -1,6 +1,8 @@
 import { noop } from '../src/helpers.ts'
 import type { Scenario } from '../src/types.ts'
 
+export const runtimes = ['node', 'bun']
+
 const longLivedSignal = new AbortController().signal
 
 // The listener of a combined signal refers to the controller of one of its sources, and nothing else uses them.

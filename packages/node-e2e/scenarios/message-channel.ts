@@ -1,6 +1,8 @@
 import { once } from 'node:events'
 import { MessageChannel, receiveMessageOnPort } from 'node:worker_threads'
 
+export const runtimes = ['node', 'bun']
+
 export const run = async () => {
   const { port1, port2 } = new MessageChannel()
   port1.postMessage({ value: 1 })

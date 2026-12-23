@@ -1,6 +1,8 @@
 import { mkdirSync } from 'node:fs'
 import { glob, open, opendir, writeFile } from 'node:fs/promises'
 
+export const runtimes = ['node', 'bun']
+
 export const setup = async () => {
   mkdirSync('dir')
   await writeFile('dir/file.txt', 'one\ntwo\nthree\n')

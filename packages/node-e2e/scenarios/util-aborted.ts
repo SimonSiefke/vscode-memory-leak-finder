@@ -1,5 +1,7 @@
 import { aborted, promisify, inherits, inspect, MIMEType, parseArgs, styleText, TextDecoder } from 'node:util'
 
+export const runtimes = ['node', 'bun']
+
 const { signal } = new AbortController()
 
 export const run = async () => {

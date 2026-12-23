@@ -26,6 +26,7 @@ Choose the runner by where the code runs:
 | Target                                  | Runner                                        | Read before writing scenarios                      |
 | --------------------------------------- | --------------------------------------------- | -------------------------------------------------- |
 | npm package or Node.js core, in Node.js | `npm run e2e:node`, `packages/node-e2e`       | [references/scenarios.md](references/scenarios.md) |
+| Bun                                     | `npm run e2e:bun`, `packages/node-e2e`        | [references/scenarios.md](references/scenarios.md) |
 | npm package in a web page               | the same, with a scenario for headless Chrome | [references/scenarios.md](references/scenarios.md) |
 | VS Code                                 | `node packages/cli/bin/test.js`               | [references/vscode.md](references/vscode.md)       |
 

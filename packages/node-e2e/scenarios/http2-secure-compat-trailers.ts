@@ -3,6 +3,8 @@ import http2 from 'node:http2'
 import type { AddressInfo } from 'node:net'
 import { cert, key } from '../src/certificate.ts'
 
+export const runtimes = ['node', 'bun']
+
 const server = http2.createSecureServer({ cert, key }, (request, response) => {
   request.resume()
   response.addTrailers({ 'x-trailer': 'value' })

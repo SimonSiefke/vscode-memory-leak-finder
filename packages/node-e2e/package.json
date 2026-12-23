@@ -6,6 +6,7 @@
   "scripts": {
     "test": "node --test test/*.test.ts",
     "type-check": "tsc -p . && tsc -p scenarios/browser",
-    "e2e:node": "node src/main.ts"
+    "e2e:node": "node src/main.ts",
+    "e2e:bun": "node src/main.ts --runtime bun"
   }
 }

@@ -1,6 +1,8 @@
 import { once } from 'node:events'
 import net from 'node:net'
 
+export const runtimes = ['node', 'bun']
+
 const { signal } = new AbortController()
 
 // The long-lived signal is never aborted, so closed servers must remove their listeners from it.

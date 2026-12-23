@@ -6,6 +6,8 @@ import vm from 'node:vm'
 import { expectError, ignoreError, noop } from '../src/helpers.ts'
 import type { Scenario } from '../src/types.ts'
 
+export const runtimes = ['node', 'bun']
+
 export const scenarios: Record<string, Scenario> = {}
 const { SourceTextModule, SyntheticModule } = vm as any
 const m = module as any

@@ -4,6 +4,8 @@ import { cert, key } from '../src/certificate.ts'
 import { listen, longLivedSignal, nextEvent, noop, waitForClose } from '../src/helpers.ts'
 import type { Scenario } from '../src/types.ts'
 
+export const runtimes = ['node', 'bun']
+
 const body = 'x'.repeat(100_000)
 
 const handler: http.RequestListener = (request, response) => {
@@ -139,7 +141,7 @@ for (const [protocol, module] of Object.entries({ http, https } as Record<string
       let port = 0
       scenarios[`${protocol}-${agentName}-${ending}`] = {
         async setup() {
-          server = module.createServer({ cert, key }, handler)
+          server = protocol === 'https' ? https.createServer({ cert, key }, handler) : http.createServer(handler)
           server.on('clientError', (error, socket) => socket.destroy())
           port = await listen(server)
         },

@@ -2,6 +2,8 @@ import dgram from 'node:dgram'
 import dns from 'node:dns/promises'
 import { once } from 'node:events'
 
+export const runtimes = ['node', 'bun']
+
 // A local DNS server that never answers.
 const server = dgram.createSocket('udp4')
 

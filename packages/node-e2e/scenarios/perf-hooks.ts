@@ -1,5 +1,7 @@
 import { createHistogram, monitorEventLoopDelay, performance, PerformanceObserver } from 'node:perf_hooks'
 
+export const runtimes = ['node', 'bun']
+
 export const run = async () => {
   const observed = new Promise<void>((resolve) => {
     const observer = new PerformanceObserver(() => {

@@ -1,3 +1,5 @@
+export const runtimes = ['node', 'bun']
+
 const { signal } = new AbortController()
 
 export const run = async () => {

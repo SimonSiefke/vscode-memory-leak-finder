@@ -14,10 +14,15 @@ import { pipeline } from 'node:stream/promises'
 import timers from 'node:timers/promises'
 import tls from 'node:tls'
 import vm from 'node:vm'
-import { locks as threadLocks, MessageChannel, moveMessagePortToContext, Worker } from 'node:worker_threads'
+import workerThreads, { MessageChannel, moveMessagePortToContext, Worker } from 'node:worker_threads'
 import { cert, key } from '../src/certificate.ts'
 import { ignoreError, listen, nextEvent, noop, waitForClose } from '../src/helpers.ts'
 import type { Scenario } from '../src/types.ts'
+
+export const runtimes = ['node', 'bun']
+
+// Bun does not support these.
+export const nodeOnly = ['lock-worker-terminated', 'message-port-moved-to-context']
 
 // Something is stuck: a server does not respond, a lookup does not finish, or a lock is not released.
 // Work that waits for it is canceled, and must not be kept until the stuck operation ends.
@@ -509,7 +514,7 @@ add(
 )
 
 // Locks
-const locks = (threadLocks ?? (navigator as any).locks) as any
+const locks = (workerThreads.locks ?? (navigator as any).locks) as any
 const withLock = (name: string, run: () => unknown) => {
   let release: () => void
   add(name, run, {

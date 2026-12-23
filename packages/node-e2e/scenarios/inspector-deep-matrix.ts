@@ -5,6 +5,11 @@ import { Worker } from 'node:worker_threads'
 import { ignoreError, nextEvent, noop } from '../src/helpers.ts'
 import type { Scenario } from '../src/types.ts'
 
+export const runtimes = ['node', 'bun']
+
+// Bun does not support these.
+export const nodeOnly = ['session-evaluate', 'session-evaluate-unique', 'shared-session-evaluate', 'shared-session-evaluate-unique']
+
 export const scenarios: Record<string, Scenario> = {}
 type Session = promises.Session
 const i = inspector as any

@@ -3,6 +3,8 @@ import https from 'node:https'
 import type { AddressInfo } from 'node:net'
 import { cert, key } from '../src/certificate.ts'
 
+export const runtimes = ['node', 'bun']
+
 const server = https.createServer({ cert, key }, (request, response) => response.end('ok'))
 let port = 0
 

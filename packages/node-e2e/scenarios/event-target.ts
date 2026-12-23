@@ -1,3 +1,5 @@
+export const runtimes = ['node', 'bun']
+
 const target = new EventTarget()
 const { signal } = new AbortController()
 

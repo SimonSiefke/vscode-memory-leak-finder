@@ -1,5 +1,7 @@
+export type Runtime = 'node' | 'bun'
+
 export interface Scenario {
-  /** Runtime support check. Return a reason to skip the scenario on this Node.js binary. */
+  /** Runtime support check. Return a reason to skip the scenario on this Node.js or Bun binary. */
   skip?(): string | undefined | Promise<string | undefined>
   setup?(): void | Promise<void>
   run(): unknown
@@ -21,6 +23,8 @@ export interface ScenarioRef {
   readonly name: string
   readonly path: string
   readonly key?: string
+  /** Runtimes that support the scenario. */
+  readonly runtimes: readonly Runtime[]
   /** npm packages to install before the scenario runs, with their versions. */
   readonly packages?: Readonly<Record<string, string>>
   /** Runs in a page of headless Chrome instead of Node.js. */

@@ -3,6 +3,8 @@ import { waitForClose } from '../src/waitForClose.ts'
 import http from 'node:http'
 import type { AddressInfo } from 'node:net'
 
+export const runtimes = ['node', 'bun']
+
 const server = http.createServer(() => {})
 const { signal } = new AbortController()
 let port = 0

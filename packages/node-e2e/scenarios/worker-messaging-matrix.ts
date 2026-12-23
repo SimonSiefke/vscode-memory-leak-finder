@@ -3,6 +3,8 @@ import worker_threads, { BroadcastChannel, MessageChannel, Worker } from 'node:w
 import { ignoreError, longLivedSignal, nextEvent, noop } from '../src/helpers.ts'
 import type { Scenario } from '../src/types.ts'
 
+export const runtimes = ['node', 'bun']
+
 export const scenarios: Record<string, Scenario> = {}
 const w = worker_threads as any
 const locks = (globalThis.navigator as any)?.locks

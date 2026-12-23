@@ -20,6 +20,14 @@ import { cert, key } from '../src/certificate.ts'
 import { ignoreError, listen, longLivedSignal, nextEvent, noop, waitForClose } from '../src/helpers.ts'
 import type { Scenario } from '../src/types.ts'
 
+export const runtimes = ['node', 'bun']
+export const nodeOnly = [
+  'abort-signal-transfer',
+  'abort-signal-transfer-short-lived',
+  'abort-signal-transfer-to-closed-port',
+  'abort-signal-transfer-to-exited-worker',
+]
+
 // One signal is passed to every operation and is never aborted, like a signal for the shutdown of a server.
 // However an operation ends, it must not stay registered on the signal.
 export const scenarios: Record<string, Scenario> = {}
@@ -440,7 +448,8 @@ add('abort-signal-any', () => {
   AbortSignal.any([signal, new AbortController().signal])
   AbortSignal.any([AbortSignal.any([signal]), signal])
 })
-const transferable = util.transferableAbortSignal(new AbortController().signal)
+// Not available in Bun.
+const transferable = util.transferableAbortSignal?.(new AbortController().signal)
 add('abort-signal-transfer', () => {
   structuredClone(transferable, { transfer: [transferable as any] })
 })

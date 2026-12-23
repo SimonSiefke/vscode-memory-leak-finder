@@ -1,7 +1,7 @@
-# Node.js e2e tests
+# Node.js and Bun e2e tests
 
-Look for memory leaks in Node.js itself. Each scenario uses a Node.js API the way an application would, in a separate
-Node.js process, and cleans up after itself. Anything that still grows is a possible leak in Node.js.
+Look for memory leaks in Node.js and Bun. Each scenario uses an API the way an application would, in a separate process,
+and cleans up after itself. Anything that still grows is a possible leak in the runtime.
 
 ```sh
 npm run e2e:node -- --only http2-matrix/plain-timeout-stream-client-session-destroy --check-leaks
@@ -19,6 +19,29 @@ npm run e2e:node -- --node ~/node/out/Release/node --only '^net-matrix'
 
 Scenarios report `SKIP` when the measured version doesn't support an API. Some APIs need a flag, for example
 `--node-arg=--experimental-vfs` or `--node-arg=--experimental-eventsource`.
+
+## Bun
+
+`e2e:bun` runs the scenarios in Bun. The runner itself still needs Node.js. `--bun` selects another binary, such as a canary
+or a local build:
+
+```sh
+npm run e2e:bun -- --only '^bun-serve-matrix,^http-matrix'
+npm run e2e:bun -- --bun ~/bun/build/release/bun --only '^stream-matrix'
+```
+
+Scenarios in `scenarios/bun` use Bun's own APIs, such as `Bun.serve`, `bun:sqlite` and `HTMLRewriter`. Their names start with
+`bun-`. The other scenarios are shared: `runtimes` in each file says where they run, and `nodeOnly` lists the ones that use
+something Bun doesn't have.
+
+Results are compared a bit differently than in Node.js:
+
+- Heap snapshots of Bun have no source locations. Functions are counted by name and other objects by class.
+- `Tick` objects and weak references are ignored, because Bun reuses or removes them later.
+- `--measure memory` reads the native memory from Bun's allocator, which is exact.
+- npm packages and browser scenarios are only measured in Node.js.
+
+A finding in a shared scenario can also exist in Node.js. Run the scenario with both to see whether it is specific to Bun.
 
 ## Options
 
@@ -86,7 +109,7 @@ the JavaScript heap runs out of memory.
 Growth is a hint, not proof. Objects can be kept on purpose, for example modules in the module cache, or be released
 later. Confirm a finding with a small script that doesn't use this runner, and with more `--runs`.
 
-Results are written to `.vscode-memory-leak-finder-results/node/named-function-count3`. `npm run build-charts` renders
+Results are written to `.vscode-memory-leak-finder-results/<runtime>/<measure>`. `npm run build-charts` renders
 them as charts.
 
 Some scenarios are skipped without `--node-arg=--experimental-vm-modules` and `--node-arg=--experimental-eventsource`.
@@ -98,6 +121,8 @@ the `scenarios` record of a `*-matrix.ts` file. One call of `run` is one cycle.
 
 - Await the end of the operation, such as the `close` event. Don't use fixed delays.
 - Use distinct file names, because the scenarios of a group share a temporary working directory.
+- Export `runtimes = ['node', 'bun']` when the scenario works in both. The default is Node.js only. A matrix file can list
+  exceptions in `nodeOnly`. Files in `scenarios/bun` only run in Bun.
 - Use `longLivedSignal` to check that finished operations remove their abort listeners.
 
 Scenarios for npm packages export the versions as `packages` and get the packages in `load`. Don't import them at the

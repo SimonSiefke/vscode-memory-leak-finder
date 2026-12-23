@@ -4,6 +4,8 @@ import { cert, key } from '../src/certificate.ts'
 import { callback, listen, longLivedSignal, nextEvent, noop, waitForClose } from '../src/helpers.ts'
 import type { Scenario } from '../src/types.ts'
 
+export const runtimes = ['node', 'bun']
+
 const endings: Record<string, (socket: net.Socket) => Promise<void>> = {
   'client-end': async (socket) => {
     socket.end('end')
