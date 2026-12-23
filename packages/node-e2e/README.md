@@ -30,6 +30,25 @@ Scenarios report `SKIP` when the measured version doesn't support an API.
 
 `--help` prints the rest.
 
+## npm packages
+
+Scenarios in `scenarios/npm` (Node.js) and `scenarios/browser` (headless Chrome) look for leaks in popular npm packages.
+Their names start with `npm-` and they only run when selected:
+
+```sh
+npm run e2e:node -- --only '^npm-ws/'
+```
+
+The packages are not dependencies of this repository. The first run installs the versions listed in the scenario file
+into `.vscode-npm-e2e-packages`, without running install scripts. `--package` replaces a version, for example to check a
+fix:
+
+```sh
+npm run e2e:node -- --only '^npm-ws/' --package ws=file:/path/to/ws-8.23.4.tgz
+```
+
+Browser scenarios need Google Chrome. Set `CHROME_PATH` when it is not found.
+
 ## How it works
 
 1. The runner starts Node.js with the inspector and runs the warmup cycles.
@@ -59,5 +78,18 @@ the `scenarios` record of a `*-matrix.ts` file. One call of `run` is one cycle.
 - Await the end of the operation, such as the `close` event. Don't use fixed delays.
 - Use distinct file names, because the scenarios of a group share a temporary working directory.
 - Use `longLivedSignal` to check that finished operations remove their abort listeners.
+
+Scenarios for npm packages export the versions as `packages` and get the packages in `load`. Don't import them at the
+top of the file, because listing the scenarios must work without installing anything:
+
+```ts
+export const packages = { ws: '8.23.4' }
+let WebSocketServer: any
+export const load = async (importPackage: (name: string) => Promise<any>) => {
+  ;({ WebSocketServer } = await importPackage('ws'))
+}
+```
+
+Browser scenarios list the import paths in `imports` when they differ from the package names.
 
 `control-retained-function` leaks on purpose, to check the measurement itself. It only runs when selected by name.

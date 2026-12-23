@@ -7,12 +7,13 @@ import type { ScenarioRef } from './types.ts'
 
 const hostPath = join(import.meta.dirname, 'host.ts')
 
-export const getNodeArgs = (refs: readonly ScenarioRef[], nodeArgs: readonly string[] = []): readonly string[] => [
+export const getNodeArgs = (refs: readonly ScenarioRef[], nodeArgs: readonly string[] = [], packagesPath?: string): readonly string[] => [
   '--inspect=127.0.0.1:0',
   '--no-warnings',
   ...nodeArgs,
   hostPath,
   JSON.stringify(refs),
+  ...(packagesPath ? [packagesPath] : []),
 ]
 
 export const stopChild = async (child: ChildProcess): Promise<void> => {
@@ -22,10 +23,35 @@ export const stopChild = async (child: ChildProcess): Promise<void> => {
   await exited
 }
 
-export const launch = async (nodePath: string, refs: readonly ScenarioRef[], cwd: string, nodeArgs: readonly string[]) => {
+// Connects to the inspector and waits for the scenario host.
+export const connect = async (child: ChildProcess, endpoint: string, getLogs: () => string) => {
+  const rpc = await createConnection(endpoint, { connectionTimeoutMs: 10_000, requestTimeoutMs: 120_000, webSocketCompression: false })
+  const evaluate = async (expression: string): Promise<any> => {
+    const response = await rpc.invoke('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })
+    if (response.error || response.result?.exceptionDetails) {
+      const details = response.result?.exceptionDetails
+      throw new Error(details?.exception?.description ?? details?.text ?? JSON.stringify(response))
+    }
+    return response.result.result.value
+  }
+  const deadline = Date.now() + 30_000
+  while (!(await evaluate('Boolean(globalThis.nodeE2E)'))) {
+    if (Date.now() > deadline) throw new Error(`The scenario host did not start.\n${getLogs()}`)
+    await delay(50)
+  }
+  return { child, rpc, evaluate, getLogs }
+}
+
+export const launch = async (
+  nodePath: string,
+  refs: readonly ScenarioRef[],
+  cwd: string,
+  nodeArgs: readonly string[],
+  packagesPath?: string,
+) => {
   const env = { ...process.env }
   delete env.NODE_OPTIONS
-  const child = spawn(nodePath, getNodeArgs(refs, nodeArgs), { cwd, env, stdio: ['ignore', 'ignore', 'pipe'] })
+  const child = spawn(nodePath, getNodeArgs(refs, nodeArgs, packagesPath), { cwd, env, stdio: ['ignore', 'ignore', 'pipe'] })
   let logs = ''
   try {
     const endpoint = await new Promise<string>((resolve, reject) => {
@@ -41,21 +67,7 @@ export const launch = async (nodePath: string, refs: readonly ScenarioRef[], cwd
         }
       })
     })
-    const rpc = await createConnection(endpoint, { connectionTimeoutMs: 10_000, requestTimeoutMs: 120_000, webSocketCompression: false })
-    const evaluate = async (expression: string): Promise<any> => {
-      const response = await rpc.invoke('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })
-      if (response.error || response.result?.exceptionDetails) {
-        const details = response.result?.exceptionDetails
-        throw new Error(details?.exception?.description ?? details?.text ?? JSON.stringify(response))
-      }
-      return response.result.result.value
-    }
-    const deadline = Date.now() + 30_000
-    while (!(await evaluate('Boolean(globalThis.nodeE2E)'))) {
-      if (Date.now() > deadline) throw new Error(`The scenario host did not start.\n${logs}`)
-      await delay(50)
-    }
-    return { child, rpc, evaluate, getLogs: () => logs }
+    return await connect(child, endpoint, () => logs)
   } catch (error) {
     await stopChild(child)
     throw error

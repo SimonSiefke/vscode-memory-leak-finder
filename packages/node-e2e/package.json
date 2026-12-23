@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test test/*.test.ts",
-    "type-check": "tsc -p .",
+    "type-check": "tsc -p . && tsc -p scenarios/browser",
     "e2e:node": "node src/main.ts"
   }
 }

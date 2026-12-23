@@ -15,6 +15,12 @@ const positiveInteger = (value: string, name: string): number => {
   return number
 }
 
+const parsePackage = (value: string): [string, string] => {
+  const index = value.indexOf('=')
+  if (index < 1) throw new Error(`--package must be <name>=<spec>, got ${value}`)
+  return [value.slice(0, index), value.slice(index + 1)]
+}
+
 const main = async (): Promise<void> => {
   const { values } = parseArgs({
     options: {
@@ -28,6 +34,7 @@ const main = async (): Promise<void> => {
       shard: { type: 'string', default: '1/1' },
       node: { type: 'string', default: process.execPath },
       'node-arg': { type: 'string', multiple: true, default: [] },
+      package: { type: 'string', multiple: true, default: [] },
       'results-dir': { type: 'string' },
       'keep-snapshots': { type: 'boolean', default: false },
       'check-leaks': { type: 'boolean', default: false },
@@ -37,9 +44,12 @@ const main = async (): Promise<void> => {
   })
   if (values.help) {
     console.log(`Usage: npm run e2e:node -- [options]
-  --only <patterns>      Comma-separated scenario names or regular expressions (default: all except controls)
+  --only <patterns>      Comma-separated scenario names or regular expressions (default: all except controls
+                         and npm packages)
   --node <path>          Node.js binary to measure (default: the current one)
   --node-arg <arg>       Extra argument for the measured process, can be repeated
+  --package <name>=<spec>
+                         Replace a package version, for example with a local tarball. Can be repeated
   --runs <n>             Measured cycles (default: 17)
   --warmup <n>           Warmup cycles before the first snapshot (default: 5)
   --settle <ms>          Wait after the cycles, before each snapshot (default: 200)
@@ -74,6 +84,7 @@ const main = async (): Promise<void> => {
     settle: positiveInteger(values.settle, '--settle'),
     timeout: positiveInteger(values.timeout, '--timeout'),
     keepSnapshots: values['keep-snapshots'],
+    packageOverrides: Object.fromEntries(values.package.map(parsePackage)),
     resultsDir,
   }
   const [shardIndex, shardCount] = values.shard.split('/').map((value) => positiveInteger(value, '--shard'))

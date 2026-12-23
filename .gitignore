@@ -36,6 +36,7 @@ benchmark-results
 .vscode-script-maps
 .vscode-node-modules
 .vscode-node-modules-cache
+.vscode-npm-e2e-packages
 .vscode-repos
 .vscode-heapsnapshots
 .cursor-test-workspace
