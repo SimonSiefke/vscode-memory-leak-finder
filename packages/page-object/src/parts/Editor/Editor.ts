@@ -28,6 +28,20 @@ const isBinary = (file: string) => {
 }
 
 export const create = ({ electronApp, expect, ideVersion, page, platform, VError }: CreateParams) => {
+  // The first Escape can go to another widget or arrive before the editor has focus again.
+  const pressEscapeUntilHidden = async (widget: any): Promise<void> => {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      await page.keyboard.press('Escape')
+      try {
+        await expect(widget).toBeHidden({ timeout: 1000 })
+        return
+      } catch {
+        await page.waitForIdle()
+      }
+    }
+    await expect(widget).toBeHidden()
+  }
+
   return {
     async warmUpTextEditor(fileName = 'webview-benchmark-warmup.txt') {
       const modifier = IsMacos.isMacos(platform) ? 'Meta' : 'Control'
@@ -2180,6 +2194,194 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
       await expect(pane).toBeVisible()
       const warningIcon = pane.locator('.codicon.codicon-warning')
       await expect(warningIcon).toBeVisible()
+    },
+    async showParameterHints() {
+      try {
+        const widget = page.locator('.parameter-hints-widget.visible')
+        await expect(widget).toBeHidden()
+        await QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError }).executeCommand('Trigger Parameter Hints')
+        await expect(widget).toBeVisible({ timeout: 10_000 })
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to show parameter hints`)
+      }
+    },
+    async hideParameterHints() {
+      try {
+        const widget = page.locator('.parameter-hints-widget.visible')
+        await expect(widget).toBeVisible()
+        await page.keyboard.press('Escape')
+        await expect(widget).toBeHidden()
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to hide parameter hints`)
+      }
+    },
+    async showConditionalBreakpointWidget() {
+      try {
+        const widget = page.locator('.breakpoint-widget')
+        await expect(widget).toBeHidden()
+        await QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError }).executeCommand(
+          'Debug: Add Conditional Breakpoint...',
+        )
+        await expect(widget).toBeVisible({ timeout: 10_000 })
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to show conditional breakpoint widget`)
+      }
+    },
+    async hideConditionalBreakpointWidget() {
+      try {
+        const widget = page.locator('.breakpoint-widget')
+        await expect(widget).toBeVisible()
+        await pressEscapeUntilHidden(widget)
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to hide conditional breakpoint widget`)
+      }
+    },
+    async showNextProblem(message: string) {
+      try {
+        await QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError }).executeCommand(
+          'Go to Next Problem (Error, Warning, Info)',
+        )
+        const widget = page.locator('.marker-widget')
+        await expect(widget).toBeVisible()
+        await expect(widget.locator('.descriptioncontainer')).toHaveText(new RegExp(message))
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to show next problem`)
+      }
+    },
+    async hideNextProblem() {
+      try {
+        const widget = page.locator('.marker-widget')
+        await expect(widget).toBeVisible()
+        await pressEscapeUntilHidden(widget)
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to hide next problem`)
+      }
+    },
+    async peekReferences({ itemCount }: { itemCount: number }) {
+      try {
+        await QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError }).executeCommand('Peek References')
+        const widget = page.locator('.peekview-widget')
+        await expect(widget).toBeVisible()
+        await expect(widget.locator('.ref-tree .monaco-list-row')).toHaveCount(itemCount)
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to peek references`)
+      }
+    },
+    async setGroupLocked(locked: boolean) {
+      try {
+        const lockedGroup = page.locator('.editor-group-container.locked')
+        await expect(lockedGroup).toHaveCount(locked ? 0 : 1)
+        await QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError }).executeCommand('View: Toggle Editor Group Lock')
+        await expect(lockedGroup).toHaveCount(locked ? 1 : 0)
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to set editor group locked to ${locked}`)
+      }
+    },
+    async setSplitInGroup(split: boolean) {
+      try {
+        const sideBySide = page.locator('.editor-group-container .side-by-side-editor')
+        await expect(sideBySide).toHaveCount(split ? 0 : 1)
+        await QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError }).executeCommand(
+          'View: Toggle Split Editor in Group',
+        )
+        await expect(sideBySide).toHaveCount(split ? 1 : 0)
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to set split in group to ${split}`)
+      }
+    },
+    async setSelectionAnchor() {
+      try {
+        await QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError }).executeCommand('Set Selection Anchor')
+        await expect(page.locator('.selection-anchor')).toBeVisible()
+      } catch (error) {
+        throw new VError(error, `Failed to set selection anchor`)
+      }
+    },
+    async selectFromAnchorToCursor() {
+      try {
+        await QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError }).executeCommand('Select from Anchor to Cursor')
+        await expect(page.locator('.selection-anchor')).toHaveCount(0)
+        await expect(page.locator('.selected-text').first()).toBeVisible()
+      } catch (error) {
+        throw new VError(error, `Failed to select from anchor to cursor`)
+      }
+    },
+    async setWordWrap(enabled: boolean) {
+      try {
+        const secondLine = page.locator('.part.editor .view-lines .view-line').nth(1)
+        if (enabled) {
+          await expect(secondLine).toBeHidden()
+        } else {
+          await expect(secondLine).toBeVisible()
+        }
+        await QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError }).executeCommand('View: Toggle Word Wrap')
+        if (enabled) {
+          await expect(secondLine).toBeVisible()
+        } else {
+          await expect(secondLine).toBeHidden()
+        }
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to set word wrap to ${enabled}`)
+      }
+    },
+    async selectAllOccurrences(count: number) {
+      try {
+        await QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError }).executeCommand(
+          'Select All Occurrences of Find Match',
+        )
+        await expect(page.locator('#status\\.editor\\.selection .statusbar-item-label')).toHaveText(new RegExp(`^${count} selections`))
+      } catch (error) {
+        throw new VError(error, `Failed to select all occurrences`)
+      }
+    },
+    async shouldHaveActiveTab(name: string) {
+      try {
+        await expect(page.locator('.tab.active').first()).toHaveAttribute('data-resource-name', name)
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to verify that tab ${name} is active`)
+      }
+    },
+    async setTabsMode(mode: 'single' | 'multiple') {
+      try {
+        const command = mode === 'single' ? 'View: Show Single Editor Tab' : 'View: Show Multiple Editor Tabs'
+        await QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError }).executeCommand(command)
+        // Single tab mode has no class of its own.
+        await expect(page.locator('.part.editor.editor-tabs-multiple')).toHaveCount(mode === 'multiple' ? 1 : 0)
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to set editor tabs mode ${mode}`)
+      }
+    },
+    async openDiff(command: string, tabName: RegExp) {
+      try {
+        await QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError }).executeCommand(command)
+        await expect(page.locator('.tab.active .label-name')).toHaveText(tabName)
+        await expect(page.locator('.monaco-diff-editor .editor.modified')).toBeVisible()
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to open diff with command "${command}"`)
+      }
+    },
+    async openViaCommand(command: string, tabName: string) {
+      try {
+        await QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError }).executeCommand(command)
+        await expect(page.locator('.tab.active .label-name')).toHaveText(tabName)
+        await expect(page.locator('.part.editor .editor-instance').first()).toBeVisible()
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to open editor with command "${command}"`)
+      }
     },
   }
 }

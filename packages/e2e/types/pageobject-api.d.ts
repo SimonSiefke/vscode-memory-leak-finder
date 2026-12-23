@@ -92,6 +92,23 @@ export interface AgentsWindow {
   shouldHaveSession(title: string): Promise<void>
   openChat(title: string): Promise<void>
   deleteChat(title: string): Promise<void>
+  focusComposer(): Promise<void>
+  setSideBarVisible(visible: boolean): Promise<void>
+  setSidePanelVisible(visible: boolean): Promise<void>
+  setPanelVisible(visible: boolean): Promise<void>
+  setAquariumVisible(visible: boolean): Promise<void>
+  setSessionOptionsVisible(visible: boolean): Promise<void>
+  openFindSession(): Promise<void>
+  closeFindSession(): Promise<void>
+  openSessionFilterMenu(): Promise<void>
+  closeSessionFilterMenu(): Promise<void>
+  openAddContextPicker(): Promise<void>
+  closeAddContextPicker(): Promise<void>
+  openAccountPanel(): Promise<void>
+  closeAccountPanel(): Promise<void>
+  openSessionsPicker(): Promise<void>
+  openAutomations(): Promise<void>
+  shouldHaveAutomationsHidden(): Promise<void>
 }
 
 export interface ActivityBar {
@@ -385,6 +402,23 @@ export interface Editor {
   moveToNewWindow(): Promise<NewWindowHandle>
   close(): Promise<void>
   waitForNewWindow(options: any, electron: any): Promise<number>
+  showParameterHints(): Promise<void>
+  hideParameterHints(): Promise<void>
+  showConditionalBreakpointWidget(): Promise<void>
+  hideConditionalBreakpointWidget(): Promise<void>
+  showNextProblem(message: string): Promise<void>
+  hideNextProblem(): Promise<void>
+  peekReferences({ itemCount }: { itemCount: number }): Promise<void>
+  setGroupLocked(locked: boolean): Promise<void>
+  setSplitInGroup(split: boolean): Promise<void>
+  setSelectionAnchor(): Promise<void>
+  selectFromAnchorToCursor(): Promise<void>
+  setWordWrap(enabled: boolean): Promise<void>
+  selectAllOccurrences(count: number): Promise<void>
+  shouldHaveActiveTab(name: string): Promise<void>
+  setTabsMode(mode: 'single' | 'multiple'): Promise<void>
+  openDiff(command: string, tabName: RegExp): Promise<void>
+  openViaCommand(command: string, tabName: string): Promise<void>
 }
 export interface EditorFind {
   shouldHaveMatchesCount(text: string): Promise<void>
@@ -555,6 +589,7 @@ export interface Git {
   shouldHaveWorkingTreeDiffContaining(fileName: any, text: any): Promise<void>
   shouldNotHaveStagedDiffContaining(fileName: any, text: any): Promise<void>
   shouldNotHaveWorkingTreeDiffContaining(fileName: any, text: any): Promise<void>
+  waitForRef(type: 'branch' | 'tag', name: string, exists: boolean): Promise<void>
 }
 export interface GitHubPullRequests {
   checkoutIndex(index: any): Promise<void>
@@ -669,6 +704,9 @@ export interface Panel {
   shouldShowIcons(): Promise<void>
   shouldShowLabels(): Promise<void>
   toggle(): Promise<void>
+  moveTo(position: 'bottom' | 'left' | 'right'): Promise<void>
+  setMaximized(maximized: boolean): Promise<void>
+  setAlignment(alignment: 'center' | 'justify'): Promise<void>
 }
 export interface PortsView {
   cancelPortEdit(): Promise<void>
@@ -726,6 +764,8 @@ export interface QuickPick {
   waitForInputVisible(): Promise<void>
   type(value: any): Promise<void>
   waitForCommand(command: any, timeout?: any): Promise<void>
+  showPicker(command: string, item: string): Promise<void>
+  submitInput(value: string): Promise<void>
 }
 export interface References {
   clear(): Promise<void>
@@ -917,6 +957,12 @@ export interface SourceControl {
   unstageFile(name: any): Promise<void>
   viewAsList(): Promise<void>
   viewAsTree(): Promise<void>
+  stash(message: string): Promise<void>
+  popLatestStash(): Promise<void>
+  createTag(name: string): Promise<void>
+  deleteTag(name: string): Promise<void>
+  createBranch(name: string): Promise<void>
+  deleteBranch(name: string): Promise<void>
 }
 export interface SshServer {
   launch(): Promise<SshServerConnection>
@@ -936,6 +982,7 @@ export interface StatusBar {
   shouldBeHidden(): Promise<void>
   shouldBeVisible(): Promise<void>
   showItem(id: any): Promise<void>
+  shouldHaveItem(id: string, visible: boolean): Promise<void>
 }
 export interface Suggest {
   accept(item: any): Promise<void>
@@ -989,6 +1036,10 @@ export interface Terminal {
   split(): Promise<void>
   type(command: any): Promise<void>
   waitForReady(): Promise<void>
+  rename(name: string): Promise<void>
+  unsplit(): Promise<void>
+  createInEditorArea(): Promise<void>
+  shouldHaveEditorTerminalCount(count: number): Promise<void>
 }
 export interface TerminalInlineChat {
   hide(): Promise<void>
@@ -1039,6 +1090,11 @@ export interface TypeHierarchy {
 export interface View {
   enterZenMode(): Promise<void>
   leaveZenMode(): Promise<void>
+  setCenteredLayout(centered: boolean): Promise<void>
+  setStatusBarVisible(visible: boolean): Promise<void>
+  getWindowWidth(): Promise<number>
+  zoom(command: 'View: Zoom In' | 'View: Zoom Out' | 'View: Reset Zoom'): Promise<void>
+  toggleTheme(expected: 'light' | 'dark'): Promise<void>
 }
 export interface WaitForApplicationToBeReady {
   waitForApplicationToBeReady(options: any): Promise<void>
