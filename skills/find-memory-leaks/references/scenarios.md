@@ -11,7 +11,7 @@ Read `packages/node-e2e/README.md` in the checkout for all options. `npm run e2e
 
 ## Example
 
-`scenarios/npm/ws.ts`:
+A shortened version of `scenarios/npm/ws.ts`:
 
 ```ts
 import { waitForClose } from '../../src/helpers.ts'
@@ -26,7 +26,7 @@ export const load = async (importPackage: (name: string) => Promise<any>) => {
   await new Promise((resolve) => server.once('listening', resolve))
 }
 export const scenarios = {
-  'client-close': {
+  'plain-client-close': {
     run: async () => {
       const client = new WebSocket(`ws://127.0.0.1:${server.address().port}`)
       client.once('open', () => client.close())
@@ -73,7 +73,7 @@ only measure packages that the user named or that are well known.
 Growing scenarios are measured a second time with a longer wait before they are reported. To look at one closely:
 
 ```sh
-npm run e2e:node -- --only '^npm-ws/client-close$' --group 1 --runs 51 --keep-snapshots
+npm run e2e:node -- --only '^npm-ws/plain-client-close$' --group 1 --runs 51 --keep-snapshots
 ```
 
 Results are JSON files in `.vscode-memory-leak-finder-results/node/named-function-count3`, with the count, the delta and
