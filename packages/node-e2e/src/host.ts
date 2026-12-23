@@ -2,6 +2,7 @@
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { createHost, loadScenarios } from './createHost.ts'
+import { measureMemoryGrowth } from './measureMemoryGrowth.ts'
 import type { ScenarioRef } from './types.ts'
 
 const errors: unknown[] = []
@@ -20,4 +21,12 @@ const load = async () => {
   return loadScenarios(await import(pathToFileURL(refs[0].path).href), refs, importPackage)
 }
 
-;(globalThis as any).nodeE2E = createHost(process.version, errors, load())
+const loaded = load()
+
+;(globalThis as any).nodeE2E = {
+  ...createHost(process.version, errors, loaded),
+  async memory(windowMs: number) {
+    const { active } = await loaded
+    return measureMemoryGrowth(active, errors, windowMs)
+  },
+}

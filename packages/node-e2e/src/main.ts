@@ -2,8 +2,9 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { parseArgs } from 'node:util'
+import { isMemoryLeak } from './isMemoryLeak.ts'
 import { listScenarios } from './listScenarios.ts'
-import { getFileName, measure } from './measure.ts'
+import { getFileName, measure, measureMemory } from './measure.ts'
 import { groupScenarios, selectScenarios } from './selectScenarios.ts'
 import type { ScenarioRef } from './types.ts'
 
@@ -25,6 +26,7 @@ const main = async (): Promise<void> => {
   const { values } = parseArgs({
     options: {
       only: { type: 'string' },
+      measure: { type: 'string', default: 'named-function-count3' },
       runs: { type: 'string', default: '17' },
       warmup: { type: 'string', default: '5' },
       settle: { type: 'string', default: '200' },
@@ -46,6 +48,7 @@ const main = async (): Promise<void> => {
     console.log(`Usage: npm run e2e:node -- [options]
   --only <patterns>      Comma-separated scenario names or regular expressions (default: all except controls
                          and npm packages)
+  --measure <name>       named-function-count3 or memory (default: named-function-count3)
   --node <path>          Node.js binary to measure (default: the current one)
   --node-arg <arg>       Extra argument for the measured process, can be repeated
   --package <name>=<spec>
@@ -64,6 +67,8 @@ const main = async (): Promise<void> => {
   --list                 Print the scenario names`)
     return
   }
+  if (values.measure !== 'named-function-count3' && values.measure !== 'memory') throw new Error(`Unknown measure ${values.measure}`)
+  const isMemory = values.measure === 'memory'
   const available = await listScenarios()
   if (values.list) return console.log(available.map((ref) => ref.name).join('\n'))
   const names = selectScenarios(
@@ -72,9 +77,10 @@ const main = async (): Promise<void> => {
   )
   const selectedNames = new Set(names)
   const selected = available.filter((ref) => selectedNames.has(ref.name))
+  if (isMemory && selected.some((ref) => ref.browser)) throw new Error('--measure memory only supports Node.js scenarios')
   const resultsDir = values['results-dir']
     ? resolve(values['results-dir'])
-    : join(root, '.vscode-memory-leak-finder-results', 'node', 'named-function-count3')
+    : join(root, '.vscode-memory-leak-finder-results', 'node', values.measure)
   await mkdir(resultsDir, { recursive: true })
   const options = {
     nodePath: values.node,
@@ -94,6 +100,7 @@ const main = async (): Promise<void> => {
   const counts = { clean: 0, growing: 0, skipped: 0, failed: 0 }
 
   const report = async (ref: ScenarioRef) => {
+    if (isMemory) return reportMemory(ref)
     try {
       let result = await measure([ref], options)
       // Lazily cleaned up timers and caches also grow for a moment. Only report what survives a longer wait.
@@ -120,8 +127,49 @@ const main = async (): Promise<void> => {
     }
   }
 
+  const reportMemory = async (ref: ScenarioRef) => {
+    try {
+      // Longer than the screening, because short windows are noisy.
+      const { growth, nodeVersion, skipped } = await measureMemory([ref], options, 500)
+      if (skipped[ref.name]) {
+        counts.skipped++
+        return console.log(`SKIP  ${ref.name}: ${skipped[ref.name]}`)
+      }
+      const isLeak = isMemoryLeak(growth[0])
+      await writeFile(
+        join(resultsDir, `${getFileName(ref.name)}.json`),
+        JSON.stringify({ ...growth[0], nodeVersion, isLeak }, null, 2) + '\n',
+      )
+      if (!isLeak) {
+        counts.clean++
+        return console.log(`OK    ${ref.name}`)
+      }
+      counts.growing++
+      const { cycles, external, heap, rss } = growth[0]
+      console.log(`GROWS ${ref.name} (bytes per cycle: heap ${heap}, external ${external}, rss ${rss}; ${cycles} cycles per window)`)
+    } catch (error) {
+      counts.failed++
+      console.log(`FAIL  ${ref.name}: ${error instanceof Error ? error.message : error}`)
+    }
+  }
+
+  // Memory is measured per scenario, so only the growing ones have to be measured again on their own.
+  const screenMemory = async (group: readonly ScenarioRef[]): Promise<readonly ScenarioRef[]> => {
+    const { growth, skipped } = await measureMemory(group, options, 100)
+    const growing = new Set(growth.filter(isMemoryLeak).map(({ name }) => name))
+    for (const [name, reason] of Object.entries(skipped)) console.log(`SKIP  ${name}: ${reason}`)
+    counts.skipped += Object.keys(skipped).length
+    counts.clean += growth.length - growing.size
+    if (growth.length > growing.size) console.log(`OK    ${growth.length - growing.size} of ${group.length} from ${group[0].name}`)
+    return group.filter(({ name }) => growing.has(name))
+  }
+
   const screen = async (group: readonly ScenarioRef[]): Promise<boolean> => {
     try {
+      if (isMemory) {
+        pending.unshift(...(await screenMemory(group)).map((ref) => [ref]))
+        return true
+      }
       const result = await measure(group, options)
       if (result.isLeak) return false
       const skipped = Object.entries(result.skipped)
