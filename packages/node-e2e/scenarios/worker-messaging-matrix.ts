@@ -5,6 +5,14 @@ import type { Scenario } from '../src/types.ts'
 
 export const runtimes = ['node', 'bun']
 
+// Bun does not support these.
+export const nodeOnly = [
+  'port-move-to-context',
+  'port-post-transferred-stream',
+  'port-post-transferred-stream-cancel',
+  'port-post-transferred-writable-abort',
+]
+
 export const scenarios: Record<string, Scenario> = {}
 const w = worker_threads as any
 const locks = (globalThis.navigator as any)?.locks

@@ -4,10 +4,16 @@ import { Worker } from 'node:worker_threads'
 
 export const runtimes = ['node', 'bun']
 
+// Bun does not support these.
+export const nodeOnly = ['inspector-session']
+
 // The worker is terminated while it keeps starting these operations. Nothing may stay open in the process.
 const operations: Record<string, string> = {
   idle: '',
   'fs-open-close': 'repeat(20, (next) => fs.open(file, (error, fd) => fs.close(fd, next)))',
+  'fs-open': 'globalThis.fd = fs.openSync(file)',
+  'fs-read-stream-open': 'globalThis.stream = fs.createReadStream(file, { highWaterMark: 1 }).once("data", () => stream.pause())',
+  'fs-promises-open-handle': 'fs.promises.open(file).then((handle) => (globalThis.handle = handle))',
   'fs-opendir': 'repeat(20, (next) => fs.opendir(".", (error, dir) => dir.close(next)))',
   'fs-read-file': 'repeat(20, (next) => fs.readFile(file, next))',
   'fs-read-stream': 'repeat(20, (next) => fs.createReadStream(file).resume().on("close", next))',

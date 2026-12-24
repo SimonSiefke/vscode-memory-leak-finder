@@ -1,6 +1,6 @@
 import { WASI } from 'node:wasi'
 
-export const runtimes = ['node', 'bun']
+export const runtimes = ['node']
 
 // (module (memory (export "memory") 1) (func (export "_start")))
 const bytes = new Uint8Array([

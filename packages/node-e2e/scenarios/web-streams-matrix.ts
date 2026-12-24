@@ -3,6 +3,9 @@ import type { Scenario } from '../src/types.ts'
 
 export const runtimes = ['node', 'bun']
 
+// Bun does not support these.
+export const nodeOnly = ['other-transfer']
+
 export const scenarios: Record<string, Scenario> = {}
 
 const sources: Record<string, () => ReadableStream<any>> = {
