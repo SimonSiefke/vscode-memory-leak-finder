@@ -3,6 +3,11 @@ import { cert } from '../src/certificate.ts'
 import { callback, expectError, ignoreError } from '../src/helpers.ts'
 import type { Scenario } from '../src/types.ts'
 
+export const runtimes = ['node', 'bun']
+
+// Bun does not support these.
+export const nodeOnly = ['node-cipher-stream']
+
 export const scenarios: Record<string, Scenario> = {}
 const c = crypto as any
 const { subtle } = crypto.webcrypto as any

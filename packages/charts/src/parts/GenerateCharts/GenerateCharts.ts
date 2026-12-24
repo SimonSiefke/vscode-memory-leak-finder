@@ -68,7 +68,7 @@ export const cleanMapAndSetSizeCharts = async (chartsRoot: string): Promise<void
     }
     throw error
   }
-  const processTypes = ['main', 'node', 'shared-process', 'extension-host', 'pty-host', 'integrated-browser']
+  const processTypes = ['main', 'node', 'bun', 'shared-process', 'extension-host', 'pty-host', 'integrated-browser']
   const chartNames = ['map-size', 'set-size']
   const staleFiles = entries.filter(
     (entry) =>
@@ -84,7 +84,7 @@ export const generateCharts = async () => {
   await Promise.all([
     rm(join(Root.root, '.vscode-charts', 'map-size'), { recursive: true, force: true }),
     rm(join(Root.root, '.vscode-charts', 'set-size'), { recursive: true, force: true }),
-    ...['', 'node', 'shared-process', 'extension-host', 'pty-host', 'integrated-browser'].flatMap((processType) =>
+    ...['', 'node', 'bun', 'shared-process', 'extension-host', 'pty-host', 'integrated-browser'].flatMap((processType) =>
       ['string-object-bytes', 'string-object-count'].map((chartName) =>
         rm(join(Root.root, '.vscode-charts', processType, chartName), { recursive: true, force: true }),
       ),
@@ -97,6 +97,7 @@ export const generateCharts = async () => {
   const basePaths = [
     { isNode: false, path: join(Root.root, '.vscode-memory-leak-finder-results'), processType: 'main' },
     { isNode: true, path: join(Root.root, '.vscode-memory-leak-finder-results', 'node'), processType: 'node' },
+    { isNode: false, path: join(Root.root, '.vscode-memory-leak-finder-results', 'bun'), processType: 'bun' },
     { isNode: false, path: join(Root.root, '.vscode-memory-leak-finder-results', 'shared-process'), processType: 'shared-process' },
     { isNode: false, path: join(Root.root, '.vscode-memory-leak-finder-results', 'extension-host'), processType: 'extension-host' },
     { isNode: false, path: join(Root.root, '.vscode-memory-leak-finder-results', 'pty-host'), processType: 'pty-host' },

@@ -3,6 +3,8 @@ import http from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { createHash } from 'node:crypto'
 
+export const runtimes = ['node', 'bun']
+
 // Minimal WebSocket server: accepts the handshake, greets, and answers the close frame.
 const server = http.createServer()
 server.on('upgrade', (request, socket) => {

@@ -8,6 +8,8 @@ import { Worker } from 'node:worker_threads'
 import { expectError, ignoreError, longLivedSignal, nextEvent, noop } from '../src/helpers.ts'
 import type { Scenario } from '../src/types.ts'
 
+export const runtimes = ['node', 'bun']
+
 export const scenarios: Record<string, Scenario> = {}
 
 // Every way to create a context, combined with everything that could keep it alive.

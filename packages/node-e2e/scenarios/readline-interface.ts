@@ -3,6 +3,8 @@ import readline from 'node:readline'
 import readlinePromises from 'node:readline/promises'
 import { PassThrough } from 'node:stream'
 
+export const runtimes = ['node', 'bun']
+
 const { signal } = new AbortController()
 
 export const run = async () => {

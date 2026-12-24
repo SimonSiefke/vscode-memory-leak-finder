@@ -2,6 +2,8 @@ import { once } from 'node:events'
 import { waitForClose } from '../src/waitForClose.ts'
 import net, { type AddressInfo } from 'node:net'
 
+export const runtimes = ['node', 'bun']
+
 let port = 0
 
 export const setup = async () => {

@@ -1,5 +1,7 @@
 import { Session } from 'node:inspector/promises'
 
+export const runtimes = ['node', 'bun']
+
 export const run = async () => {
   const session = new Session()
   session.connect()

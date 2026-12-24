@@ -4,6 +4,8 @@ import { waitForClose } from '../src/waitForClose.ts'
 import tls from 'node:tls'
 import { cert, key } from '../src/certificate.ts'
 
+export const runtimes = ['node', 'bun']
+
 const server = tls.createServer({ cert, key })
 server.on('tlsClientError', () => {})
 

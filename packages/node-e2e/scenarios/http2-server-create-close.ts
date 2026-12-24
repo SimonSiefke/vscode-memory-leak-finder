@@ -2,6 +2,8 @@ import { once } from 'node:events'
 import http2 from 'node:http2'
 import type { AddressInfo } from 'node:net'
 
+export const runtimes = ['node', 'bun']
+
 export const run = async () => {
   const server = http2.createServer((request, response) => response.end('ok'))
   server.listen(0, '127.0.0.1')

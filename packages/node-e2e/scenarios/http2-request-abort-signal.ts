@@ -2,6 +2,8 @@ import { once } from 'node:events'
 import http2 from 'node:http2'
 import type { AddressInfo } from 'node:net'
 
+export const runtimes = ['node', 'bun']
+
 const server = http2.createServer()
 server.on('stream', (stream: http2.ServerHttp2Stream) => {
   stream.on('error', () => {})

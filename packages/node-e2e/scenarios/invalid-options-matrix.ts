@@ -18,6 +18,8 @@ import zlib from 'node:zlib'
 import { longLivedSignal as signal, noop } from '../src/helpers.ts'
 import type { Scenario } from '../src/types.ts'
 
+export const runtimes = ['node', 'bun']
+
 // Each call throws because of a bad option. Nothing created before that may stay open or attached to long-lived objects.
 const input = new PassThrough().setMaxListeners(0)
 const emitter = new EventEmitter().setMaxListeners(0)

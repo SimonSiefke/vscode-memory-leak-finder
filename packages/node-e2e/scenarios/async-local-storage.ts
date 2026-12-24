@@ -1,6 +1,8 @@
 import { AsyncLocalStorage, AsyncResource } from 'node:async_hooks'
 import { setTimeout as delay } from 'node:timers/promises'
 
+export const runtimes = ['node', 'bun']
+
 const storage = new AsyncLocalStorage<object>()
 
 export const run = async () => {

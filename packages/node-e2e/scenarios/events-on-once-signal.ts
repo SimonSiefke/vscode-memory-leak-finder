@@ -1,5 +1,7 @@
 import { addAbortListener, EventEmitter, on, once } from 'node:events'
 
+export const runtimes = ['node', 'bun']
+
 const { signal } = new AbortController()
 const emitter = new EventEmitter()
 

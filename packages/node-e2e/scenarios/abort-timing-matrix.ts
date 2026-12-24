@@ -14,6 +14,8 @@ import { cert, key } from '../src/certificate.ts'
 import { listen, noop, waitForClose } from '../src/helpers.ts'
 import type { Scenario } from '../src/types.ts'
 
+export const runtimes = ['node', 'bun']
+
 export const scenarios: Record<string, Scenario> = {}
 const host = '127.0.0.1'
 

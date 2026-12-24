@@ -1,6 +1,8 @@
 import readline from 'node:readline'
 import { PassThrough } from 'node:stream'
 
+export const runtimes = ['node', 'bun']
+
 const input = new PassThrough()
 const output = new PassThrough().resume()
 

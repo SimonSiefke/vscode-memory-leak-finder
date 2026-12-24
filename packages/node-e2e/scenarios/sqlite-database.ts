@@ -1,3 +1,5 @@
+export const runtimes = ['node', 'bun']
+
 export const skip = async (): Promise<string | undefined> => {
   try {
     await import('node:sqlite')

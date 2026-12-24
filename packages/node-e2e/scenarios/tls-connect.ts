@@ -3,6 +3,8 @@ import type { AddressInfo } from 'node:net'
 import tls from 'node:tls'
 import { cert, key } from '../src/certificate.ts'
 
+export const runtimes = ['node', 'bun']
+
 const server = tls.createServer({ cert, key }, (socket) => {
   socket.on('error', () => {})
   socket.setTimeout(300_000)

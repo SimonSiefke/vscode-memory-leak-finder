@@ -1,5 +1,7 @@
 import { createRequire } from 'node:module'
 
+export const runtimes = ['node', 'bun']
+
 const require = createRequire(import.meta.url)
 
 export const run = () => {

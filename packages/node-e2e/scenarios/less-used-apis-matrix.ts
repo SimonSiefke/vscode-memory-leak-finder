@@ -16,6 +16,11 @@ import { cert, key } from '../src/certificate.ts'
 import { callback, ignoreError, listen, nextEvent, noop, waitForClose } from '../src/helpers.ts'
 import type { Scenario } from '../src/types.ts'
 
+export const runtimes = ['node', 'bun']
+
+// Bun does not support these.
+export const nodeOnly = ['v8-serializer']
+
 export const scenarios: Record<string, Scenario> = {}
 const c = crypto as any
 const f = fs as any

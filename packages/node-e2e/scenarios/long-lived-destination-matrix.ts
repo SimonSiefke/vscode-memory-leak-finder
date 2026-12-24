@@ -3,6 +3,8 @@ import { pipeline } from 'node:stream/promises'
 import { ignoreError, noop, waitForClose } from '../src/helpers.ts'
 import type { Scenario } from '../src/types.ts'
 
+export const runtimes = ['node', 'bun']
+
 // Many short-lived sources write to one destination that stays open, like stdout or a log file.
 export const scenarios: Record<string, Scenario> = {}
 

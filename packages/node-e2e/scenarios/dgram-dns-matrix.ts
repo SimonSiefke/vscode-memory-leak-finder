@@ -3,6 +3,8 @@ import dns from 'node:dns'
 import { callback, expectError, ignoreError, longLivedSignal, nextEvent, noop, waitForClose } from '../src/helpers.ts'
 import type { Scenario } from '../src/types.ts'
 
+export const runtimes = ['node', 'bun']
+
 export const scenarios: Record<string, Scenario> = {}
 
 const bind = async (options: dgram.SocketOptions = { type: 'udp4' }) => {

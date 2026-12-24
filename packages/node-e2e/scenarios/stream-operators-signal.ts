@@ -1,6 +1,8 @@
 import { addAbortSignal, finished, Readable } from 'node:stream'
 import { finished as finishedPromise } from 'node:stream/promises'
 
+export const runtimes = ['node', 'bun']
+
 const { signal } = new AbortController()
 
 // The long-lived signal is never aborted, so finished streams must remove their listeners from it.

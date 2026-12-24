@@ -2,6 +2,8 @@ import zlib from 'node:zlib'
 import { callback, expectError, noop, waitForClose } from '../src/helpers.ts'
 import type { Scenario } from '../src/types.ts'
 
+export const runtimes = ['node', 'bun']
+
 export const scenarios: Record<string, Scenario> = {}
 
 const input = Buffer.from('hello'.repeat(10_000))

@@ -10,6 +10,16 @@ import { cert, key } from '../src/certificate.ts'
 import { callback, ignoreError, listen, longLivedSignal, nextEvent, noop, waitForClose } from '../src/helpers.ts'
 import type { Scenario } from '../src/types.ts'
 
+export const runtimes = ['node', 'bun']
+
+// Bun does not support these.
+export const nodeOnly = [
+  'http2-connection-socket-destroy',
+  'http2-connection-socket-destroy-secure',
+  'tls-context-options',
+  'tls-over-duplex-end',
+]
+
 export const scenarios: Record<string, Scenario> = {}
 const host = '127.0.0.1'
 

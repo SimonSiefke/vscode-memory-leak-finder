@@ -10,6 +10,8 @@ import { cert, key } from '../src/certificate.ts'
 import { listen, noop, waitForClose } from '../src/helpers.ts'
 import type { Scenario } from '../src/types.ts'
 
+export const runtimes = ['node', 'bun']
+
 // One object lives as long as the process and is configured again in every cycle.
 export const scenarios: Record<string, Scenario> = {}
 

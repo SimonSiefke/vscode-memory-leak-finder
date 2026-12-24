@@ -38,15 +38,16 @@ npm run e2e:electron -- --only window-open-close --measure named-function-count3
 See [Electron e2e documentation](packages/electron-e2e/README.md) for cache behavior,
 process verification, results, and adding scenarios.
 
-## Node.js e2e tests
+## Node.js and Bun e2e tests
 
-Look for memory leaks in Node.js core APIs such as `http`, `http2`, `net` and `fs`, with any Node.js binary:
+Look for memory leaks in Node.js core APIs such as `http`, `http2`, `net` and `fs`, with any Node.js binary, and in Bun:
 
 ```sh
 npm run e2e:node -- --only '^http2-matrix'
+npm run e2e:bun -- --only '^bun-serve-matrix'
 ```
 
-See [Node.js e2e documentation](packages/node-e2e/README.md). These scenarios run on demand and are not part of CI.
+See [Node.js and Bun e2e documentation](packages/node-e2e/README.md). These scenarios run on demand and are not part of CI.
 
 ## Edit telemetry snapshots
 

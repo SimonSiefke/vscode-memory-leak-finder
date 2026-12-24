@@ -8,6 +8,11 @@ import { cert, key } from '../src/certificate.ts'
 import { callback, listen, nextEvent, noop, waitForClose } from '../src/helpers.ts'
 import type { Scenario } from '../src/types.ts'
 
+export const runtimes = ['node', 'bun']
+
+// Bun does not support these.
+export const nodeOnly = ['tls-client-old-version']
+
 export const scenarios: Record<string, Scenario> = {}
 const host = '127.0.0.1'
 const get = 'GET / HTTP/1.1\r\nhost: a\r\n\r\n'

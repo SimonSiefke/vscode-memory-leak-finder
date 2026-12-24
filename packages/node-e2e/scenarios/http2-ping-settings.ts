@@ -2,6 +2,8 @@ import { once } from 'node:events'
 import http2 from 'node:http2'
 import type { AddressInfo } from 'node:net'
 
+export const runtimes = ['node', 'bun']
+
 const server = http2.createServer()
 let client: http2.ClientHttp2Session
 

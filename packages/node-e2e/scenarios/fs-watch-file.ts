@@ -1,5 +1,7 @@
 import { unwatchFile, watchFile, writeFileSync } from 'node:fs'
 
+export const runtimes = ['node', 'bun']
+
 export const setup = () => writeFileSync('file.txt', 'x')
 
 export const run = () => {

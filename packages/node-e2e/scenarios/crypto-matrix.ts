@@ -3,6 +3,11 @@ import { cert, key as certKey } from '../src/certificate.ts'
 import { callback, expectError } from '../src/helpers.ts'
 import type { Scenario } from '../src/types.ts'
 
+export const runtimes = ['node', 'bun']
+
+// Bun does not support these.
+export const nodeOnly = ['hash-stream', 'key-ml-kem-768-encapsulate']
+
 export const scenarios: Record<string, Scenario> = {}
 const c = crypto as any
 const data = Buffer.from('hello')

@@ -3,6 +3,11 @@ import v8 from 'node:v8'
 import { expectError, ignoreError, noop, waitForClose } from '../src/helpers.ts'
 import type { Scenario } from '../src/types.ts'
 
+export const runtimes = ['node', 'bun']
+
+// Bun does not support these.
+export const nodeOnly = ['v8-deserializer-transfer', 'v8-promise-hook-init', 'v8-serializer', 'v8-serializer-unreleased']
+
 export const scenarios: Record<string, Scenario> = {}
 const sqlite: any = await import('node:sqlite').catch(() => undefined)
 const skip = () => (sqlite ? undefined : 'node:sqlite is not available')

@@ -18,6 +18,11 @@ import vm from 'node:vm'
 import { expectError, ignoreError, longLivedSignal, nextEvent, noop, waitForClose } from '../src/helpers.ts'
 import type { Scenario } from '../src/types.ts'
 
+export const runtimes = ['node', 'bun']
+
+// Bun does not support these.
+export const nodeOnly = ['message-channel-close', 'util-transferable-long-lived-signal', 'util-transferable-signal', 'v8-promise-hooks']
+
 export const scenarios: Record<string, Scenario> = {}
 const add = (group: string, runs: Record<string, () => unknown>, setup?: () => void) => {
   for (const [name, run] of Object.entries(runs)) scenarios[`${group}-${name}`] = { ...(setup && { setup }), run }

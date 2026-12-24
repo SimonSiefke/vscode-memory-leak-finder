@@ -1,5 +1,7 @@
 import { Duplex, PassThrough, Readable, Writable } from 'node:stream'
 
+export const runtimes = ['node', 'bun']
+
 export const run = async () => {
   const web = Readable.toWeb(Readable.from(['a', 'b']))
   await Readable.fromWeb(web as any).toArray()

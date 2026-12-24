@@ -4,6 +4,11 @@ import { Worker, MessageChannel, SHARE_ENV } from 'node:worker_threads'
 import { expectError, ignoreError, longLivedSignal, nextEvent, noop, waitForClose } from '../src/helpers.ts'
 import type { Scenario } from '../src/types.ts'
 
+export const runtimes = ['node', 'bun']
+
+// Bun does not support these.
+export const nodeOnly = ['worker-out-of-memory']
+
 export const scenarios: Record<string, Scenario> = {}
 const { execFile, execFileSync, fork, spawn, spawnSync } = child_process
 const node = process.execPath
