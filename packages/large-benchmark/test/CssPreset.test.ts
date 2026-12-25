@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from '@jest/globals'
+import { afterAll, beforeAll, expect, jest, test } from '@jest/globals'
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
@@ -8,12 +8,16 @@ import { parseOptions } from '../src/parts/ParseOptions/ParseOptions.ts'
 import { command } from '../src/parts/Io/Io.ts'
 import { seriesMatrix } from '../src/parts/Series/Series.ts'
 
+// Spawning git can take seconds on a busy Windows runner
+jest.setTimeout(60_000)
+
 const directories: string[] = []
-afterEach(async () => {
-  await Promise.all(directories.splice(0).map((path) => rm(path, { recursive: true, force: true })))
+afterAll(async () => {
+  // Windows can keep a directory locked for a short time after a process that used it has exited
+  await Promise.all(directories.splice(0).map((path) => rm(path, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })))
 })
 
-const fixture = async () => {
+const createFixture = async () => {
   const root = await mkdtemp(join(tmpdir(), 'css-preset-'))
   directories.push(root)
   const folder = join(root, 'packages/e2e/src')
@@ -29,14 +33,26 @@ const fixture = async () => {
   for (const benchmark of benchmarks.filter((b) => !b.startup && b.collector === 'timing'))
     modules[`performance-${benchmark.scenario}.ts`] = { skip: true, run() {} }
   for (const name of Object.keys(modules)) await writeFile(join(folder, name), `// ${name}\nexport const run = () => {}\n`)
-  await command('git', ['init', '-q'], { cwd: root })
-  await command('git', ['add', '.'], { cwd: root })
-  await command('git', ['-c', 'user.name=Benchmark Test', '-c', 'user.email=test@example.com', 'commit', '-qm', 'fixture'], { cwd: root })
   return { root, modules, load: async (file: string) => modules[basename(file)] }
 }
 
+const createGitFixture = async () => {
+  const fixture = await createFixture()
+  const { root } = fixture
+  await command('git', ['init', '-q'], { cwd: root })
+  await command('git', ['add', '.'], { cwd: root })
+  await command('git', ['-c', 'user.name=Benchmark Test', '-c', 'user.email=test@example.com', 'commit', '-qm', 'fixture'], { cwd: root })
+  return fixture
+}
+
+// Shared by the tests that don't change files
+let sharedFixture: Awaited<ReturnType<typeof createGitFixture>>
+beforeAll(async () => {
+  sharedFixture = await createGitFixture()
+})
+
 test('the preset freezes normal CI eligibility, focused opt-ins and source provenance without changing the legacy registry', async () => {
-  const { root, load } = await fixture()
+  const { root, load } = await createGitFixture()
   const before = JSON.stringify(benchmarks)
   const policy = { samples: 37, startupSamples: 200, cssSelectorSamples: 19 }
   const result = await createCssPreset(policy, root, load)
@@ -81,8 +97,9 @@ test('the preset freezes normal CI eligibility, focused opt-ins and source prove
 test.each(['requiresNetwork', 'requiresCopilotAuth', 'skipInCi'])(
   'focused workloads retain %s exclusions without preventing preset discovery',
   async (reason) => {
-    const { root, modules, load } = await fixture()
-    modules['settings-modern-ui-toggle.ts'][reason] = true
+    const { root, modules } = sharedFixture
+    const name = 'settings-modern-ui-toggle.ts'
+    const load = async (file: string) => (basename(file) === name ? { ...modules[name], [reason]: true } : modules[basename(file)])
     const result = await createCssPreset({ samples: 2, startupSamples: 2, cssSelectorSamples: 2 }, root, load)
     expect(result.preset.inventory.find((entry) => entry.file.endsWith('/settings-modern-ui-toggle.ts'))).toMatchObject({
       exclusion: reason,
@@ -95,7 +112,7 @@ test.each(['requiresNetwork', 'requiresCopilotAuth', 'skipInCi'])(
 )
 
 test('missing focused workloads still fail discovery', async () => {
-  const { root, load } = await fixture()
+  const { root, load } = await createFixture()
   await rm(join(root, 'packages/e2e/src/quick-pick-toggle.ts'))
   await expect(createCssPreset({ samples: 2, startupSamples: 2, cssSelectorSamples: 2 }, root, load)).rejects.toThrow(
     'Focused workload is unavailable',
