@@ -29,10 +29,10 @@
     "@rollup/plugin-babel": "^7.2.1",
     "@rollup/plugin-node-resolve": "^16.1.0",
     "dts-bundle-generator": "^10.0.0",
-    "rollup": "^4.71.0",
+    "rollup": "^5.2.1",
     "typescript": "^6.0.3"
   },
   "dependencies": {
-    "@lvce-editor/assert": "^1.11.0"
+    "@lvce-editor/assert": "^1.12.0"
   }
 }
