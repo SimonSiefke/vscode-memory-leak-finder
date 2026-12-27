@@ -496,6 +496,16 @@ CI also runs this measure on `ubuntu-24.04-arm`, once per scenario with a fresh 
 
 The counts cover user-space CPU work in the inspected process during the scenario, excluding application startup. They are informational (`isLeak: false`): cumulative instruction counts naturally increase as work executes. Background activity, scenario duration, architecture, and `--runs` affect the totals, so compare results collected with the same settings.
 
+### Linux kernel allocation profiling
+
+`--measure linux-allocinfo` compares system-wide kernel memory by source file, line, optional module and function. It requires [kernel allocation profiling](https://docs.kernel.org/mm/allocation-profiling.html) with `CONFIG_MEM_ALLOC_PROFILING`, `vm.mem_profiling=1` and read access to `/proc/allocinfo`. The measure checks the setting at each snapshot and leaves it unchanged.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --measure-after --measure linux-allocinfo --only base --workers 1
+```
+
+The report ranks changed sites by byte delta and includes before and after byte and call counts. For sites marked `accurate: false`, use the deltas because the absolute counters are unreliable. Growth of at least 64 KiB at any one site flags a suspected leak. Kernel caches and unrelated workloads can cause growth. Repeat the measurement on a quiet system to check whether growth persists.
+
 ### Linux allocation stacks (BCC)
 
 ```sh
