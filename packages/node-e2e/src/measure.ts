@@ -7,6 +7,7 @@ import { launchHeapSnapshotWorker } from '../../memory-leak-finder/src/parts/Lau
 import { getCount as countAbortListeners } from '../../memory-leak-finder/src/parts/MeasureAbortSignalListenerCount/MeasureAbortSignalListenerCount.ts'
 import { create as createScriptHandler } from '../../memory-leak-finder/src/parts/ScriptHandler/ScriptHandler.ts'
 import * as EmitterGrowth from '../../memory-leak-finder/src/parts/MeasureEventEmitterListenerGrowth/MeasureEventEmitterListenerGrowth.ts'
+import * as FinalizationRegistryHoldings from '../../memory-leak-finder/src/parts/MeasureFinalizationRegistryHoldings/MeasureFinalizationRegistryHoldings.ts'
 import { compareBunSnapshots } from './compareBunSnapshots.ts'
 import { compareOpenFiles } from './compareOpenFiles.ts'
 import { installPackages, type Packages } from './installPackages.ts'
@@ -207,6 +208,17 @@ export const measureAbortListeners = measureListeners(countAbortListeners, async
 })
 
 listenerMeasures.set('abort-signal-listener-count', { nodeOnly: false, measure: measureAbortListeners })
+
+export const measureFinalizationRegistryHoldings = measureListeners(FinalizationRegistryHoldings.start, async (session, before) => {
+  const report = FinalizationRegistryHoldings.compare(before, await FinalizationRegistryHoldings.stop(session))
+  return {
+    isLeak: FinalizationRegistryHoldings.isLeak(report),
+    finalizationRegistryHoldings: report,
+    summary: FinalizationRegistryHoldings.summary(report),
+  }
+})
+
+listenerMeasures.set('finalization-registry-holdings', { nodeOnly: false, measure: measureFinalizationRegistryHoldings })
 
 // Only runs the cycles. Fails when the process doesn't survive them, for example because of a segmentation fault.
 export const measureCrash = (

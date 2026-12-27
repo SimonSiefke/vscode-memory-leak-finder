@@ -81,6 +81,7 @@ export * as MeasureFileDescriptorCount from '../MeasureFileDescriptorCount/Measu
 export * as MeasureFileDescriptors from '../MeasureFileDescriptors/MeasureFileDescriptors.ts'
 export * as MeasureFileWatcherCount from '../MeasureFileWatcherCount/MeasureFileWatcherCount.ts'
 export * as MeasureFinalizationRegistryCount from '../MeasureFinalizationRegistryCount/MeasureFinalizationRegistryCount.ts'
+export * as MeasureFinalizationRegistryHoldings from '../MeasureFinalizationRegistryHoldings/MeasureFinalizationRegistryHoldings.ts'
 export * as MeasureFontFaceCount from '../MeasureFontFaceCount/MeasureFontFaceCount.ts'
 export * as MeasureForcedLayoutCount from '../MeasureForcedLayoutCount/MeasureForcedLayoutCount.ts'
 export * as MeasureFrontendStartupPerformance from '../MeasureFrontendStartupPerformance/MeasureFrontendStartupPerformance.ts'

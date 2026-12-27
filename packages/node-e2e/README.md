@@ -100,6 +100,21 @@ snapshots. Works in Node.js and Chrome. Any increase that reproduces with a long
 The count is a total, so a listener removed from one signal can offset a new listener on another.
 Use `--only control-abort-signal-listener` to check the measure with one new listener per cycle.
 
+### FinalizationRegistry holdings
+
+```sh
+npm run e2e:node -- --measure finalization-registry-holdings --only 'control-finalization-registry-holdings,^finalization-registry-unregister$' --check-leaks
+```
+
+Compares V8 snapshots before and after the measured cycles. The report counts registries with reachable
+registrations, registration cells, distinct held values visible as heap nodes, and bytes reachable only through
+the holding edges. Removing those edges together in the analysis counts shared payloads once. Weak targets,
+unregister tokens and values with another strong owner do not add to the exclusive byte count.
+
+The Node runner rechecks increases in exclusively retained bytes after a longer wait. Cleanup can be delayed.
+The estimate depends on V8's internal weak cell layout and reported self sizes. It excludes storage absent from
+the snapshot. The positive control retains an array per cycle, while the paired scenario unregisters each value.
+
 ### Crash measure
 
 `--measure crash` only runs the cycles, without heap snapshots, and fails when the process doesn't survive them:
