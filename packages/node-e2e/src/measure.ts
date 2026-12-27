@@ -156,6 +156,23 @@ export const measure = (refs: readonly ScenarioRef[], options: MeasureOptions): 
     return { ...base, isLeak: namedFunctionCount3.length > 0, namedFunctionCount3 }
   })
 
+// Only runs the cycles. Fails when the process doesn't survive them, for example because of a segmentation fault.
+export const measureCrash = (
+  refs: readonly ScenarioRef[],
+  options: MeasureOptions,
+): Promise<{ readonly runtimeVersion: string; readonly skipped: Readonly<Record<string, string>> }> =>
+  withApp(
+    refs,
+    options,
+    options.runtime === 'bun' ? options.runtimeArgs : ['--expose-gc', ...options.runtimeArgs],
+    async ({ evaluate }) => {
+      const { skipped, version } = await evaluate('nodeE2E.ready()')
+      await evaluate(`nodeE2E.run(${options.runs}, ${options.settle})`)
+      await evaluate('nodeE2E.teardown()')
+      return { runtimeVersion: version, skipped }
+    },
+  )
+
 // Measures the scenarios one after another in one process. Finds what heap snapshots don't show: native memory, strings, plain
 // objects, and objects in V8 caches that are cleared by taking a snapshot.
 export const measureMemory = (
