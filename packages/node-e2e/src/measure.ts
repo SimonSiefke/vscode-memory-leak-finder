@@ -5,6 +5,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { DevtoolsProtocolRuntime } from '../../memory-leak-finder/src/parts/DevtoolsProtocol/DevtoolsProtocol.ts'
 import { takeHeapSnapshot } from '../../memory-leak-finder/src/parts/HeapSnapshot/HeapSnapshot.ts'
 import { launchHeapSnapshotWorker } from '../../memory-leak-finder/src/parts/LaunchHeapSnapshotWorker/LaunchHeapSnapshotWorker.ts'
+import * as UncachedModuleGrowth from '../../memory-leak-finder/src/parts/MeasureUncachedModuleGrowth/MeasureUncachedModuleGrowth.ts'
 import { getCount as countAbortListeners } from '../../memory-leak-finder/src/parts/MeasureAbortSignalListenerCount/MeasureAbortSignalListenerCount.ts'
 import { create as createScriptHandler } from '../../memory-leak-finder/src/parts/ScriptHandler/ScriptHandler.ts'
 import * as EmitterGrowth from '../../memory-leak-finder/src/parts/MeasureEventEmitterListenerGrowth/MeasureEventEmitterListenerGrowth.ts'
@@ -200,6 +201,13 @@ export const measure = (refs: readonly ScenarioRef[], options: MeasureOptions): 
     }
     return { ...base, isLeak: namedFunctionCount3.length > 0, namedFunctionCount3 }
   })
+
+export const measureUncachedModuleGrowth = measureListeners(UncachedModuleGrowth.start, async (session, before) => {
+  const report = UncachedModuleGrowth.compare(before, await UncachedModuleGrowth.stop(session))
+  return { isLeak: UncachedModuleGrowth.isLeak(report), uncachedModuleGrowth: report, summary: UncachedModuleGrowth.summary(report) }
+})
+
+listenerMeasures.set('uncached-module-growth', { nodeOnly: true, measure: measureUncachedModuleGrowth })
 
 export const measureAbortListeners = measureListeners(countAbortListeners, async (session, before) => {
   const after = await countAbortListeners(session)
