@@ -2,6 +2,7 @@ import { copyFile, mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
+import { DevtoolsProtocolRuntime } from '../../memory-leak-finder/src/parts/DevtoolsProtocol/DevtoolsProtocol.ts'
 import { takeHeapSnapshot } from '../../memory-leak-finder/src/parts/HeapSnapshot/HeapSnapshot.ts'
 import { launchHeapSnapshotWorker } from '../../memory-leak-finder/src/parts/LaunchHeapSnapshotWorker/LaunchHeapSnapshotWorker.ts'
 import { getCount as countAbortListeners } from '../../memory-leak-finder/src/parts/MeasureAbortSignalListenerCount/MeasureAbortSignalListenerCount.ts'
@@ -9,6 +10,7 @@ import { create as createScriptHandler } from '../../memory-leak-finder/src/part
 import * as EmitterGrowth from '../../memory-leak-finder/src/parts/MeasureEventEmitterListenerGrowth/MeasureEventEmitterListenerGrowth.ts'
 import { compareBunSnapshots } from './compareBunSnapshots.ts'
 import { compareOpenFiles } from './compareOpenFiles.ts'
+import type { StoreSurvivors } from './asyncLocalStorageSurvivors.ts'
 import { installPackages, type Packages } from './installPackages.ts'
 import { launch, stopChild } from './launch.ts'
 import { launchBrowser } from './launchBrowser.ts'
@@ -224,6 +226,24 @@ export const measureCrash = (
       return { runtimeVersion: version, skipped }
     },
   )
+
+export const measureAsyncLocalStorageSurvivors = measureListeners(
+  (session) => DevtoolsProtocolRuntime.evaluate(session, { expression: 'nodeE2E.trackStores()', returnByValue: true }),
+  async (session) => {
+    const asyncLocalStorageSurvivors: StoreSurvivors[] = await DevtoolsProtocolRuntime.evaluate(session, {
+      expression: 'nodeE2E.storeSurvivors()',
+      returnByValue: true,
+    })
+    const retained = asyncLocalStorageSurvivors.reduce((sum, row) => sum + row.survivors, 0)
+    return {
+      isLeak: retained > 0,
+      asyncLocalStorageSurvivors,
+      summary: `AsyncLocalStorage stores surviving garbage collection: ${retained}`,
+    }
+  },
+)
+
+listenerMeasures.set('async-local-storage-survivors', { nodeOnly: true, measure: measureAsyncLocalStorageSurvivors })
 
 // Measures the scenarios one after another in one process. Finds what heap snapshots don't show: native memory, strings, plain
 // objects, and objects in V8 caches that are cleared by taking a snapshot.
