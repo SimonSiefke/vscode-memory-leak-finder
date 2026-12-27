@@ -29,6 +29,7 @@ import * as GetArraysByClosureLocationFromHeapSnapshotCommand from '../GetArrays
 import * as GetCollectionOwners from '../GetCollectionOwners/GetCollectionOwners.ts'
 import { readEsmModuleGrowth } from '../GetEsmModuleGrowth/GetEsmModuleGrowth.ts'
 import * as GetDomTimerCountFromHeapSnapshot from '../GetDomTimerCountFromHeapSnapshot/GetDomTimerCountFromHeapSnapshot.ts'
+import { readFinalizationRegistryHoldings } from '../GetFinalizationRegistryHoldings/GetFinalizationRegistryHoldings.ts'
 import * as GetLargestArraysFromHeapSnapshot from '../GetLargestArraysFromHeapSnapshot/GetLargestArraysFromHeapSnapshot.ts'
 import * as GetMediaQueryListCountFromHeapSnapshot from '../GetMediaQueryListCountFromHeapSnapshot/GetMediaQueryListCountFromHeapSnapshot.ts'
 import * as GetNamedArrayCountFromHeapSnapshot from '../GetNamedArrayCountFromHeapSnapshot/GetNamedArrayCountFromHeapSnapshot.ts'
@@ -86,6 +87,7 @@ export const commandMap = {
   'HeapSnapshot.getCollectionOwners': GetCollectionOwners.getCollectionOwners,
   'HeapSnapshot.getEsmModuleGrowth': readEsmModuleGrowth,
   'HeapSnapshot.getLargestArraysFromHeapSnapshot': GetLargestArraysFromHeapSnapshot.getLargestArraysFromHeapSnapshot,
+  'HeapSnapshot.getFinalizationRegistryHoldings': readFinalizationRegistryHoldings,
   'HeapSnapshot.getObjectsWithProperties': GetObjectsWithProperties.getObjectsWithProperties,
   'HeapSnapshot.getRegexpObjects': GetRegexpObjectsFromHeapSnapshot.getRegexpObjectsFromHeapSnapshot,
   'HeapSnapshot.getRetainerRiver': GetRetainerRiver.getRetainerRiver,
