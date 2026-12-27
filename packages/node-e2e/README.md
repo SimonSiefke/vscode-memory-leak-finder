@@ -46,7 +46,7 @@ A finding in a shared scenario can also exist in Node.js. Run the scenario with 
 ## Options
 
 - `--only <patterns>`: comma-separated names or regular expressions. `--list` prints all names.
-- `--measure <name>`: `named-function-count3` (default), `memory` or `crash`, see below.
+- `--measure <name>`: `named-function-count3` (default), `abort-signal-listener-count`, `memory` or `crash`, see below.
 - `--runs <n>` and `--warmup <n>`: measured cycles (17) and cycles before the first snapshot (5).
 - `--concurrency <n>`: processes running at the same time (3).
 - `--shard <i>/<n>`: run one part of the scenarios.
@@ -88,6 +88,17 @@ growth in one scenario could be hidden by another one releasing the same kind of
 investigating a specific API.
 
 A growing scenario is measured a second time with a longer wait, because some timers and caches are cleaned up lazily.
+
+### Abort signal listeners
+
+```sh
+npm run e2e:node -- --measure abort-signal-listener-count --only '^long-lived-signal-matrix' --check-leaks
+```
+
+Counts `abort` listeners on live AbortSignals after warmup and again after the measured cycles, without writing heap
+snapshots. Works in Node.js and Chrome. Any increase that reproduces with a longer settling delay is reported.
+The count is a total, so a listener removed from one signal can offset a new listener on another.
+Use `--only control-abort-signal-listener` to check the measure with one new listener per cycle.
 
 ### Crash measure
 
