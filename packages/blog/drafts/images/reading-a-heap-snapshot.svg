@@ -18,7 +18,7 @@
 <text x="370" y="88" fill="#566a66" font-size="15" font-weight="600" text-anchor="middle">self_size</text>
 <rect x="324" y="102" width="92" height="42" rx="7" fill="#edf0ec"/>
 <text x="370.0" y="129.0" fill="#213c39" font-size="17" font-weight="650" text-anchor="middle">24</text>
-<text x="469" y="88" fill="#566a66" font-size="15" font-weight="600" text-anchor="middle">edges</text>
+<text x="469" y="88" fill="#566a66" font-size="15" font-weight="600" text-anchor="middle">edge_count</text>
 <rect x="423" y="102" width="92" height="42" rx="7" fill="#edf0ec"/>
 <text x="469.0" y="129.0" fill="#213c39" font-size="17" font-weight="650" text-anchor="middle">2</text>
 <text x="568" y="88" fill="#566a66" font-size="15" font-weight="600" text-anchor="middle">detached</text>

@@ -45,7 +45,7 @@ That sequence prints `0, 1, 1, 2`. With a little instrumentation you can now rep
 
 ## Keep the request active through parsing
 
-Replace the three lines after `active.add(request)` and the return with this block.
+Replace everything after `active.add(request)` in `load` with this block.
 
 ```js
 try {

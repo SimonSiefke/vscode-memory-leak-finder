@@ -28,5 +28,5 @@
 <path d="M75 219L79 217.6H455" fill="none" stroke="#365d88" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="455" cy="218" r="5" fill="#365d88"/>
 <text x="470" y="223" fill="#365d88" font-size="16" font-weight="650" text-anchor="start">One path</text>
-<text x="470" y="248" fill="#566a66" font-size="15" font-weight="500" text-anchor="start">Requests</text>
+<text x="493" y="248" fill="#566a66" font-size="15" font-weight="500" text-anchor="start">Requests</text>
 </svg>

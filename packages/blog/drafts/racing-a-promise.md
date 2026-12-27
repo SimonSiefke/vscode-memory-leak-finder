@@ -11,9 +11,9 @@ A worker should stop when the application shuts down. So each time the worker wa
 const job = await Promise.race([nextJob(), shutdown])
 ```
 
-Most of the time the job wins. How many times does the application need to shut down to clean up after 3,000 jobs?
+Most of the time the job wins. What happens to the 3,000 races that shutdown lost?
 
-Once. The interesting part is what happens **before** shutdown.
+You can find out by counting promises on either side of shutdown.
 
 ## Give the winner no work to do
 
@@ -41,7 +41,7 @@ console.log(count() - start)
 
 On Node.js 26.14.0, [queryObjects](https://nodejs.org/api/v8.html#v8queryobjectsctor-options) counted one extra promise per race. The exact count can vary with the engine. The final drop gives us a good place to look.
 
-## One long list of losers
+## Why shutdown still has work to do
 
 Each race registers reactions on `stop`. Winning the race settles its result. The pending `stop` promise still has [handlers to call](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/then#description) when it eventually settles. Keeping that one promise reachable lets the list grow for the entire uptime of the worker.
 
