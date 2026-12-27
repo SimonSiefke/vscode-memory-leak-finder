@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="672" height="292" viewBox="0 0 640 278" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif">
+<title id="title">Live promises above baseline</title>
+<desc id="desc">Live promises above baseline in Node.js 26.14.0 rose to 1,000, 2,000 and 3,000, then fell to zero after stop resolved.</desc>
+<rect x="0" y="0" width="640" height="278" rx="12" fill="#fffdf8"/>
+<rect x="0" y="0" width="7" height="278" rx="3" fill="#116f64"/>
+<text x="27" y="35" fill="#213c39" font-size="20" font-weight="700" text-anchor="start">Live promises above baseline</text>
+<text x="615" y="34" fill="#566a66" font-size="13" font-weight="700" text-anchor="end">NODE.JS 26.14.0</text>
+<path d="M27 53H614" fill="none" stroke="#d3dcd4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M85 223H605" fill="none" stroke="#d3dcd4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="73" y="228" fill="#566a66" font-size="15" font-weight="500" text-anchor="end">0</text>
+<rect x="110" y="180" width="68" height="43" rx="4" fill="#ac432d"/>
+<text x="144" y="252" fill="#213c39" font-size="16" font-weight="600" text-anchor="middle">1k races</text>
+<path d="M85 180H605" fill="none" stroke="#d3dcd4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="73" y="185" fill="#566a66" font-size="15" font-weight="500" text-anchor="end">1,000</text>
+<rect x="240" y="137" width="68" height="86" rx="4" fill="#ac432d"/>
+<text x="274" y="252" fill="#213c39" font-size="16" font-weight="600" text-anchor="middle">2k races</text>
+<path d="M85 137H605" fill="none" stroke="#d3dcd4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="73" y="142" fill="#566a66" font-size="15" font-weight="500" text-anchor="end">2,000</text>
+<rect x="370" y="94" width="68" height="129" rx="4" fill="#ac432d"/>
+<text x="404" y="252" fill="#213c39" font-size="16" font-weight="600" text-anchor="middle">3k races</text>
+<path d="M85 94H605" fill="none" stroke="#d3dcd4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="73" y="99" fill="#566a66" font-size="15" font-weight="500" text-anchor="end">3,000</text>
+<circle cx="534" cy="223" r="6" fill="#116f64"/>
+<text x="534" y="204" fill="#116f64" font-size="18" font-weight="700" text-anchor="middle">0</text>
+<text x="534" y="252" fill="#213c39" font-size="16" font-weight="600" text-anchor="middle">After stop</text>
+</svg>

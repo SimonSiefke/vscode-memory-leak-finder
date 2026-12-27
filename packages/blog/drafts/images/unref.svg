@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="672" height="292" viewBox="0 0 640 278" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif">
+<title id="title">What runs while the server is alive?</title>
+<desc id="desc">An unreferenced interval can tick while other work keeps Node running. Clearing the interval prevents those ticks.</desc>
+<rect x="0" y="0" width="640" height="278" rx="12" fill="#fffdf8"/>
+<rect x="0" y="0" width="7" height="278" rx="3" fill="#116f64"/>
+<text x="27" y="35" fill="#213c39" font-size="20" font-weight="700" text-anchor="start">What runs while the server is alive?</text>
+<text x="615" y="34" fill="#566a66" font-size="13" font-weight="700" text-anchor="end">EXAMPLE</text>
+<path d="M27 53H614" fill="none" stroke="#d3dcd4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="272" y="87" fill="#566a66" font-size="15" font-weight="650" text-anchor="middle">Start</text>
+<text x="371" y="87" fill="#566a66" font-size="15" font-weight="650" text-anchor="middle">1 s</text>
+<text x="469" y="87" fill="#566a66" font-size="15" font-weight="650" text-anchor="middle">2 s</text>
+<text x="568" y="87" fill="#566a66" font-size="15" font-weight="650" text-anchor="middle">2.5 s</text>
+<text x="27" y="127.5" fill="#213c39" font-size="16" font-weight="600" text-anchor="start">After unref()</text>
+<rect x="223" y="98" width="94" height="47" rx="7" fill="#fae5da"/>
+<text x="270.0" y="127.5" fill="#ac432d" font-size="16" font-weight="650" text-anchor="middle">set</text>
+<rect x="322" y="98" width="94" height="47" rx="7" fill="#fae5da"/>
+<text x="369.0" y="127.5" fill="#ac432d" font-size="16" font-weight="650" text-anchor="middle">tick</text>
+<rect x="420" y="98" width="94" height="47" rx="7" fill="#fae5da"/>
+<text x="467.0" y="127.5" fill="#ac432d" font-size="16" font-weight="650" text-anchor="middle">tick</text>
+<rect x="518" y="98" width="94" height="47" rx="7" fill="#edf0ec"/>
+<text x="565.0" y="127.5" fill="#566a66" font-size="16" font-weight="650" text-anchor="middle">–</text>
+<text x="27" y="180.5" fill="#213c39" font-size="16" font-weight="600" text-anchor="start">After clearInterval()</text>
+<rect x="223" y="151" width="94" height="47" rx="7" fill="#e0f0e9"/>
+<text x="270.0" y="180.5" fill="#116f64" font-size="16" font-weight="650" text-anchor="middle">clear</text>
+<rect x="322" y="151" width="94" height="47" rx="7" fill="#edf0ec"/>
+<text x="369.0" y="180.5" fill="#566a66" font-size="16" font-weight="650" text-anchor="middle">–</text>
+<rect x="420" y="151" width="94" height="47" rx="7" fill="#edf0ec"/>
+<text x="467.0" y="180.5" fill="#566a66" font-size="16" font-weight="650" text-anchor="middle">–</text>
+<rect x="518" y="151" width="94" height="47" rx="7" fill="#edf0ec"/>
+<text x="565.0" y="180.5" fill="#566a66" font-size="16" font-weight="650" text-anchor="middle">–</text>
+<text x="27" y="232.5" fill="#213c39" font-size="16" font-weight="600" text-anchor="start">Other timeout</text>
+<rect x="223" y="203" width="94" height="47" rx="7" fill="#e0f0e9"/>
+<text x="270.0" y="232.5" fill="#116f64" font-size="16" font-weight="650" text-anchor="middle">set</text>
+<rect x="322" y="203" width="94" height="47" rx="7" fill="#edf0ec"/>
+<text x="369.0" y="232.5" fill="#566a66" font-size="16" font-weight="650" text-anchor="middle">–</text>
+<rect x="420" y="203" width="94" height="47" rx="7" fill="#edf0ec"/>
+<text x="467.0" y="232.5" fill="#566a66" font-size="16" font-weight="650" text-anchor="middle">–</text>
+<rect x="518" y="203" width="94" height="47" rx="7" fill="#e0f0e9"/>
+<text x="565.0" y="232.5" fill="#116f64" font-size="16" font-weight="650" text-anchor="middle">done</text>
+</svg>

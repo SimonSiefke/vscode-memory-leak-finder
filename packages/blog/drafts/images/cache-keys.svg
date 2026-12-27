@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="672" height="292" viewBox="0 0 640 278" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif">
+<title id="title">Cache entries after each request</title>
+<desc id="desc">Over 100 requests a single repeated key holds one entry, distinct keys reach 100, and a 20-entry limit levels off at 20.</desc>
+<rect x="0" y="0" width="640" height="278" rx="12" fill="#fffdf8"/>
+<rect x="0" y="0" width="7" height="278" rx="3" fill="#116f64"/>
+<text x="27" y="35" fill="#213c39" font-size="20" font-weight="700" text-anchor="start">Cache entries after each request</text>
+<text x="615" y="34" fill="#566a66" font-size="13" font-weight="700" text-anchor="end">WORKED EXAMPLE</text>
+<path d="M27 53H614" fill="none" stroke="#d3dcd4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M75 219.0H455" fill="none" stroke="#d3dcd4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="65" y="224.0" fill="#566a66" font-size="15" font-weight="500" text-anchor="end">0</text>
+<path d="M75 190.6H455" fill="none" stroke="#d3dcd4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="65" y="195.6" fill="#566a66" font-size="15" font-weight="500" text-anchor="end">20</text>
+<path d="M75 133.8H455" fill="none" stroke="#d3dcd4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="65" y="138.8" fill="#566a66" font-size="15" font-weight="500" text-anchor="end">60</text>
+<path d="M75 77.0H455" fill="none" stroke="#d3dcd4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="65" y="82.0" fill="#566a66" font-size="15" font-weight="500" text-anchor="end">100</text>
+<text x="75.0" y="247" fill="#566a66" font-size="15" font-weight="500" text-anchor="middle">0</text>
+<text x="170.0" y="247" fill="#566a66" font-size="15" font-weight="500" text-anchor="middle">25</text>
+<text x="265.0" y="247" fill="#566a66" font-size="15" font-weight="500" text-anchor="middle">50</text>
+<text x="360.0" y="247" fill="#566a66" font-size="15" font-weight="500" text-anchor="middle">75</text>
+<text x="455.0" y="247" fill="#566a66" font-size="15" font-weight="500" text-anchor="middle">100</text>
+<path d="M75 219L455 77" fill="none" stroke="#ac432d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="455" cy="77" r="5" fill="#ac432d"/>
+<text x="470" y="82" fill="#ac432d" font-size="16" font-weight="650" text-anchor="start">Distinct keys</text>
+<path d="M75 219L151 190.6H455" fill="none" stroke="#116f64" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="455" cy="191" r="5" fill="#116f64"/>
+<text x="470" y="196" fill="#116f64" font-size="16" font-weight="650" text-anchor="start">Limit of 20</text>
+<path d="M75 219L79 217.6H455" fill="none" stroke="#365d88" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="455" cy="218" r="5" fill="#365d88"/>
+<text x="470" y="223" fill="#365d88" font-size="16" font-weight="650" text-anchor="start">One path</text>
+<text x="470" y="248" fill="#566a66" font-size="15" font-weight="500" text-anchor="start">Requests</text>
+</svg>

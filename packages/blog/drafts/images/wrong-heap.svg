@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="672" height="292" viewBox="0 0 640 278" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif">
+<title id="title">One completion, three processes</title>
+<desc id="desc">The renderer shows the suggestion, the extension host connects the language client, and a separate HTML server computes completions. Each has a separate heap.</desc>
+<rect x="0" y="0" width="640" height="278" rx="12" fill="#fffdf8"/>
+<rect x="0" y="0" width="7" height="278" rx="3" fill="#116f64"/>
+<text x="27" y="35" fill="#213c39" font-size="20" font-weight="700" text-anchor="start">One completion, three processes</text>
+<text x="615" y="34" fill="#566a66" font-size="13" font-weight="700" text-anchor="end">DIAGRAM</text>
+<path d="M27 53H614" fill="none" stroke="#d3dcd4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="24" y="80" width="182" height="135" rx="8" fill="#edf0ec"/>
+<text x="115" y="111" fill="#213c39" font-size="17" font-weight="700" text-anchor="middle">Renderer</text>
+<text x="115" y="145" fill="#213c39" font-size="16" font-weight="500" text-anchor="middle">Show the list</text>
+<text x="115" y="191" fill="#116f64" font-size="14" font-weight="600" text-anchor="middle">default</text>
+<path d="M209 141L224 141m-7 -5l7 5 -7 5" fill="none" stroke="#566a66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="229" y="80" width="182" height="135" rx="8" fill="#edf0ec"/>
+<text x="320" y="111" fill="#213c39" font-size="17" font-weight="700" text-anchor="middle">Extension host</text>
+<text x="320" y="145" fill="#213c39" font-size="16" font-weight="500" text-anchor="middle">Route request</text>
+<text x="320" y="191" fill="#116f64" font-size="14" font-weight="600" text-anchor="middle">--inspect-extensions</text>
+<path d="M414 141L429 141m-7 -5l7 5 -7 5" fill="none" stroke="#566a66" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="434" y="80" width="182" height="135" rx="8" fill="#e0f0e9"/>
+<text x="525" y="111" fill="#213c39" font-size="17" font-weight="700" text-anchor="middle">HTML server</text>
+<text x="525" y="145" fill="#213c39" font-size="16" font-weight="500" text-anchor="middle">Find matches</text>
+<text x="525" y="191" fill="#116f64" font-size="14" font-weight="600" text-anchor="middle">htmlServerMain</text>
+<text x="26" y="252" fill="#566a66" font-size="16" font-weight="500" text-anchor="start">Take the snapshot in the process that owns the data.</text>
+</svg>

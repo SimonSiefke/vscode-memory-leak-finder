@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="672" height="292" viewBox="0 0 640 278" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif">
+<title id="title">Which browser is still around?</title>
+<desc id="desc">Example timeline. ID 7 predates the test, 12 disappears between samples, 13 survives both checks and 14 arrives late.</desc>
+<rect x="0" y="0" width="640" height="278" rx="12" fill="#fffdf8"/>
+<rect x="0" y="0" width="7" height="278" rx="3" fill="#116f64"/>
+<text x="27" y="35" fill="#213c39" font-size="20" font-weight="700" text-anchor="start">Which browser is still around?</text>
+<text x="615" y="34" fill="#566a66" font-size="13" font-weight="700" text-anchor="end">WORKED EXAMPLE</text>
+<path d="M27 53H614" fill="none" stroke="#d3dcd4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="299" y="87" fill="#566a66" font-size="15" font-weight="650" text-anchor="middle">Before</text>
+<text x="426" y="87" fill="#566a66" font-size="15" font-weight="650" text-anchor="middle">250 ms</text>
+<text x="553" y="87" fill="#566a66" font-size="15" font-weight="650" text-anchor="middle">1 second</text>
+<text x="27" y="121.0" fill="#213c39" font-size="16" font-weight="600" text-anchor="start">7  ·  Existing</text>
+<rect x="235" y="98" width="122" height="34" rx="7" fill="#e0f0e9"/>
+<text x="296.0" y="121.0" fill="#116f64" font-size="16" font-weight="650" text-anchor="middle">live</text>
+<rect x="362" y="98" width="122" height="34" rx="7" fill="#e0f0e9"/>
+<text x="423.0" y="121.0" fill="#116f64" font-size="16" font-weight="650" text-anchor="middle">live</text>
+<rect x="490" y="98" width="122" height="34" rx="7" fill="#e0f0e9"/>
+<text x="551.0" y="121.0" fill="#116f64" font-size="16" font-weight="650" text-anchor="middle">live</text>
+<text x="27" y="161.0" fill="#213c39" font-size="16" font-weight="600" text-anchor="start">12  ·  Short-lived</text>
+<rect x="235" y="138" width="122" height="34" rx="7" fill="#edf0ec"/>
+<text x="296.0" y="161.0" fill="#566a66" font-size="16" font-weight="650" text-anchor="middle">–</text>
+<rect x="362" y="138" width="122" height="34" rx="7" fill="#e0f0e9"/>
+<text x="423.0" y="161.0" fill="#116f64" font-size="16" font-weight="650" text-anchor="middle">live</text>
+<rect x="490" y="138" width="122" height="34" rx="7" fill="#edf0ec"/>
+<text x="551.0" y="161.0" fill="#566a66" font-size="16" font-weight="650" text-anchor="middle">–</text>
+<text x="27" y="200.0" fill="#213c39" font-size="16" font-weight="600" text-anchor="start">13  ·  Survivor</text>
+<rect x="235" y="177" width="122" height="34" rx="7" fill="#edf0ec"/>
+<text x="296.0" y="200.0" fill="#566a66" font-size="16" font-weight="650" text-anchor="middle">–</text>
+<rect x="362" y="177" width="122" height="34" rx="7" fill="#fae5da"/>
+<text x="423.0" y="200.0" fill="#ac432d" font-size="16" font-weight="650" text-anchor="middle">live</text>
+<rect x="490" y="177" width="122" height="34" rx="7" fill="#fae5da"/>
+<text x="551.0" y="200.0" fill="#ac432d" font-size="16" font-weight="650" text-anchor="middle">live</text>
+<text x="27" y="239.0" fill="#213c39" font-size="16" font-weight="600" text-anchor="start">14  ·  Late arrival</text>
+<rect x="235" y="216" width="122" height="34" rx="7" fill="#edf0ec"/>
+<text x="296.0" y="239.0" fill="#566a66" font-size="16" font-weight="650" text-anchor="middle">–</text>
+<rect x="362" y="216" width="122" height="34" rx="7" fill="#edf0ec"/>
+<text x="423.0" y="239.0" fill="#566a66" font-size="16" font-weight="650" text-anchor="middle">–</text>
+<rect x="490" y="216" width="122" height="34" rx="7" fill="#e0f0e9"/>
+<text x="551.0" y="239.0" fill="#116f64" font-size="16" font-weight="650" text-anchor="middle">live</text>
+</svg>

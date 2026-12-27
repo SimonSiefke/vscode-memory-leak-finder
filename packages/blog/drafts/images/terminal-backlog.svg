@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="672" height="292" viewBox="0 0 640 278" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif">
+<title id="title">Output waiting for acknowledgment</title>
+<desc id="desc">Illustrative queue. Output arrives faster than acknowledgments, the producer pauses, and the backlog drains after output stops.</desc>
+<rect x="0" y="0" width="640" height="278" rx="12" fill="#fffdf8"/>
+<rect x="0" y="0" width="7" height="278" rx="3" fill="#116f64"/>
+<text x="27" y="35" fill="#213c39" font-size="20" font-weight="700" text-anchor="start">Output waiting for acknowledgment</text>
+<text x="615" y="34" fill="#566a66" font-size="13" font-weight="700" text-anchor="end">ILLUSTRATION</text>
+<path d="M27 53H614" fill="none" stroke="#d3dcd4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48 77V221H605" fill="none" stroke="#566a66" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M48 221L145 162 231 90 325 145 401 114 516 208 556 221H605" fill="none" stroke="#116f64" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="145" cy="162" r="5" fill="#116f64"/>
+<text x="123" y="137" fill="#213c39" font-size="16" font-weight="650" text-anchor="middle">Writing</text>
+<circle cx="231" cy="90" r="5" fill="#116f64"/>
+<text x="231" y="77" fill="#213c39" font-size="16" font-weight="650" text-anchor="middle">Pause</text>
+<circle cx="325" cy="145" r="5" fill="#116f64"/>
+<text x="303" y="171" fill="#213c39" font-size="16" font-weight="650" text-anchor="middle">Resume</text>
+<circle cx="401" cy="114" r="5" fill="#116f64"/>
+<text x="422" y="94" fill="#213c39" font-size="16" font-weight="650" text-anchor="middle">Last write</text>
+<circle cx="556" cy="221" r="5" fill="#116f64"/>
+<text x="564" y="198" fill="#213c39" font-size="16" font-weight="650" text-anchor="middle">Drained</text>
+<text x="48" y="249" fill="#566a66" font-size="16" font-weight="500" text-anchor="start">Time  →</text>
+</svg>

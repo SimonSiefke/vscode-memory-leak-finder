@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="672" height="292" viewBox="0 0 640 278" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif">
+<title id="title">Can the test still read the panel?</title>
+<desc id="desc">Both panels exist at creation. At each of five later checks the closed one is gone and the open one is still present.</desc>
+<rect x="0" y="0" width="640" height="278" rx="12" fill="#fffdf8"/>
+<rect x="0" y="0" width="7" height="278" rx="3" fill="#116f64"/>
+<text x="27" y="35" fill="#213c39" font-size="20" font-weight="700" text-anchor="start">Can the test still read the panel?</text>
+<text x="615" y="34" fill="#566a66" font-size="13" font-weight="700" text-anchor="end">NODE.JS 26.14.0</text>
+<path d="M27 53H614" fill="none" stroke="#d3dcd4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="225" y="87" fill="#566a66" font-size="15" font-weight="650" text-anchor="middle">1</text>
+<text x="312" y="87" fill="#566a66" font-size="15" font-weight="650" text-anchor="middle">2</text>
+<text x="399" y="87" fill="#566a66" font-size="15" font-weight="650" text-anchor="middle">3</text>
+<text x="486" y="87" fill="#566a66" font-size="15" font-weight="650" text-anchor="middle">4</text>
+<text x="573" y="87" fill="#566a66" font-size="15" font-weight="650" text-anchor="middle">5</text>
+<text x="27" y="140.5" fill="#213c39" font-size="16" font-weight="600" text-anchor="start">Closed panel</text>
+<rect x="181" y="98" width="82" height="73" rx="7" fill="#e0f0e9"/>
+<text x="222.0" y="140.5" fill="#116f64" font-size="16" font-weight="650" text-anchor="middle">gone</text>
+<rect x="268" y="98" width="82" height="73" rx="7" fill="#e0f0e9"/>
+<text x="309.0" y="140.5" fill="#116f64" font-size="16" font-weight="650" text-anchor="middle">gone</text>
+<rect x="355" y="98" width="82" height="73" rx="7" fill="#e0f0e9"/>
+<text x="396.0" y="140.5" fill="#116f64" font-size="16" font-weight="650" text-anchor="middle">gone</text>
+<rect x="443" y="98" width="82" height="73" rx="7" fill="#e0f0e9"/>
+<text x="484.0" y="140.5" fill="#116f64" font-size="16" font-weight="650" text-anchor="middle">gone</text>
+<rect x="530" y="98" width="82" height="73" rx="7" fill="#e0f0e9"/>
+<text x="571.0" y="140.5" fill="#116f64" font-size="16" font-weight="650" text-anchor="middle">gone</text>
+<text x="27" y="219.5" fill="#213c39" font-size="16" font-weight="600" text-anchor="start">Open panel</text>
+<rect x="181" y="177" width="82" height="73" rx="7" fill="#e0f0e9"/>
+<text x="222.0" y="219.5" fill="#116f64" font-size="16" font-weight="650" text-anchor="middle">live</text>
+<rect x="268" y="177" width="82" height="73" rx="7" fill="#e0f0e9"/>
+<text x="309.0" y="219.5" fill="#116f64" font-size="16" font-weight="650" text-anchor="middle">live</text>
+<rect x="355" y="177" width="82" height="73" rx="7" fill="#e0f0e9"/>
+<text x="396.0" y="219.5" fill="#116f64" font-size="16" font-weight="650" text-anchor="middle">live</text>
+<rect x="443" y="177" width="82" height="73" rx="7" fill="#e0f0e9"/>
+<text x="484.0" y="219.5" fill="#116f64" font-size="16" font-weight="650" text-anchor="middle">live</text>
+<rect x="530" y="177" width="82" height="73" rx="7" fill="#e0f0e9"/>
+<text x="571.0" y="219.5" fill="#116f64" font-size="16" font-weight="650" text-anchor="middle">live</text>
+</svg>

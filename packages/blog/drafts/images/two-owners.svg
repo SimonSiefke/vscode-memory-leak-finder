@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="672" height="292" viewBox="0 0 640 278" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif">
+<title id="title">New bytes made unreachable</title>
+<desc id="desc">Removing cache alone or listener alone releases zero bytes. Removing both makes 32,912 bytes of new objects unreachable in the fixture.</desc>
+<rect x="0" y="0" width="640" height="278" rx="12" fill="#fffdf8"/>
+<rect x="0" y="0" width="7" height="278" rx="3" fill="#116f64"/>
+<text x="27" y="35" fill="#213c39" font-size="20" font-weight="700" text-anchor="start">New bytes made unreachable</text>
+<text x="615" y="34" fill="#566a66" font-size="13" font-weight="700" text-anchor="end">NODE.JS 26.14.0</text>
+<path d="M27 53H614" fill="none" stroke="#d3dcd4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="28" y="95" fill="#213c39" font-size="17" font-weight="550" text-anchor="start">Skip cache</text>
+<rect x="225" y="77" width="283" height="24" rx="3" fill="#edf0ec"/>
+<circle cx="225" cy="89" r="5" fill="#116f64"/>
+<text x="610" y="95" fill="#116f64" font-size="18" font-weight="700" text-anchor="end">0</text>
+<text x="28" y="144" fill="#213c39" font-size="17" font-weight="550" text-anchor="start">Skip listener</text>
+<rect x="225" y="126" width="283" height="24" rx="3" fill="#edf0ec"/>
+<circle cx="225" cy="138" r="5" fill="#116f64"/>
+<text x="610" y="144" fill="#116f64" font-size="18" font-weight="700" text-anchor="end">0</text>
+<text x="28" y="194" fill="#213c39" font-size="17" font-weight="550" text-anchor="start">Skip both</text>
+<rect x="225" y="176" width="283" height="24" rx="3" fill="#edf0ec"/>
+<rect x="225" y="176" width="283" height="24" rx="3" fill="#ac432d"/>
+<text x="610" y="194" fill="#ac432d" font-size="18" font-weight="700" text-anchor="end">32,912</text>
+<text x="28" y="248" fill="#566a66" font-size="16" font-weight="500" text-anchor="start">Two fields point to the same instance and its array.</text>
+</svg>

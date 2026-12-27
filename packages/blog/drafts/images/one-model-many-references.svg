@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="672" height="292" viewBox="0 0 640 278" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif">
+<title id="title">What changes after a helper returns?</title>
+<desc id="desc">Worked example with a persistent editor. After three visits there is still one model but the helper has three outstanding references.</desc>
+<rect x="0" y="0" width="640" height="278" rx="12" fill="#fffdf8"/>
+<rect x="0" y="0" width="7" height="278" rx="3" fill="#116f64"/>
+<text x="27" y="35" fill="#213c39" font-size="20" font-weight="700" text-anchor="start">What changes after a helper returns?</text>
+<text x="615" y="34" fill="#566a66" font-size="13" font-weight="700" text-anchor="end">WORKED EXAMPLE</text>
+<path d="M27 53H614" fill="none" stroke="#d3dcd4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="262" y="87" fill="#566a66" font-size="15" font-weight="650" text-anchor="middle">Start</text>
+<text x="363" y="87" fill="#566a66" font-size="15" font-weight="650" text-anchor="middle">Call 1</text>
+<text x="465" y="87" fill="#566a66" font-size="15" font-weight="650" text-anchor="middle">Call 2</text>
+<text x="566" y="87" fill="#566a66" font-size="15" font-weight="650" text-anchor="middle">Call 3</text>
+<text x="27" y="127.5" fill="#213c39" font-size="16" font-weight="600" text-anchor="start">Models open</text>
+<rect x="211" y="98" width="96" height="47" rx="7" fill="#e0f0e9"/>
+<text x="259.0" y="127.5" fill="#116f64" font-size="16" font-weight="650" text-anchor="middle">1</text>
+<rect x="312" y="98" width="96" height="47" rx="7" fill="#e0f0e9"/>
+<text x="360.0" y="127.5" fill="#116f64" font-size="16" font-weight="650" text-anchor="middle">1</text>
+<rect x="414" y="98" width="96" height="47" rx="7" fill="#e0f0e9"/>
+<text x="462.0" y="127.5" fill="#116f64" font-size="16" font-weight="650" text-anchor="middle">1</text>
+<rect x="516" y="98" width="96" height="47" rx="7" fill="#e0f0e9"/>
+<text x="564.0" y="127.5" fill="#116f64" font-size="16" font-weight="650" text-anchor="middle">1</text>
+<text x="27" y="180.5" fill="#213c39" font-size="16" font-weight="600" text-anchor="start">Unreleased refs</text>
+<rect x="211" y="151" width="96" height="47" rx="7" fill="#edf0ec"/>
+<text x="259.0" y="180.5" fill="#566a66" font-size="16" font-weight="650" text-anchor="middle">0</text>
+<rect x="312" y="151" width="96" height="47" rx="7" fill="#fae5da"/>
+<text x="360.0" y="180.5" fill="#ac432d" font-size="16" font-weight="650" text-anchor="middle">1</text>
+<rect x="414" y="151" width="96" height="47" rx="7" fill="#fae5da"/>
+<text x="462.0" y="180.5" fill="#ac432d" font-size="16" font-weight="650" text-anchor="middle">2</text>
+<rect x="516" y="151" width="96" height="47" rx="7" fill="#fae5da"/>
+<text x="564.0" y="180.5" fill="#ac432d" font-size="16" font-weight="650" text-anchor="middle">3</text>
+<text x="27" y="232.5" fill="#213c39" font-size="16" font-weight="600" text-anchor="start">Refs with finally</text>
+<rect x="211" y="203" width="96" height="47" rx="7" fill="#edf0ec"/>
+<text x="259.0" y="232.5" fill="#566a66" font-size="16" font-weight="650" text-anchor="middle">0</text>
+<rect x="312" y="203" width="96" height="47" rx="7" fill="#edf0ec"/>
+<text x="360.0" y="232.5" fill="#566a66" font-size="16" font-weight="650" text-anchor="middle">0</text>
+<rect x="414" y="203" width="96" height="47" rx="7" fill="#edf0ec"/>
+<text x="462.0" y="232.5" fill="#566a66" font-size="16" font-weight="650" text-anchor="middle">0</text>
+<rect x="516" y="203" width="96" height="47" rx="7" fill="#edf0ec"/>
+<text x="564.0" y="232.5" fill="#566a66" font-size="16" font-weight="650" text-anchor="middle">0</text>
+</svg>

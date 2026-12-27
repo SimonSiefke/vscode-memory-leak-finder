@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="672" height="292" viewBox="0 0 640 278" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif">
+<title id="title">Callbacks per selection</title>
+<desc id="desc">Five visits produce one event each. With missing cleanup the callbacks climb from one to five. Calling close keeps them at one.</desc>
+<rect x="0" y="0" width="640" height="278" rx="12" fill="#fffdf8"/>
+<rect x="0" y="0" width="7" height="278" rx="3" fill="#116f64"/>
+<text x="27" y="35" fill="#213c39" font-size="20" font-weight="700" text-anchor="start">Callbacks per selection</text>
+<text x="615" y="34" fill="#566a66" font-size="13" font-weight="700" text-anchor="end">CODE OUTPUT</text>
+<path d="M27 53H614" fill="none" stroke="#d3dcd4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="239" y="87" fill="#566a66" font-size="15" font-weight="650" text-anchor="middle">Visit 1</text>
+<text x="323" y="87" fill="#566a66" font-size="15" font-weight="650" text-anchor="middle">2</text>
+<text x="407" y="87" fill="#566a66" font-size="15" font-weight="650" text-anchor="middle">3</text>
+<text x="491" y="87" fill="#566a66" font-size="15" font-weight="650" text-anchor="middle">4</text>
+<text x="575" y="87" fill="#566a66" font-size="15" font-weight="650" text-anchor="middle">5</text>
+<text x="27" y="140.5" fill="#213c39" font-size="16" font-weight="600" text-anchor="start">Forgot close()</text>
+<rect x="197" y="98" width="79" height="73" rx="7" fill="#fae5da"/>
+<text x="236.5" y="140.5" fill="#ac432d" font-size="16" font-weight="650" text-anchor="middle">1</text>
+<rect x="281" y="98" width="79" height="73" rx="7" fill="#fae5da"/>
+<text x="320.5" y="140.5" fill="#ac432d" font-size="16" font-weight="650" text-anchor="middle">2</text>
+<rect x="365" y="98" width="79" height="73" rx="7" fill="#fae5da"/>
+<text x="404.5" y="140.5" fill="#ac432d" font-size="16" font-weight="650" text-anchor="middle">3</text>
+<rect x="449" y="98" width="79" height="73" rx="7" fill="#fae5da"/>
+<text x="488.5" y="140.5" fill="#ac432d" font-size="16" font-weight="650" text-anchor="middle">4</text>
+<rect x="533" y="98" width="79" height="73" rx="7" fill="#fae5da"/>
+<text x="572.5" y="140.5" fill="#ac432d" font-size="16" font-weight="650" text-anchor="middle">5</text>
+<text x="27" y="219.5" fill="#213c39" font-size="16" font-weight="600" text-anchor="start">Called close()</text>
+<rect x="197" y="177" width="79" height="73" rx="7" fill="#e0f0e9"/>
+<text x="236.5" y="219.5" fill="#116f64" font-size="16" font-weight="650" text-anchor="middle">1</text>
+<rect x="281" y="177" width="79" height="73" rx="7" fill="#e0f0e9"/>
+<text x="320.5" y="219.5" fill="#116f64" font-size="16" font-weight="650" text-anchor="middle">1</text>
+<rect x="365" y="177" width="79" height="73" rx="7" fill="#e0f0e9"/>
+<text x="404.5" y="219.5" fill="#116f64" font-size="16" font-weight="650" text-anchor="middle">1</text>
+<rect x="449" y="177" width="79" height="73" rx="7" fill="#e0f0e9"/>
+<text x="488.5" y="219.5" fill="#116f64" font-size="16" font-weight="650" text-anchor="middle">1</text>
+<rect x="533" y="177" width="79" height="73" rx="7" fill="#e0f0e9"/>
+<text x="572.5" y="219.5" fill="#116f64" font-size="16" font-weight="650" text-anchor="middle">1</text>
+</svg>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="672" height="292" viewBox="0 0 640 278" role="img" aria-labelledby="title desc" font-family="DejaVu Sans, sans-serif">
+<title id="title">Decode one row of the nodes array</title>
+<desc id="desc">The record starts with 3 and 13774. Looking these up in the type and string tables gives object and Bookmark.</desc>
+<rect x="0" y="0" width="640" height="278" rx="12" fill="#fffdf8"/>
+<rect x="0" y="0" width="7" height="278" rx="3" fill="#116f64"/>
+<text x="27" y="35" fill="#213c39" font-size="20" font-weight="700" text-anchor="start">Decode one row of the nodes array</text>
+<text x="615" y="34" fill="#566a66" font-size="13" font-weight="700" text-anchor="end">NODE.JS 26.14.0</text>
+<path d="M27 53H614" fill="none" stroke="#d3dcd4" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="73" y="88" fill="#566a66" font-size="15" font-weight="600" text-anchor="middle">type</text>
+<rect x="27" y="102" width="92" height="42" rx="7" fill="#e0f0e9"/>
+<text x="73.0" y="129.0" fill="#116f64" font-size="17" font-weight="650" text-anchor="middle">3</text>
+<text x="172" y="88" fill="#566a66" font-size="15" font-weight="600" text-anchor="middle">name</text>
+<rect x="126" y="102" width="92" height="42" rx="7" fill="#fae5da"/>
+<text x="172.0" y="129.0" fill="#ac432d" font-size="17" font-weight="650" text-anchor="middle">13774</text>
+<text x="271" y="88" fill="#566a66" font-size="15" font-weight="600" text-anchor="middle">id</text>
+<rect x="225" y="102" width="92" height="42" rx="7" fill="#edf0ec"/>
+<text x="271.0" y="129.0" fill="#213c39" font-size="17" font-weight="650" text-anchor="middle">103377</text>
+<text x="370" y="88" fill="#566a66" font-size="15" font-weight="600" text-anchor="middle">self_size</text>
+<rect x="324" y="102" width="92" height="42" rx="7" fill="#edf0ec"/>
+<text x="370.0" y="129.0" fill="#213c39" font-size="17" font-weight="650" text-anchor="middle">24</text>
+<text x="469" y="88" fill="#566a66" font-size="15" font-weight="600" text-anchor="middle">edges</text>
+<rect x="423" y="102" width="92" height="42" rx="7" fill="#edf0ec"/>
+<text x="469.0" y="129.0" fill="#213c39" font-size="17" font-weight="650" text-anchor="middle">2</text>
+<text x="568" y="88" fill="#566a66" font-size="15" font-weight="600" text-anchor="middle">detached</text>
+<rect x="522" y="102" width="92" height="42" rx="7" fill="#edf0ec"/>
+<text x="568.0" y="129.0" fill="#213c39" font-size="17" font-weight="650" text-anchor="middle">0</text>
+<path d="M73 151V228H216" fill="none" stroke="#116f64" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M216 228L235 228m-7 -5l7 5 -7 5" fill="none" stroke="#116f64" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M172 151V177H216" fill="none" stroke="#ac432d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M216 177L235 177m-7 -5l7 5 -7 5" fill="none" stroke="#ac432d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="245" y="157" width="369" height="42" rx="7" fill="#fae5da"/>
+<text x="429.5" y="184.0" fill="#ac432d" font-size="17" font-weight="650" text-anchor="middle">strings[13774]  →  Bookmark</text>
+<rect x="245" y="208" width="369" height="42" rx="7" fill="#e0f0e9"/>
+<text x="429.5" y="235.0" fill="#116f64" font-size="17" font-weight="650" text-anchor="middle">node_types[0][3]  →  object</text>
+</svg>
