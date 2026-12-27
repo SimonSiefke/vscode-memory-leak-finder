@@ -9,6 +9,9 @@ npm run e2e:node -- --only http2-matrix/plain-timeout-stream-client-session-dest
 
 These tests don't start VS Code and don't run in CI. Run them when needed, for example against a new Node.js version.
 
+The [lifecycle scenarios](lifecycle-scenarios.md) exercise resource cleanup and crash recovery across ten Node.js API groups.
+The guide lists each scenario and the measure to use for it.
+
 ## Measure another Node.js version
 
 The runner needs Node.js 24 or newer. `--node` selects the binary to measure, such as a nightly or a local build:
