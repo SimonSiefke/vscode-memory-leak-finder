@@ -114,6 +114,20 @@ that close the object that is calling them, workers that are terminated during n
 `--only '^worker-termination-matrix'`. Combine it with a build that uses `--enable-asan` to also find invalid memory accesses that
 don't crash right away.
 
+### ES module growth
+
+```sh
+npm run e2e:node -- --measure esm-module-growth --only 'control-esm-module-growth,^runtime-matrix/module-import-cached$' --check-leaks
+```
+
+This Node.js measure compares live source text modules in two V8 heap snapshots. It counts Node's `ModuleWrap`
+objects linked to a V8 `SourceTextModule`. Builtin and synthetic CommonJS wrappers are excluded. The control
+imports the same file with a different query string each cycle.
+
+The report counts instances separately and groups them by URL without credentials, queries or fragments.
+Inline data URLs share the label `data:`. Unreadable URLs appear as `(unresolved)`. Growth in the total triggers
+a delayed recheck. Loading new code can be intentional. The measure depends on Node and V8 snapshot internals.
+
 ### EventEmitter listeners
 
 ```sh

@@ -67,6 +67,7 @@ export * as MeasureEditContextCount from '../MeasureEditContextCount/MeasureEdit
 export * as MeasureEmitterDeliveriesPerAction from '../MeasureEmitterDeliveriesPerAction/MeasureEmitterDeliveriesPerAction.ts'
 export * as MeasureEmitterCount from '../MeasureEmitterCount/MeasureEmitterCount.ts'
 export * as MeasureErrorCount from '../MeasureErrorCount/MeasureErrorCount.ts'
+export * as MeasureEsmModuleGrowth from '../MeasureEsmModuleGrowth/MeasureEsmModuleGrowth.ts'
 export * as MeasureEventEmitterListenerGrowth from '../MeasureEventEmitterListenerGrowth/MeasureEventEmitterListenerGrowth.ts'
 export * as MeasureEventListenerCount from '../MeasureEventListenerCount/MeasureEventListenerCount.ts'
 export * as MeasureEventListeners from '../MeasureEventListeners/MeasureEventListeners.ts'
