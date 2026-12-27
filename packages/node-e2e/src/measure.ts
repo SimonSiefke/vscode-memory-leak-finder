@@ -12,6 +12,7 @@ import { installPackages, type Packages } from './installPackages.ts'
 import { launch, stopChild } from './launch.ts'
 import { launchBrowser } from './launchBrowser.ts'
 import { launchBun } from './launchBun.ts'
+import type { Session } from '../../memory-leak-finder/src/parts/Session/Session.ts'
 import type { GrowingFunction, MemoryGrowth, Runtime, ScenarioRef } from './types.ts'
 
 export interface MeasureOptions {
@@ -126,25 +127,41 @@ const collectGarbage = async ({ evaluate, rpc }: Pick<App, 'evaluate' | 'rpc'>) 
   await collect()
 }
 
-export const measureAbortListeners = (refs: readonly ScenarioRef[], options: MeasureOptions) =>
-  withApp(refs, options, options.runtimeArgs, async (app) => {
-    const { evaluate, rpc } = app
-    if (!rpc) throw new Error('abort-signal-listener-count requires the DevTools protocol')
-    const { runs, settle, warmup } = options
-    const { active, skipped, version } = await evaluate('nodeE2E.ready()')
-    const base = { scenarios: refs.map((ref) => ref.name), runtimeVersion: version, runs, warmup, skipped }
-    if (!active) return { ...base, isLeak: false as const, abortSignalListenerCount: undefined }
-    const sample = async (cycles: number) => {
-      await evaluate(`nodeE2E.run(${cycles}, ${settle})`)
-      await collectGarbage(app)
-      return countAbortListeners(rpc)
-    }
-    const before = await sample(warmup)
-    const after = await sample(runs)
-    await evaluate('nodeE2E.teardown()')
-    const delta = after - before
-    return { ...base, isLeak: delta > 0, abortSignalListenerCount: { before, after, delta } }
-  })
+const measureListeners =
+  <Baseline, Result>(start: (session: Session) => Promise<Baseline>, finish: (session: Session, before: Baseline) => Promise<Result>) =>
+  (refs: readonly ScenarioRef[], options: MeasureOptions) =>
+    withApp(refs, options, options.runtimeArgs, async (app) => {
+      const { evaluate, rpc } = app
+      if (!rpc) throw new Error('Listener measures require the DevTools protocol')
+      const { runs, settle, warmup } = options
+      const { active, skipped, version } = await evaluate('nodeE2E.ready()')
+      const base = { scenarios: refs.map((ref) => ref.name), runtimeVersion: version, runs, warmup, skipped }
+      if (!active) return { ...base, isLeak: false as const, summary: '' }
+      const run = async (cycles: number) => {
+        await evaluate(`nodeE2E.run(${cycles}, ${settle})`)
+        await collectGarbage(app)
+      }
+      await run(warmup)
+      const before = await start(rpc)
+      await run(runs)
+      const result = await finish(rpc, before)
+      await evaluate('nodeE2E.teardown()')
+      return { ...base, ...result }
+    })
+
+interface ListenerMeasure {
+  readonly nodeOnly: boolean
+  measure(
+    refs: readonly ScenarioRef[],
+    options: MeasureOptions,
+  ): Promise<{
+    readonly isLeak: boolean
+    readonly skipped: Readonly<Record<string, string>>
+    readonly summary: string
+  }>
+}
+
+export const listenerMeasures = new Map<string, ListenerMeasure>()
 
 // Measures all given scenarios together, with one pair of heap snapshots.
 export const measure = (refs: readonly ScenarioRef[], options: MeasureOptions): Promise<MeasureResult> =>
@@ -180,6 +197,15 @@ export const measure = (refs: readonly ScenarioRef[], options: MeasureOptions): 
     }
     return { ...base, isLeak: namedFunctionCount3.length > 0, namedFunctionCount3 }
   })
+
+export const measureAbortListeners = measureListeners(countAbortListeners, async (session, before) => {
+  const after = await countAbortListeners(session)
+  const delta = after - before
+  const summary = `Abort listeners: ${before} → ${after} (delta ${delta})`
+  return { isLeak: delta > 0, abortSignalListenerCount: { before, after, delta }, summary }
+})
+
+listenerMeasures.set('abort-signal-listener-count', { nodeOnly: false, measure: measureAbortListeners })
 
 // Only runs the cycles. Fails when the process doesn't survive them, for example because of a segmentation fault.
 export const measureCrash = (

@@ -22,7 +22,8 @@ test('counts abort listeners added to one existing signal', async () => {
     options,
   )
   assert.equal(result.isLeak, true)
-  assert.equal(result.abortSignalListenerCount?.delta, options.runs)
+  assert.ok('abortSignalListenerCount' in result)
+  assert.equal(result.abortSignalListenerCount.delta, options.runs)
 })
 
 test('ignores listeners removed after an operation', async () => {
@@ -32,5 +33,6 @@ test('ignores listeners removed after an operation', async () => {
     options,
   )
   assert.equal(result.isLeak, false)
-  assert.equal(result.abortSignalListenerCount?.delta, 0)
+  assert.ok('abortSignalListenerCount' in result)
+  assert.equal(result.abortSignalListenerCount.delta, 0)
 })

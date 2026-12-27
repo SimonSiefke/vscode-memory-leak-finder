@@ -46,7 +46,7 @@ A finding in a shared scenario can also exist in Node.js. Run the scenario with 
 ## Options
 
 - `--only <patterns>`: comma-separated names or regular expressions. `--list` prints all names.
-- `--measure <name>`: `named-function-count3` (default), `abort-signal-listener-count`, `memory` or `crash`, see below.
+- `--measure <name>`: `named-function-count3` (default), `memory`, `crash` and the listener measures described below.
 - `--runs <n>` and `--warmup <n>`: measured cycles (17) and cycles before the first snapshot (5).
 - `--concurrency <n>`: processes running at the same time (3).
 - `--shard <i>/<n>`: run one part of the scenarios.
