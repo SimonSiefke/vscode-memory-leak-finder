@@ -8,6 +8,7 @@ import { launchHeapSnapshotWorker } from '../../memory-leak-finder/src/parts/Lau
 import * as UncachedModuleGrowth from '../../memory-leak-finder/src/parts/MeasureUncachedModuleGrowth/MeasureUncachedModuleGrowth.ts'
 import { getCount as countAbortListeners } from '../../memory-leak-finder/src/parts/MeasureAbortSignalListenerCount/MeasureAbortSignalListenerCount.ts'
 import { create as createScriptHandler } from '../../memory-leak-finder/src/parts/ScriptHandler/ScriptHandler.ts'
+import * as EsmModuleGrowth from '../../memory-leak-finder/src/parts/MeasureEsmModuleGrowth/MeasureEsmModuleGrowth.ts'
 import * as EmitterGrowth from '../../memory-leak-finder/src/parts/MeasureEventEmitterListenerGrowth/MeasureEventEmitterListenerGrowth.ts'
 import { compareBunSnapshots } from './compareBunSnapshots.ts'
 import { compareOpenFiles } from './compareOpenFiles.ts'
@@ -275,6 +276,13 @@ export const measureMemory = (
       return { runtimeVersion: version, skipped, growth }
     },
   )
+
+export const measureEsmModuleGrowth = measureListeners(EsmModuleGrowth.start, async (session, before) => {
+  const report = EsmModuleGrowth.compare(before, await EsmModuleGrowth.stop(session))
+  return { isLeak: EsmModuleGrowth.isLeak(report), esmModuleGrowth: report, summary: EsmModuleGrowth.summary(report) }
+})
+
+listenerMeasures.set('esm-module-growth', { nodeOnly: true, measure: measureEsmModuleGrowth })
 
 export const measureEmitterListeners = measureListeners(EmitterGrowth.start, async (session) => {
   const rows = await EmitterGrowth.stop(session)
