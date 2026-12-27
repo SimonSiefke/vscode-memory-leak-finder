@@ -1,6 +1,7 @@
 // Runs inside the measured Node.js process. The runner drives it through the inspector.
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { createStoreTracker } from './asyncLocalStorageSurvivors.ts'
 import { createHost, loadScenarios } from './createHost.ts'
 import { measureMemoryGrowth } from './measureMemoryGrowth.ts'
 import { countOpenFiles } from './openFiles.ts'
@@ -23,9 +24,23 @@ const load = async () => {
 }
 
 const loaded = load()
+const host = createHost(process.version, errors, loaded)
+let tracker: ReturnType<typeof createStoreTracker> | undefined
 
 ;(globalThis as any).nodeE2E = {
-  ...createHost(process.version, errors, loaded),
+  ...host,
+  run(cycles: number, settle: number) {
+    return host.run(cycles, settle, tracker?.run)
+  },
+  trackStores() {
+    tracker = createStoreTracker()
+  },
+  storeSurvivors() {
+    if (!tracker) throw new Error('Store tracking was not started')
+    const result = tracker.finish()
+    tracker = undefined
+    return result
+  },
   countOpenFiles,
   async memory(windowMs: number) {
     const { active } = await loaded
