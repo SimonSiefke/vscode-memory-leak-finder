@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, expect, jest, test } from '@jest/globals'
+import { afterAll, expect, jest, test } from '@jest/globals'
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
@@ -45,12 +45,6 @@ const createGitFixture = async () => {
   return fixture
 }
 
-// Shared by the tests that don't change files
-let sharedFixture: Awaited<ReturnType<typeof createGitFixture>>
-beforeAll(async () => {
-  sharedFixture = await createGitFixture()
-})
-
 test('the preset freezes normal CI eligibility, focused opt-ins and source provenance without changing the legacy registry', async () => {
   const { root, load } = await createGitFixture()
   const before = JSON.stringify(benchmarks)
@@ -94,10 +88,13 @@ test('the preset freezes normal CI eligibility, focused opt-ins and source prove
   expect(result.benchmarks.find((b) => b.id === 'e2e-ordinary-timing')!.sourceSha256).toMatch(/^[a-f0-9]{64}$/)
 })
 
+// Only the read-only exclusion cases need this shared repository.
+let sharedFixture: ReturnType<typeof createGitFixture> | undefined
 test.each(['requiresNetwork', 'requiresCopilotAuth', 'skipInCi'])(
   'focused workloads retain %s exclusions without preventing preset discovery',
   async (reason) => {
-    const { root, modules } = sharedFixture
+    sharedFixture ??= createGitFixture()
+    const { root, modules } = await sharedFixture
     const name = 'settings-modern-ui-toggle.ts'
     const load = async (file: string) => (basename(file) === name ? { ...modules[name], [reason]: true } : modules[basename(file)])
     const result = await createCssPreset({ samples: 2, startupSamples: 2, cssSelectorSamples: 2 }, root, load)
