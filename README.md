@@ -97,6 +97,16 @@ node packages/build/src/mergeArtifacts.ts
 
 ## Measures
 
+### AbortSignalListenerCount
+
+Counts registered `abort` listeners across live AbortSignals in the inspected JavaScript context. A single
+long-lived signal can retain callbacks from completed operations while `abort-signal-count` stays constant.
+The measure uses the inspector in Chromium and Node.js and releases the queried objects after each sample.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after --measure abort-signal-listener-count --only base
+```
+
 ### DuplicateCode
 
 Find structurally identical functions and methods in existing JavaScript bundles without launching VS Code or running an e2e test:

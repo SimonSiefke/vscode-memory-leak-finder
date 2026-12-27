@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { takeHeapSnapshot } from '../../memory-leak-finder/src/parts/HeapSnapshot/HeapSnapshot.ts'
 import { launchHeapSnapshotWorker } from '../../memory-leak-finder/src/parts/LaunchHeapSnapshotWorker/LaunchHeapSnapshotWorker.ts'
+import { getCount as countAbortListeners } from '../../memory-leak-finder/src/parts/MeasureAbortSignalListenerCount/MeasureAbortSignalListenerCount.ts'
 import { create as createScriptHandler } from '../../memory-leak-finder/src/parts/ScriptHandler/ScriptHandler.ts'
 import { compareBunSnapshots } from './compareBunSnapshots.ts'
 import { compareOpenFiles } from './compareOpenFiles.ts'
@@ -11,6 +12,7 @@ import { installPackages, type Packages } from './installPackages.ts'
 import { launch, stopChild } from './launch.ts'
 import { launchBrowser } from './launchBrowser.ts'
 import { launchBun } from './launchBun.ts'
+import type { Session } from '../../memory-leak-finder/src/parts/Session/Session.ts'
 import type { GrowingFunction, MemoryGrowth, Runtime, ScenarioRef } from './types.ts'
 
 export interface MeasureOptions {
@@ -117,6 +119,50 @@ const compareSnapshots = async (
   return await worker.invoke('HeapSnapshot.compareFunctions2', beforePath, afterPath, { minCount, scriptMap })
 }
 
+// The first collection queues FinalizationRegistry callbacks. Run them, then collect what they released.
+const collectGarbage = async ({ evaluate, rpc }: Pick<App, 'evaluate' | 'rpc'>) => {
+  const collect = () => (rpc ? rpc.invoke('HeapProfiler.collectGarbage') : evaluate('nodeE2E.collectGarbage()'))
+  await collect()
+  await evaluate('nodeE2E.run(0, 100)')
+  await collect()
+}
+
+const measureListeners =
+  <Baseline, Result>(start: (session: Session) => Promise<Baseline>, finish: (session: Session, before: Baseline) => Promise<Result>) =>
+  (refs: readonly ScenarioRef[], options: MeasureOptions) =>
+    withApp(refs, options, options.runtimeArgs, async (app) => {
+      const { evaluate, rpc } = app
+      if (!rpc) throw new Error('Listener measures require the DevTools protocol')
+      const { runs, settle, warmup } = options
+      const { active, skipped, version } = await evaluate('nodeE2E.ready()')
+      const base = { scenarios: refs.map((ref) => ref.name), runtimeVersion: version, runs, warmup, skipped }
+      if (!active) return { ...base, isLeak: false as const, summary: '' }
+      const run = async (cycles: number) => {
+        await evaluate(`nodeE2E.run(${cycles}, ${settle})`)
+        await collectGarbage(app)
+      }
+      await run(warmup)
+      const before = await start(rpc)
+      await run(runs)
+      const result = await finish(rpc, before)
+      await evaluate('nodeE2E.teardown()')
+      return { ...base, ...result }
+    })
+
+interface ListenerMeasure {
+  readonly nodeOnly: boolean
+  measure(
+    refs: readonly ScenarioRef[],
+    options: MeasureOptions,
+  ): Promise<{
+    readonly isLeak: boolean
+    readonly skipped: Readonly<Record<string, string>>
+    readonly summary: string
+  }>
+}
+
+export const listenerMeasures = new Map<string, ListenerMeasure>()
+
 // Measures all given scenarios together, with one pair of heap snapshots.
 export const measure = (refs: readonly ScenarioRef[], options: MeasureOptions): Promise<MeasureResult> =>
   withApp(refs, options, options.runtimeArgs, async ({ evaluate, rpc }, cwd) => {
@@ -128,12 +174,8 @@ export const measure = (refs: readonly ScenarioRef[], options: MeasureOptions): 
     if (!active) return { ...base, isLeak: false, namedFunctionCount3: [] }
     const beforePath = join(cwd, 'before.heapsnapshot')
     const afterPath = join(cwd, 'after.heapsnapshot')
-    const collectGarbage = () => (rpc ? rpc.invoke('HeapProfiler.collectGarbage') : evaluate('nodeE2E.collectGarbage()'))
     const snapshot = async (path: string) => {
-      // The first collection queues FinalizationRegistry callbacks. Run them, then collect what they released.
-      await collectGarbage()
-      await evaluate('nodeE2E.run(0, 100)')
-      await collectGarbage()
+      await collectGarbage({ evaluate, rpc })
       if (rpc) await takeHeapSnapshot(rpc, path, { reportProgress: false })
       else await evaluate(`nodeE2E.writeSnapshot(${JSON.stringify(path)})`)
       return refs[0].browser ? {} : evaluate('nodeE2E.countOpenFiles()')
@@ -155,6 +197,15 @@ export const measure = (refs: readonly ScenarioRef[], options: MeasureOptions): 
     }
     return { ...base, isLeak: namedFunctionCount3.length > 0, namedFunctionCount3 }
   })
+
+export const measureAbortListeners = measureListeners(countAbortListeners, async (session, before) => {
+  const after = await countAbortListeners(session)
+  const delta = after - before
+  const summary = `Abort listeners: ${before} → ${after} (delta ${delta})`
+  return { isLeak: delta > 0, abortSignalListenerCount: { before, after, delta }, summary }
+})
+
+listenerMeasures.set('abort-signal-listener-count', { nodeOnly: false, measure: measureAbortListeners })
 
 // Only runs the cycles. Fails when the process doesn't survive them, for example because of a segmentation fault.
 export const measureCrash = (
