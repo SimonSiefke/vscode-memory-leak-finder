@@ -46,7 +46,7 @@ A finding in a shared scenario can also exist in Node.js. Run the scenario with 
 ## Options
 
 - `--only <patterns>`: comma-separated names or regular expressions. `--list` prints all names.
-- `--measure <name>`: `named-function-count3` (default) or `memory`, see below.
+- `--measure <name>`: `named-function-count3` (default), `memory` or `crash`, see below.
 - `--runs <n>` and `--warmup <n>`: measured cycles (17) and cycles before the first snapshot (5).
 - `--concurrency <n>`: processes running at the same time (3).
 - `--shard <i>/<n>`: run one part of the scenarios.
@@ -88,6 +88,20 @@ growth in one scenario could be hidden by another one releasing the same kind of
 investigating a specific API.
 
 A growing scenario is measured a second time with a longer wait, because some timers and caches are cleaned up lazily.
+
+### Crash measure
+
+`--measure crash` only runs the cycles, without heap snapshots, and fails when the process doesn't survive them:
+
+```sh
+npm run e2e:node -- --measure crash --only '^crash-matrix' --node ~/node/out/Release/node
+```
+
+The scenarios in `crash-matrix` use the APIs in unusual ways: arguments that resize a buffer while they are converted, callbacks
+that close the object that is calling them, workers that are terminated during native work, corrupt input. Two of them need
+`--node-arg=--experimental-vm-modules`. Exceptions are fine, a segmentation fault or a failed native assertion is not. Other scenarios can be used as well, for example
+`--only '^worker-termination-matrix'`. Combine it with a build that uses `--enable-asan` to also find invalid memory accesses that
+don't crash right away.
 
 ### Memory measure
 
