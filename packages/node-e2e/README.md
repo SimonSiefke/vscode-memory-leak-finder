@@ -46,7 +46,7 @@ A finding in a shared scenario can also exist in Node.js. Run the scenario with 
 ## Options
 
 - `--only <patterns>`: comma-separated names or regular expressions. `--list` prints all names.
-- `--measure <name>`: `named-function-count3` (default), `abort-signal-listener-count`, `memory` or `crash`, see below.
+- `--measure <name>`: `named-function-count3` (default), `abort-signal-listener-count`, `event-emitter-listener-growth`, `memory` or `crash`, see below.
 - `--runs <n>` and `--warmup <n>`: measured cycles (17) and cycles before the first snapshot (5).
 - `--concurrency <n>`: processes running at the same time (3).
 - `--shard <i>/<n>`: run one part of the scenarios.
@@ -99,6 +99,21 @@ Counts `abort` listeners on live AbortSignals after warmup and again after the m
 snapshots. Works in Node.js and Chrome. Any increase that reproduces with a longer settling delay is reported.
 The count is a total, so a listener removed from one signal can offset a new listener on another.
 Use `--only control-abort-signal-listener` to check the measure with one new listener per cycle.
+
+### EventEmitter listeners
+
+```sh
+npm run e2e:node -- --measure event-emitter-listener-growth --only '^long-lived-destination-matrix' --check-leaks
+```
+
+Compares each Node.js EventEmitter present after warmup with the same emitter after the measured cycles.
+A listener removed from one emitter cannot hide growth on another. New emitters and collected emitters are excluded.
+The runner rechecks positive growth with a longer settling delay. Try `--only control-event-emitter-listener`
+to see one callback registered repeatedly on a single emitter.
+
+The JSON report lists every growing emitter and event pair. Each row includes up to ten observed registration sites
+for callbacks still present. A callback registered at several sites may have been removed from some of them.
+Calls through cached methods can lack a location. The temporary registration hooks add stack capture overhead.
 
 ### Crash measure
 

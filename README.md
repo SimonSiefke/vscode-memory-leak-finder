@@ -97,6 +97,20 @@ node packages/build/src/mergeArtifacts.ts
 
 ## Measures
 
+### EventEmitterListenerGrowth
+
+Use `event-emitter-listener-growth` on a Node.js target to find events that accumulate listeners on the same
+emitter. Each row gives the emitter class, an ID local to the measurement, event name, before and after counts,
+growth and observed registration sites. For example, to inspect the extension host, run
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --inspect-extensions --measure event-emitter-listener-growth --check-leaks --measure-after --only base
+```
+
+Only emitters alive at the baseline and final sample are compared. The measure temporarily wraps Node's
+`on`, `addListener` and `prependListener` to collect stack locations. Listener counts come from the emitter itself.
+This measure applies to Node's EventEmitter, including streams. VS Code's own Emitter uses a different implementation.
+
 ### AbortSignalListenerCount
 
 Counts registered `abort` listeners across live AbortSignals in the inspected JavaScript context. A single

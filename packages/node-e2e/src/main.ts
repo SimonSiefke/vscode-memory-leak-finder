@@ -2,9 +2,10 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { parseArgs } from 'node:util'
+import { summary as emitterSummary } from '../../memory-leak-finder/src/parts/MeasureEventEmitterListenerGrowth/MeasureEventEmitterListenerGrowth.ts'
 import { isMemoryLeak } from './isMemoryLeak.ts'
 import { listScenarios } from './listScenarios.ts'
-import { getFileName, measure, measureAbortListeners, measureCrash, measureMemory } from './measure.ts'
+import { getFileName, measure, measureAbortListeners, measureCrash, measureEmitterListeners, measureMemory } from './measure.ts'
 import { groupScenarios, selectScenarios } from './selectScenarios.ts'
 import type { Runtime, ScenarioRef } from './types.ts'
 
@@ -53,7 +54,8 @@ const main = async (): Promise<void> => {
     console.log(`Usage: npm run e2e:node -- [options]
   --only <patterns>      Comma-separated scenario names or regular expressions (default: all except controls
                          and npm packages)
-  --measure <name>       named-function-count3, abort-signal-listener-count, memory or crash (default: named-function-count3)
+  --measure <name>       named-function-count3, abort-signal-listener-count, event-emitter-listener-growth,
+                         memory or crash (default: named-function-count3)
   --runtime <name>       node or bun. Only runs scenarios that support it (default: node)
   --node <path>          Node.js binary to measure (default: the current one)
   --node-arg <arg>       Extra argument for the measured process, can be repeated
@@ -75,13 +77,16 @@ const main = async (): Promise<void> => {
   --list                 Print the scenario names`)
     return
   }
-  if (!['named-function-count3', 'abort-signal-listener-count', 'memory', 'crash'].includes(values.measure))
+  if (
+    !['named-function-count3', 'abort-signal-listener-count', 'event-emitter-listener-growth', 'memory', 'crash'].includes(values.measure)
+  )
     throw new Error(`Unknown measure ${values.measure}`)
   const runtime = runtimes.find((name) => name === values.runtime)
   if (!runtime) throw new Error(`Unknown runtime ${values.runtime}`)
   const isAbortListeners = values.measure === 'abort-signal-listener-count'
-  if (isAbortListeners && runtime === 'bun') throw new Error("--measure abort-signal-listener-count doesn't support Bun")
-  const measureCycles = isAbortListeners ? measureAbortListeners : measure
+  const isEmitterListeners = values.measure === 'event-emitter-listener-growth'
+  if ((isAbortListeners || isEmitterListeners) && runtime === 'bun') throw new Error(`--measure ${values.measure} doesn't support Bun`)
+  const measureCycles = isAbortListeners ? measureAbortListeners : isEmitterListeners ? measureEmitterListeners : measure
   const isMemory = values.measure === 'memory'
   const isCrash = values.measure === 'crash'
   const available = (await listScenarios()).filter((ref) => ref.runtimes.includes(runtime))
@@ -93,6 +98,8 @@ const main = async (): Promise<void> => {
   const selectedNames = new Set(names)
   const selected = available.filter((ref) => selectedNames.has(ref.name))
   if (isMemory && selected.some((ref) => ref.browser)) throw new Error("--measure memory doesn't support browser scenarios")
+  if (isEmitterListeners && selected.some((ref) => ref.browser))
+    throw new Error("--measure event-emitter-listener-growth doesn't support browser scenarios")
   const resultsDir = values['results-dir']
     ? resolve(values['results-dir'])
     : join(root, '.vscode-memory-leak-finder-results', runtime, values.measure)
@@ -128,6 +135,11 @@ const main = async (): Promise<void> => {
       } else if (result.isLeak) {
         counts.growing++
         await writeFile(join(resultsDir, `${getFileName(ref.name)}.json`), JSON.stringify(result, null, 2) + '\n')
+        if ('eventEmitterListenerGrowth' in result) {
+          return console.log(
+            `GROWS ${ref.name} (listener growth in ${options.runs} runs)\n${emitterSummary(result.eventEmitterListenerGrowth)}`,
+          )
+        }
         if ('abortSignalListenerCount' in result) {
           const { before, after, delta } = result.abortSignalListenerCount
           return console.log(`GROWS ${ref.name} (abort listeners: ${before} → ${after}, +${delta} in ${options.runs} runs)`)
