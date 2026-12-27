@@ -97,6 +97,16 @@ node packages/build/src/mergeArtifacts.ts
 
 ## Measures
 
+### AbortSignalListenerCount
+
+Counts registered `abort` listeners across live AbortSignals in the inspected JavaScript context. A single
+long-lived signal can retain callbacks from completed operations while `abort-signal-count` stays constant.
+The measure uses the inspector in Chromium and Node.js and releases the queried objects after each sample.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after --measure abort-signal-listener-count --only base
+```
+
 ### DuplicateCode
 
 Find structurally identical functions and methods in existing JavaScript bundles without launching VS Code or running an e2e test:
@@ -265,6 +275,20 @@ Linux CI uses the standard eligible test selection for each measure, keeps the a
 node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after --measure string-object-bytes --only base
 npm run build-charts
 ```
+
+### EventEmitterListenerGrowth
+
+Use `event-emitter-listener-growth` on a Node.js target to find events that accumulate listeners on the same
+emitter. Each row gives the emitter class, an ID local to the measurement, event name, before and after counts,
+growth and observed registration sites. For example, to inspect the extension host, run
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --inspect-extensions --measure event-emitter-listener-growth --check-leaks --measure-after --only base
+```
+
+Only emitters alive at the baseline and final sample are compared. The measure temporarily wraps Node's
+`on`, `addListener` and `prependListener` to collect stack locations. Listener counts come from the emitter itself.
+This measure applies to Node's EventEmitter, including streams. VS Code's own Emitter uses a different implementation.
 
 ### ArrayBufferBytes
 

@@ -5,7 +5,9 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { DevtoolsProtocolRuntime } from '../../memory-leak-finder/src/parts/DevtoolsProtocol/DevtoolsProtocol.ts'
 import { takeHeapSnapshot } from '../../memory-leak-finder/src/parts/HeapSnapshot/HeapSnapshot.ts'
 import { launchHeapSnapshotWorker } from '../../memory-leak-finder/src/parts/LaunchHeapSnapshotWorker/LaunchHeapSnapshotWorker.ts'
+import { getCount as countAbortListeners } from '../../memory-leak-finder/src/parts/MeasureAbortSignalListenerCount/MeasureAbortSignalListenerCount.ts'
 import { create as createScriptHandler } from '../../memory-leak-finder/src/parts/ScriptHandler/ScriptHandler.ts'
+import * as EmitterGrowth from '../../memory-leak-finder/src/parts/MeasureEventEmitterListenerGrowth/MeasureEventEmitterListenerGrowth.ts'
 import { compareBunSnapshots } from './compareBunSnapshots.ts'
 import { compareOpenFiles } from './compareOpenFiles.ts'
 import type { StoreSurvivors } from './asyncLocalStorageSurvivors.ts'
@@ -199,6 +201,15 @@ export const measure = (refs: readonly ScenarioRef[], options: MeasureOptions): 
     return { ...base, isLeak: namedFunctionCount3.length > 0, namedFunctionCount3 }
   })
 
+export const measureAbortListeners = measureListeners(countAbortListeners, async (session, before) => {
+  const after = await countAbortListeners(session)
+  const delta = after - before
+  const summary = `Abort listeners: ${before} → ${after} (delta ${delta})`
+  return { isLeak: delta > 0, abortSignalListenerCount: { before, after, delta }, summary }
+})
+
+listenerMeasures.set('abort-signal-listener-count', { nodeOnly: false, measure: measureAbortListeners })
+
 // Only runs the cycles. Fails when the process doesn't survive them, for example because of a segmentation fault.
 export const measureCrash = (
   refs: readonly ScenarioRef[],
@@ -256,3 +267,10 @@ export const measureMemory = (
       return { runtimeVersion: version, skipped, growth }
     },
   )
+
+export const measureEmitterListeners = measureListeners(EmitterGrowth.start, async (session) => {
+  const rows = await EmitterGrowth.stop(session)
+  return { isLeak: EmitterGrowth.isLeak(rows), eventEmitterListenerGrowth: rows, summary: EmitterGrowth.summary(rows) }
+})
+
+listenerMeasures.set('event-emitter-listener-growth', { nodeOnly: true, measure: measureEmitterListeners })
