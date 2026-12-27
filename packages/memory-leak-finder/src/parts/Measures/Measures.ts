@@ -167,6 +167,7 @@ export * as MeasureRealObjectCount from '../MeasureRealObjectCount/MeasureRealOb
 export * as MeasureRpcCancellationTail from '../MeasureRpcCancellationTail/MeasureRpcCancellationTail.ts'
 export * as MeasureRegexCount from '../MeasureRegexCount/MeasureRegexCount.ts'
 export * as MeasureRequireCacheCount from '../MeasureRequireCacheCount/MeasureRequireCacheCount.ts'
+export * as MeasureUncachedModuleGrowth from '../MeasureUncachedModuleGrowth/MeasureUncachedModuleGrowth.ts'
 export * as MeasureResizeObserverCount from '../MeasureResizeObserverCount/MeasureResizeObserverCount.ts'
 export * as MeasureResizeObserversWithStackTraces from '../MeasureResizeObserversWithStackTraces/MeasureResizeObserversWithStackTraces.ts'
 export * as MeasureRetiredResourceOwners from '../MeasureRetiredResourceOwners/MeasureRetiredResourceOwners.ts'
