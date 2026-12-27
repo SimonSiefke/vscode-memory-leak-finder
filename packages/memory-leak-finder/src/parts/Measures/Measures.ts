@@ -112,6 +112,7 @@ export * as MeasureIpcMessagesFromStart from '../MeasureIpcMessagesFromStart/Mea
 export * as MeasureJavascriptExecutionTime from '../MeasureJavascriptExecutionTime/MeasureJavascriptExecutionTime.ts'
 export * as MeasureLibuvHandleCensus from '../MeasureLibuvHandleCensus/MeasureLibuvHandleCensus.ts'
 export * as MeasureLargestArrayCount from '../MeasureLargestArrayCount/MeasureLargestArrayCount.ts'
+export * as MeasureLinuxAllocinfo from '../MeasureLinuxAllocinfo/MeasureLinuxAllocinfo.ts'
 export * as MeasureLinuxAllocationStacks from '../MeasureLinuxAllocationStacks/MeasureLinuxAllocationStacks.ts'
 export * as MeasureLinuxProcessIo from '../MeasureLinuxProcessIo/MeasureLinuxProcessIo.ts'
 export * as MeasureLinuxCgroupMemory from '../MeasureLinuxCgroupMemory/MeasureLinuxCgroupMemory.ts'

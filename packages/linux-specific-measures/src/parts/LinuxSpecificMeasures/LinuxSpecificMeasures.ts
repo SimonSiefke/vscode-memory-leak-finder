@@ -1,5 +1,6 @@
 import * as CpuPerformanceCounters from '../MeasureCpuPerformanceCounters/MeasureCpuPerformanceCounters.ts'
 import * as CpuPerformanceCountersFromStart from '../MeasureCpuPerformanceCountersFromStart/MeasureCpuPerformanceCountersFromStart.ts'
+import * as LinuxAllocinfo from '../MeasureLinuxAllocinfo/MeasureLinuxAllocinfo.ts'
 import * as LinuxAllocationStacks from '../MeasureLinuxAllocationStacks/MeasureLinuxAllocationStacks.ts'
 import * as LinuxCgroupMemory from '../MeasureLinuxCgroupMemory/MeasureLinuxCgroupMemory.ts'
 import * as LinuxProcessIo from '../MeasureLinuxProcessIo/MeasureLinuxProcessIo.ts'
@@ -23,6 +24,7 @@ export interface LinuxSpecificMeasure {
 const measures: Readonly<Record<string, LinuxSpecificMeasure>> = {
   CpuPerformanceCounters,
   CpuPerformanceCountersFromStart,
+  LinuxAllocinfo,
   LinuxAllocationStacks,
   LinuxCgroupMemory,
   LinuxProcessIo,
