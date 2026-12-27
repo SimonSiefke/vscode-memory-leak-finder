@@ -4,7 +4,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { parseArgs } from 'node:util'
 import { isMemoryLeak } from './isMemoryLeak.ts'
 import { listScenarios } from './listScenarios.ts'
-import { getFileName, measure, measureCrash, measureMemory } from './measure.ts'
+import { getFileName, listenerMeasures, measure, measureCrash, measureMemory } from './measure.ts'
 import { groupScenarios, selectScenarios } from './selectScenarios.ts'
 import type { Runtime, ScenarioRef } from './types.ts'
 
@@ -53,7 +53,8 @@ const main = async (): Promise<void> => {
     console.log(`Usage: npm run e2e:node -- [options]
   --only <patterns>      Comma-separated scenario names or regular expressions (default: all except controls
                          and npm packages)
-  --measure <name>       named-function-count3, memory or crash (default: named-function-count3)
+  --measure <name>       named-function-count3 (default), memory, crash,
+                         ${[...listenerMeasures.keys()].join(', ')}
   --runtime <name>       node or bun. Only runs scenarios that support it (default: node)
   --node <path>          Node.js binary to measure (default: the current one)
   --node-arg <arg>       Extra argument for the measured process, can be repeated
@@ -71,13 +72,17 @@ const main = async (): Promise<void> => {
   --shard <i>/<n>        Measure one of n parts of the selected scenarios
   --results-dir <path>   Override the results directory
   --keep-snapshots       Keep the heap snapshots next to the results
-  --check-leaks          Exit with code 1 when functions grow
+  --check-leaks          Exit with code 1 when the selected measure detects growth
   --list                 Print the scenario names`)
     return
   }
-  if (!['named-function-count3', 'memory', 'crash'].includes(values.measure)) throw new Error(`Unknown measure ${values.measure}`)
+  const listenerMeasure = listenerMeasures.get(values.measure)
+  if (!listenerMeasure && !['named-function-count3', 'memory', 'crash'].includes(values.measure))
+    throw new Error(`Unknown measure ${values.measure}`)
   const runtime = runtimes.find((name) => name === values.runtime)
   if (!runtime) throw new Error(`Unknown runtime ${values.runtime}`)
+  if (listenerMeasure && runtime === 'bun') throw new Error(`--measure ${values.measure} doesn't support Bun`)
+  const measureCycles = listenerMeasure?.measure ?? measure
   const isMemory = values.measure === 'memory'
   const isCrash = values.measure === 'crash'
   const available = (await listScenarios()).filter((ref) => ref.runtimes.includes(runtime))
@@ -88,7 +93,9 @@ const main = async (): Promise<void> => {
   )
   const selectedNames = new Set(names)
   const selected = available.filter((ref) => selectedNames.has(ref.name))
-  if (isMemory && selected.some((ref) => ref.browser)) throw new Error("--measure memory doesn't support browser scenarios")
+  if ((isMemory || listenerMeasure?.nodeOnly) && selected.some((ref) => ref.browser)) {
+    throw new Error(`--measure ${values.measure} doesn't support browser scenarios`)
+  }
   const resultsDir = values['results-dir']
     ? resolve(values['results-dir'])
     : join(root, '.vscode-memory-leak-finder-results', runtime, values.measure)
@@ -115,15 +122,16 @@ const main = async (): Promise<void> => {
     if (isMemory) return reportMemory(ref)
     if (isCrash) return reportCrash(ref)
     try {
-      let result = await measure([ref], options)
+      let result = await measureCycles([ref], options)
       // Lazily cleaned up timers and caches also grow for a moment. Only report what survives a longer wait.
-      if (result.isLeak) result = await measure([ref], { ...options, settle: Math.max(options.settle, 2500) })
+      if (result.isLeak) result = await measureCycles([ref], { ...options, settle: Math.max(options.settle, 2500) })
       if (result.skipped[ref.name]) {
         counts.skipped++
         console.log(`SKIP  ${ref.name}: ${result.skipped[ref.name]}`)
       } else if (result.isLeak) {
         counts.growing++
         await writeFile(join(resultsDir, `${getFileName(ref.name)}.json`), JSON.stringify(result, null, 2) + '\n')
+        if ('summary' in result) return console.log(`GROWS ${ref.name} (${options.runs} runs)\n${result.summary}`)
         const rows = result.namedFunctionCount3
           .toSorted((a, b) => b.delta - a.delta)
           .slice(0, 8)
@@ -200,7 +208,7 @@ const main = async (): Promise<void> => {
         pending.unshift(...(await screenMemory(group)).map((ref) => [ref]))
         return true
       }
-      const result = isCrash ? { ...(await measureCrash(group, options)), isLeak: false } : await measure(group, options)
+      const result = isCrash ? { ...(await measureCrash(group, options)), isLeak: false } : await measureCycles(group, options)
       if (result.isLeak) return false
       const skipped = Object.entries(result.skipped)
       counts.skipped += skipped.length
