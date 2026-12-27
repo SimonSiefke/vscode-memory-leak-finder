@@ -114,6 +114,21 @@ that close the object that is calling them, workers that are terminated during n
 `--only '^worker-termination-matrix'`. Combine it with a build that uses `--enable-asan` to also find invalid memory accesses that
 don't crash right away.
 
+### EventEmitter listeners
+
+```sh
+npm run e2e:node -- --measure event-emitter-listener-growth --only '^long-lived-destination-matrix' --check-leaks
+```
+
+Compares each Node.js EventEmitter present after warmup with the same emitter after the measured cycles.
+A listener removed from one emitter cannot hide growth on another. New emitters and collected emitters are excluded.
+The runner rechecks positive growth with a longer settling delay. Try `--only control-event-emitter-listener`
+to see one callback registered repeatedly on a single emitter.
+
+The JSON report lists every growing emitter and event pair. Each row includes up to ten observed registration sites
+for callbacks still present. A callback registered at several sites may have been removed from some of them.
+Calls through cached methods can lack a location. The temporary registration hooks add stack capture overhead.
+
 ### Memory measure
 
 `named-function-count3` only counts functions and class instances. `--measure memory` compares the JavaScript heap, external

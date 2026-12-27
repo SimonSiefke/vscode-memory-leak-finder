@@ -6,6 +6,7 @@ import { takeHeapSnapshot } from '../../memory-leak-finder/src/parts/HeapSnapsho
 import { launchHeapSnapshotWorker } from '../../memory-leak-finder/src/parts/LaunchHeapSnapshotWorker/LaunchHeapSnapshotWorker.ts'
 import { getCount as countAbortListeners } from '../../memory-leak-finder/src/parts/MeasureAbortSignalListenerCount/MeasureAbortSignalListenerCount.ts'
 import { create as createScriptHandler } from '../../memory-leak-finder/src/parts/ScriptHandler/ScriptHandler.ts'
+import * as EmitterGrowth from '../../memory-leak-finder/src/parts/MeasureEventEmitterListenerGrowth/MeasureEventEmitterListenerGrowth.ts'
 import { compareBunSnapshots } from './compareBunSnapshots.ts'
 import { compareOpenFiles } from './compareOpenFiles.ts'
 import { installPackages, type Packages } from './installPackages.ts'
@@ -246,3 +247,10 @@ export const measureMemory = (
       return { runtimeVersion: version, skipped, growth }
     },
   )
+
+export const measureEmitterListeners = measureListeners(EmitterGrowth.start, async (session) => {
+  const rows = await EmitterGrowth.stop(session)
+  return { isLeak: EmitterGrowth.isLeak(rows), eventEmitterListenerGrowth: rows, summary: EmitterGrowth.summary(rows) }
+})
+
+listenerMeasures.set('event-emitter-listener-growth', { nodeOnly: true, measure: measureEmitterListeners })
