@@ -24,8 +24,8 @@
     }
   },
   "dependencies": {
-    "@lvce-editor/rpc": "^6.26.1",
+    "@lvce-editor/rpc": "^6.30.0",
     "@lvce-editor/verror": "^1.7.0",
-    "@vscode/sqlite3": "^5.1.14-vscode"
+    "@vscode/sqlite3": "^5.1.15-vscode"
   }
 }
