@@ -4,7 +4,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { parseArgs } from 'node:util'
 import { isMemoryLeak } from './isMemoryLeak.ts'
 import { listScenarios } from './listScenarios.ts'
-import { getFileName, measure, measureMemory } from './measure.ts'
+import { getFileName, measure, measureCrash, measureMemory } from './measure.ts'
 import { groupScenarios, selectScenarios } from './selectScenarios.ts'
 import type { Runtime, ScenarioRef } from './types.ts'
 
@@ -53,7 +53,7 @@ const main = async (): Promise<void> => {
     console.log(`Usage: npm run e2e:node -- [options]
   --only <patterns>      Comma-separated scenario names or regular expressions (default: all except controls
                          and npm packages)
-  --measure <name>       named-function-count3 or memory (default: named-function-count3)
+  --measure <name>       named-function-count3, memory or crash (default: named-function-count3)
   --runtime <name>       node or bun. Only runs scenarios that support it (default: node)
   --node <path>          Node.js binary to measure (default: the current one)
   --node-arg <arg>       Extra argument for the measured process, can be repeated
@@ -75,10 +75,11 @@ const main = async (): Promise<void> => {
   --list                 Print the scenario names`)
     return
   }
-  if (values.measure !== 'named-function-count3' && values.measure !== 'memory') throw new Error(`Unknown measure ${values.measure}`)
+  if (!['named-function-count3', 'memory', 'crash'].includes(values.measure)) throw new Error(`Unknown measure ${values.measure}`)
   const runtime = runtimes.find((name) => name === values.runtime)
   if (!runtime) throw new Error(`Unknown runtime ${values.runtime}`)
   const isMemory = values.measure === 'memory'
+  const isCrash = values.measure === 'crash'
   const available = (await listScenarios()).filter((ref) => ref.runtimes.includes(runtime))
   if (values.list) return console.log(available.map((ref) => ref.name).join('\n'))
   const names = selectScenarios(
@@ -112,6 +113,7 @@ const main = async (): Promise<void> => {
 
   const report = async (ref: ScenarioRef) => {
     if (isMemory) return reportMemory(ref)
+    if (isCrash) return reportCrash(ref)
     try {
       let result = await measure([ref], options)
       // Lazily cleaned up timers and caches also grow for a moment. Only report what survives a longer wait.
@@ -135,6 +137,23 @@ const main = async (): Promise<void> => {
     } catch (error) {
       counts.failed++
       console.log(`FAIL  ${ref.name}: ${error instanceof Error ? error.message : error}`)
+    }
+  }
+
+  const reportCrash = async (ref: ScenarioRef) => {
+    try {
+      const { skipped } = await measureCrash([ref], options)
+      if (skipped[ref.name]) {
+        counts.skipped++
+        return console.log(`SKIP  ${ref.name}: ${skipped[ref.name]}`)
+      }
+      counts.clean++
+      console.log(`OK    ${ref.name}`)
+    } catch (error) {
+      counts.failed++
+      const message = error instanceof Error ? error.message : `${error}`
+      await writeFile(join(resultsDir, `${getFileName(ref.name)}.json`), JSON.stringify({ name: ref.name, error: message }, null, 2) + '\n')
+      console.log(`FAIL  ${ref.name}: ${message}`)
     }
   }
 
@@ -181,7 +200,7 @@ const main = async (): Promise<void> => {
         pending.unshift(...(await screenMemory(group)).map((ref) => [ref]))
         return true
       }
-      const result = await measure(group, options)
+      const result = isCrash ? { ...(await measureCrash(group, options)), isLeak: false } : await measure(group, options)
       if (result.isLeak) return false
       const skipped = Object.entries(result.skipped)
       counts.skipped += skipped.length
