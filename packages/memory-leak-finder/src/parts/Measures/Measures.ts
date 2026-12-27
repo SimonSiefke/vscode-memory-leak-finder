@@ -115,6 +115,7 @@ export * as MeasureLargestArrayCount from '../MeasureLargestArrayCount/MeasureLa
 export * as MeasureLinuxAllocationStacks from '../MeasureLinuxAllocationStacks/MeasureLinuxAllocationStacks.ts'
 export * as MeasureLinuxProcessIo from '../MeasureLinuxProcessIo/MeasureLinuxProcessIo.ts'
 export * as MeasureLinuxCgroupMemory from '../MeasureLinuxCgroupMemory/MeasureLinuxCgroupMemory.ts'
+export * as MeasureLinuxKmemleak from '../MeasureLinuxKmemleak/MeasureLinuxKmemleak.ts'
 export * as MeasureLinuxProcessMemory from '../MeasureLinuxProcessMemory/MeasureLinuxProcessMemory.ts'
 export * as MeasureLinuxProcessLimits from '../MeasureLinuxProcessLimits/MeasureLinuxProcessLimits.ts'
 export * as MeasureLinuxProcessTreeResources from '../MeasureLinuxProcessTreeResources/MeasureLinuxProcessTreeResources.ts'
