@@ -4,6 +4,7 @@ import * as LinuxAllocationStacks from '../MeasureLinuxAllocationStacks/MeasureL
 import * as LinuxCgroupMemory from '../MeasureLinuxCgroupMemory/MeasureLinuxCgroupMemory.ts'
 import * as LinuxProcessIo from '../MeasureLinuxProcessIo/MeasureLinuxProcessIo.ts'
 import * as LinuxProcessLimits from '../MeasureLinuxProcessLimits/MeasureLinuxProcessLimits.ts'
+import * as LinuxKmemleak from '../MeasureLinuxKmemleak/MeasureLinuxKmemleak.ts'
 import * as LinuxProcessMemory from '../MeasureLinuxProcessMemory/MeasureLinuxProcessMemory.ts'
 import * as LinuxSlabMemory from '../MeasureLinuxSlabMemory/MeasureLinuxSlabMemory.ts'
 import * as PeakMemoryHighWater from '../MeasurePeakMemoryHighWater/MeasurePeakMemoryHighWater.ts'
@@ -27,6 +28,7 @@ const measures: Readonly<Record<string, LinuxSpecificMeasure>> = {
   LinuxCgroupMemory,
   LinuxProcessIo,
   LinuxProcessLimits,
+  LinuxKmemleak,
   LinuxProcessMemory,
   LinuxSlabMemory,
   PeakMemoryHighWater,

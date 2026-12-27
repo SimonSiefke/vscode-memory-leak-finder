@@ -1141,6 +1141,18 @@ It seems there is memory leak when opening and closing a notebook. But just look
 
 This project is based on the [jest cli](https://github.com/jestjs/jest), [playwright](https://github.com/microsoft/playwright/) and [fuite](https://github.com/nolanlawson/fuite).
 
+### Linux kernel memory leak detector
+
+`--measure linux-kmemleak` requires a Linux test kernel with [kmemleak](https://docs.kernel.org/dev-tools/kmemleak.html) enabled (`CONFIG_DEBUG_KMEMLEAK`), debugfs mounted and read/write access to `/sys/kernel/debug/kmemleak`. Use a quiet test VM with one worker. Scans are system-wide and can be expensive.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --measure-after --measure linux-kmemleak --only base --workers 1
+```
+
+Each snapshot requests two scans about five seconds apart to allow for object age and checksum checks. The measure leaves existing reports and automatic scan settings intact. It flags newly reported unreferenced objects and lists their sizes, tasks and allocation stacks. Object addresses and hex dumps are omitted. Missing access or failed scans fail the measurement.
+
+Treat findings as leads. Reports may reflect unrelated activity or delayed detection of older allocations. Reachable objects can escape detection, and some kernels require more consecutive scans.
+
 ### Linux slab memory
 
 `--measure linux-slab-memory` snapshots `/proc/slabinfo` before and after the scenario. This Linux-only measure reports system-wide kernel slab caches, including active object counts, active bytes, and reserved object capacity. It retains both raw snapshots and reports added and removed caches. Reading this file commonly requires elevated privileges; permission errors fail the measurement rather than reporting zero usage.
