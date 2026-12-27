@@ -28,45 +28,34 @@ export const prepareBoth = async (
   const stream = new PortReadStream(port)
   const watchdog = createLaunchWatchdog({ pid })
   let electronRpc: RpcConnection | undefined
-  let reported = false
-  const reportFailure = async (error: unknown): Promise<void> => {
-    if (reported) {
-      return
+  const prepareMainProcess = async (webSocketUrl: string) => {
+    watchdog.setPhase('connecting to the main process inspector')
+    const electronIpc = await DebuggerCreateIpcConnection.createConnection(webSocketUrl, webSocketCompression)
+    if (stream.destroyed) {
+      electronIpc.dispose()
+      throw new Error('IDE output closed while connecting to the main process inspector')
     }
-    reported = true
-    const phase = watchdog.getPhase()
-    const diagnostics = await collectLaunchDiagnostics({ pid, platform: process.platform, rpc: electronRpc })
-    const message = error instanceof Error ? error.message : String(error)
-    console.error(`[PrepareBoth] launch of PID ${pid} failed while ${phase}: ${message}${diagnostics ? `\n${diagnostics}` : ''}`)
+    const rpc = DebuggerCreateRpcConnection.createRpc(electronIpc)
+    electronRpc = rpc
+
+    watchdog.setPhase('preparing the paused main process')
+    const result = await connectElectron(rpc, secretsPath, headlessMode, trackFunctions, openDevtools, measureId)
+
+    watchdog.setPhase('resuming the main process')
+    await DevtoolsProtocolDebugger.resume(rpc)
+    watchdog.setPhase('waiting for "DevTools listening on"')
+    return { ...result, rpc }
   }
 
   try {
     watchdog.setPhase('waiting for "Debugger listening on"')
     const webSocketUrl = await WaitForDebuggerListening.waitForDebuggerListening(stream)
 
-    const devtoolsWebSocketUrlPromise = WaitForDevtoolsListening.waitForDevtoolsListening(stream)
-    // Awaited below. If it fails while an earlier step still hangs, report that right away instead of waiting.
-    devtoolsWebSocketUrlPromise.catch(reportFailure)
-
-    watchdog.setPhase('connecting to the main process inspector')
-    const electronIpc = await DebuggerCreateIpcConnection.createConnection(webSocketUrl, webSocketCompression)
-    electronRpc = DebuggerCreateRpcConnection.createRpc(electronIpc)
-
-    watchdog.setPhase('preparing the paused main process')
-    const { electronObjectId, electronPid, monkeyPatchedElectronId } = await connectElectron(
-      electronRpc,
-      secretsPath,
-      headlessMode,
-      trackFunctions,
-      openDevtools,
-      measureId,
-    )
-
-    watchdog.setPhase('resuming the main process')
-    await DevtoolsProtocolDebugger.resume(electronRpc)
-
-    watchdog.setPhase('waiting for "DevTools listening on"')
-    const devtoolsWebSocketUrl = await devtoolsWebSocketUrlPromise
+    // The DevTools timeout must also reject the launch if the inspector never pauses.
+    const [devtoolsWebSocketUrl, { electronObjectId, electronPid, monkeyPatchedElectronId, rpc }] = await Promise.all([
+      WaitForDevtoolsListening.waitForDevtoolsListening(stream),
+      prepareMainProcess(webSocketUrl),
+    ])
 
     const connectDevtoolsPromise = connectDevtools(devtoolsWebSocketUrl, attachedToPageTimeout, measureId, webSocketCompression)
 
@@ -77,7 +66,7 @@ export const prepareBoth = async (
     // Always undo monkey patch immediately to allow page creation
     // When tracking, we'll pause again after function-tracker is connected
     watchdog.setPhase('undoing the startup monkey patch')
-    await DevtoolsProtocolRuntime.callFunctionOn(electronRpc, {
+    await DevtoolsProtocolRuntime.callFunctionOn(rpc, {
       functionDeclaration: MonkeyPatchElectronScript.undoMonkeyPatch,
       objectId: monkeyPatchedElectronId,
     })
@@ -86,7 +75,7 @@ export const prepareBoth = async (
     watchdog.setPhase('waiting for the first page')
     const { dispose, sessionId, targetId } = await connectDevtoolsPromise
 
-    await Promise.all([electronRpc.dispose(), dispose()])
+    await dispose()
 
     return {
       devtoolsWebSocketUrl,
@@ -99,9 +88,14 @@ export const prepareBoth = async (
       webSocketUrl,
     }
   } catch (error) {
-    await reportFailure(error)
+    const phase = watchdog.getPhase()
+    const diagnostics = await collectLaunchDiagnostics({ pid, platform: process.platform, rpc: electronRpc })
+    const message = error instanceof Error ? error.message : String(error)
+    console.error(`[PrepareBoth] launch of PID ${pid} failed while ${phase}: ${message}${diagnostics ? `\n${diagnostics}` : ''}`)
     throw error
   } finally {
     watchdog.dispose()
+    stream.destroy()
+    await electronRpc?.dispose()
   }
 }

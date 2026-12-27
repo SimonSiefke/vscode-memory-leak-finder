@@ -15,9 +15,11 @@ jest.unstable_mockModule('../src/parts/WaitForDebuggerListening/WaitForDebuggerL
   }
 })
 
+const waitForDevtoolsListening = jest.fn(async () => 'ws://devtools')
+
 jest.unstable_mockModule('../src/parts/WaitForDevtoolsListening/WaitForDevtoolsListening.ts', () => {
   return {
-    waitForDevtoolsListening: async () => 'ws://devtools',
+    waitForDevtoolsListening,
   }
 })
 
@@ -27,11 +29,11 @@ jest.unstable_mockModule('../src/parts/DebuggerCreateIpcConnection/DebuggerCreat
   }
 })
 
+const dispose = jest.fn(async () => {})
+
 jest.unstable_mockModule('../src/parts/DebuggerCreateRpcConnection/DebuggerCreateRpcConnection.ts', () => {
   return {
-    createRpc: () => ({
-      dispose: async () => {},
-    }),
+    createRpc: () => ({ dispose }),
   }
 })
 
@@ -116,4 +118,25 @@ test('prepareBoth logs the launch phase and diagnostics when a launch step fails
   expect(errors).toEqual([
     '[PrepareBoth] launch of PID 1234 failed while preparing the paused main process: inspector closed\nmain process JavaScript stack:\n    at stuck (main.js:1:1)',
   ])
+})
+
+test('prepareBoth rejects and closes the inspector when DevTools times out before the initial pause', async () => {
+  const devtools = Promise.withResolvers<string>()
+  waitForDevtoolsListening.mockReturnValueOnce(devtools.promise)
+  connectElectron.mockImplementationOnce(() => {
+    devtools.reject(new Error('Timed out waiting for DevTools'))
+    return new Promise<never>(() => {})
+  })
+  dispose.mockClear()
+  const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {})
+  try {
+    await expect(
+      prepareBoth('', true, 1000, { on() {}, start() {} } as any, '1.0.0', false, false, false, 1, 'measure', 1234),
+    ).rejects.toThrow('Timed out waiting for DevTools')
+    expect(consoleError).toHaveBeenCalledTimes(1)
+    expect(consoleError).toHaveBeenCalledWith(expect.stringContaining('preparing the paused main process: Timed out waiting for DevTools'))
+    expect(dispose).toHaveBeenCalledTimes(1)
+  } finally {
+    consoleError.mockRestore()
+  }
 })
