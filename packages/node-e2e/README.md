@@ -89,6 +89,18 @@ investigating a specific API.
 
 A growing scenario is measured a second time with a longer wait, because some timers and caches are cleaned up lazily.
 
+### Uncached CommonJS modules
+
+```sh
+npm run e2e:node -- --measure uncached-module-growth --only '^runtime-matrix/module-require-' --check-leaks
+```
+
+Deleting a file from `require.cache` can leave old module instances in a parent's `children` array. This Node.js
+measure counts distinct loaded children whose cache entry is missing or points to a different instance. It
+includes parents created by `createRequire` outside the cache. Growth in the total triggers a delayed recheck.
+The JSON report lists growing filenames and up to five example parents per file. A reference from another
+owner, such as a plugin's own map, is outside this measure.
+
 ### Abort signal listeners
 
 ```sh
