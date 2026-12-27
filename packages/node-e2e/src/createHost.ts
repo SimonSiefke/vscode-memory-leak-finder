@@ -23,12 +23,14 @@ export const createHost = (version: string, errors: readonly unknown[], loaded: 
       return { version, skipped, active: active.length }
     },
     // One inspector evaluation runs all cycles, so evaluated scripts don't add functions per cycle.
-    async run(cycles: number, settle: number) {
+    async run(cycles: number, settle: number, runCycle?: (item: ActiveScenario) => unknown) {
       const { active } = await loaded
-      for (const { name, scenario } of active) {
+      for (const item of active) {
+        const { name, scenario } = item
         try {
           for (let cycle = 0; cycle < cycles; cycle++) {
-            await scenario.run()
+            if (runCycle) await runCycle(item)
+            else await scenario.run()
             check()
           }
         } catch (error) {

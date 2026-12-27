@@ -48,6 +48,7 @@ A finding in a shared scenario can also exist in Node.js. Run the scenario with 
 - `--only <patterns>`: comma-separated names or regular expressions. `--list` prints all names.
 - `--measure <name>`: `named-function-count3` (default), `memory` or `crash`, see below.
 - `--runs <n>` and `--warmup <n>`: measured cycles (17) and cycles before the first snapshot (5).
+- `--measure async-local-storage-survivors`: check which request contexts survive garbage collection in Node.js.
 - `--concurrency <n>`: processes running at the same time (3).
 - `--shard <i>/<n>`: run one part of the scenarios.
 - `--check-leaks`: exit with code 1 when something grows.
@@ -127,6 +128,24 @@ Results are written to `.vscode-memory-leak-finder-results/<runtime>/<measure>`.
 them as charts.
 
 Some scenarios are skipped without `--node-arg=--experimental-vm-modules` and `--node-arg=--experimental-eventsource`.
+
+### AsyncLocalStorage survivors
+
+```sh
+npm run e2e:node -- --measure async-local-storage-survivors --only '^long-lived-destination-matrix/(pipe-end|pipeline)$' --check-leaks
+```
+
+This Node.js measure runs each measured cycle with a fresh `AsyncLocalStorage` store, like the request context
+of an HTTP server. The runner keeps only weak references to the stores. After the settling delay and two garbage
+collections, it counts surviving stores before teardown. Warmup cycles are excluded. No heap snapshots are needed.
+
+The JSON field `asyncLocalStorageSurvivors` lists the scenario name, survivor count and one-based cycle numbers.
+For example, `survivingCycles: [3]` means only the third measured store was still reachable. Use `--group 1` for
+a separate JSON file per scenario. Any survivors trigger a repeat with a longer settling delay. If stores survive
+again, `--check-leaks` exits with code 1. A bounded cache or intentionally pending work can also retain a store.
+Compare different run counts to see whether retention grows.
+
+Use `--only control-async-local-storage` to verify the measure. It deliberately keeps one context snapshot per cycle.
 
 ## Add a scenario
 
