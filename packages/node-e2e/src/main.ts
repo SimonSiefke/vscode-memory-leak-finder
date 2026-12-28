@@ -85,8 +85,11 @@ const main = async (): Promise<void> => {
   const measureCycles = listenerMeasure?.measure ?? measure
   const isMemory = values.measure === 'memory'
   const isCrash = values.measure === 'crash'
-  const available = (await listScenarios()).filter((ref) => ref.runtimes.includes(runtime))
+  const available = (await listScenarios()).filter(
+    (ref) => ref.runtimes.includes(runtime) && (!listenerMeasure?.browserOnly || ref.browser),
+  )
   if (values.list) return console.log(available.map((ref) => ref.name).join('\n'))
+  if (listenerMeasure?.browserOnly && !values.only) throw new Error('Select browser scenarios with --only, for example --only ^npm-three/')
   const names = selectScenarios(
     available.map((ref) => ref.name),
     values.only,
