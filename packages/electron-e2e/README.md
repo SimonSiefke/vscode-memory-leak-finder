@@ -109,6 +109,14 @@ function measurement; heap usage is reported for trend analysis without an autom
 leak verdict. Early growth can be initialization or caches. Repeat with a longer
 warmup, for example `--warmup 37`, to assess whether later cycles keep growing.
 
+## Retained NativeImage bytes
+
+```sh
+npm run e2e:electron -- --measure native-image-retained-bytes --only 'retained-native-image' --check-leaks
+```
+
+Estimates bitmap bytes for live Electron main-process NativeImage wrappers after garbage collection. Each scale representation contributes its estimated pixel width × height × four bytes. Shared bitmaps may count more than once, and native-only references are invisible. `--check-leaks` flags a positive delta. Use `native-image-create-transform-release` for the cleanup case.
+
 ## Additional lifecycle scenarios
 
 Use `--only <scenario>` to select an API lifecycle. Each cycle waits for the
