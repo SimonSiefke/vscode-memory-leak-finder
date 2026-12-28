@@ -148,6 +148,7 @@ export * as MeasureNamedFunctionDifference from '../MeasureNamedFunctionDifferen
 export * as MeasureNamedFunctionDifferenceWithSourceMap from '../MeasureNamedFunctionDifferenceWithSourceMap/MeasureNamedFunctionDifferenceWithSourceMap.ts'
 export * as MeasureNativeAllocationProfile from '../MeasureNativeAllocationProfile/MeasureNativeAllocationProfile.ts'
 export * as MeasureNativeContextCount from '../MeasureNativeContextCount/MeasureNativeContextCount.ts'
+export * as MeasureNativeImageRetainedBytes from '../MeasureNativeImageRetainedBytes/MeasureNativeImageRetainedBytes.ts'
 export * as MeasureNumberCount from '../MeasureNumberCount/MeasureNumberCount.ts'
 export * as MeasureNumbers from '../MeasureNumbers/MeasureNumbers.ts'
 export * as MeasureObjectCount from '../MeasureObjectCount/MeasureObjectCount.ts'
