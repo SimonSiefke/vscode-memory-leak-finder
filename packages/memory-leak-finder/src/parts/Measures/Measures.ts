@@ -164,6 +164,7 @@ export * as MeasurePerformanceMarkCounts from '../MeasurePerformanceMarkCounts/M
 export * as MeasurePoolmon from '../MeasurePoolmon/MeasurePoolmon.ts'
 export * as MeasureProcessCount from '../MeasureProcessCount/MeasureProcessCount.ts'
 export * as MeasurePromiseCount from '../MeasurePromiseCount/MeasurePromiseCount.ts'
+export * as MeasurePromiseReactionGrowth from '../MeasurePromiseReactionGrowth/MeasurePromiseReactionGrowth.ts'
 export * as MeasurePromises from '../MeasurePromises/MeasurePromises.ts'
 export * as MeasurePromisesWithStackTrace from '../MeasurePromisesWithStackTrace/MeasurePromisesWithStackTrace.ts'
 export * as MeasureProxyCount from '../MeasureProxyCount/MeasureProxyCount.ts'

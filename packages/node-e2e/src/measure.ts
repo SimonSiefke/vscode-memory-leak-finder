@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { DevtoolsProtocolRuntime } from '../../memory-leak-finder/src/parts/DevtoolsProtocol/DevtoolsProtocol.ts'
+import * as PromiseReactionGrowth from '../../memory-leak-finder/src/parts/MeasurePromiseReactionGrowth/MeasurePromiseReactionGrowth.ts'
 import { takeHeapSnapshot } from '../../memory-leak-finder/src/parts/HeapSnapshot/HeapSnapshot.ts'
 import { launchHeapSnapshotWorker } from '../../memory-leak-finder/src/parts/LaunchHeapSnapshotWorker/LaunchHeapSnapshotWorker.ts'
 import * as UncachedModuleGrowth from '../../memory-leak-finder/src/parts/MeasureUncachedModuleGrowth/MeasureUncachedModuleGrowth.ts'
@@ -203,6 +204,12 @@ export const measure = (refs: readonly ScenarioRef[], options: MeasureOptions): 
     }
     return { ...base, isLeak: namedFunctionCount3.length > 0, namedFunctionCount3 }
   })
+
+export const measurePromiseReactionGrowth = measureListeners(PromiseReactionGrowth.start, async (session, before) => {
+  const report = PromiseReactionGrowth.compare(before, await PromiseReactionGrowth.stop(session))
+  return { isLeak: PromiseReactionGrowth.isLeak(report), promiseReactionGrowth: report, summary: PromiseReactionGrowth.summary(report) }
+})
+listenerMeasures.set('promise-reaction-growth', { nodeOnly: false, measure: measurePromiseReactionGrowth })
 
 export const measureUncachedModuleGrowth = measureListeners(UncachedModuleGrowth.start, async (session, before) => {
   const report = UncachedModuleGrowth.compare(before, await UncachedModuleGrowth.stop(session))
