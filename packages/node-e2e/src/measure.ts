@@ -9,6 +9,7 @@ import { launchHeapSnapshotWorker } from '../../memory-leak-finder/src/parts/Lau
 import * as UncachedModuleGrowth from '../../memory-leak-finder/src/parts/MeasureUncachedModuleGrowth/MeasureUncachedModuleGrowth.ts'
 import * as WebglResourcesGrowth from '../../memory-leak-finder/src/parts/MeasureWebglResourcesGrowth/MeasureWebglResourcesGrowth.ts'
 import { getCount as countAbortListeners } from '../../memory-leak-finder/src/parts/MeasureAbortSignalListenerCount/MeasureAbortSignalListenerCount.ts'
+import * as WebgpuResourcesGrowth from '../../memory-leak-finder/src/parts/MeasureWebgpuResourcesGrowth/MeasureWebgpuResourcesGrowth.ts'
 import { create as createScriptHandler } from '../../memory-leak-finder/src/parts/ScriptHandler/ScriptHandler.ts'
 import * as CanvasBackingStoreBytes from '../../memory-leak-finder/src/parts/MeasureCanvasBackingStoreBytes/MeasureCanvasBackingStoreBytes.ts'
 import * as EsmModuleGrowth from '../../memory-leak-finder/src/parts/MeasureEsmModuleGrowth/MeasureEsmModuleGrowth.ts'
@@ -258,6 +259,16 @@ export const measureFinalizationRegistryHoldings = measureListeners(Finalization
 })
 
 listenerMeasures.set('finalization-registry-holdings', { nodeOnly: false, measure: measureFinalizationRegistryHoldings })
+
+export const measureWebgpuResourcesGrowth = measureListeners(
+  WebgpuResourcesGrowth.start,
+  async (session, before) => {
+    const report = WebgpuResourcesGrowth.compare(before, await WebgpuResourcesGrowth.stop(session))
+    return { isLeak: WebgpuResourcesGrowth.isLeak(report), webgpuResourcesGrowth: report, summary: WebgpuResourcesGrowth.summary(report) }
+  },
+  WebgpuResourcesGrowth.prepare,
+)
+listenerMeasures.set('webgpu-resources-growth', { nodeOnly: false, browserOnly: true, measure: measureWebgpuResourcesGrowth })
 
 // Only runs the cycles. Fails when the process doesn't survive them, for example because of a segmentation fault.
 export const measureCrash = (

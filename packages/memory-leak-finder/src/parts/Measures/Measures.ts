@@ -95,6 +95,7 @@ export * as MeasureGcStatistics from '../MeasureGcStatistics/MeasureGcStatistics
 export * as MeasureGlobalLexicalScopeNames from '../MeasureGlobalLexicalScopeNames/MeasureGlobalLexicalScopeNames.ts'
 export * as MeasureGlobalPropertyDifference from '../MeasureGlobalPropertyDifference/MeasureGlobalPropertyDifference.ts'
 export * as MeasureGpuCanvasContextCount from '../MeasureGpuCanvasContextCount/MeasureGpuCanvasContextCount.ts'
+export * as MeasureWebgpuResourcesGrowth from '../MeasureWebgpuResourcesGrowth/MeasureWebgpuResourcesGrowth.ts'
 export * as MeasureGrowingArrays from '../MeasureGrowingArrays/MeasureGrowingArrays.ts'
 export * as MeasureGrowingArrays2 from '../MeasureGrowingArrays2/MeasureGrowingArrays2.ts'
 export * as MeasureGrowingCollectionsByOwner from '../MeasureGrowingCollectionsByOwner/MeasureGrowingCollectionsByOwner.ts'

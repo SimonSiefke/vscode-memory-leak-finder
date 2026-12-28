@@ -82,6 +82,9 @@ export const launchBrowser = async (refs: readonly ScenarioRef[], cwd: string, p
       '--disable-extensions',
       '--use-angle=swiftshader',
       '--enable-unsafe-swiftshader',
+      ...(process.env.CHROME_WEBGPU_SWIFTSHADER === '1'
+        ? ['--enable-unsafe-webgpu', '--use-vulkan=swiftshader', '--enable-features=Vulkan']
+        : []),
       ...(process.env.CHROME_NO_SANDBOX ? ['--no-sandbox'] : []),
       `http://127.0.0.1:${port}/`,
     ],
