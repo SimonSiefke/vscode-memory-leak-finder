@@ -81,6 +81,7 @@ export * as MeasureEventTargets from '../MeasureEventTargets/MeasureEventTargets
 export * as MeasureFileDescriptorCount from '../MeasureFileDescriptorCount/MeasureFileDescriptorCount.ts'
 export * as MeasureFileDescriptors from '../MeasureFileDescriptors/MeasureFileDescriptors.ts'
 export * as MeasureFileWatcherCount from '../MeasureFileWatcherCount/MeasureFileWatcherCount.ts'
+export * as MeasureHttpAgentQueueGrowth from '../MeasureHttpAgentQueueGrowth/MeasureHttpAgentQueueGrowth.ts'
 export * as MeasureFinalizationRegistryCount from '../MeasureFinalizationRegistryCount/MeasureFinalizationRegistryCount.ts'
 export * as MeasureFinalizationRegistryHoldings from '../MeasureFinalizationRegistryHoldings/MeasureFinalizationRegistryHoldings.ts'
 export * as MeasureFontFaceCount from '../MeasureFontFaceCount/MeasureFontFaceCount.ts'
