@@ -7,6 +7,7 @@ import { takeHeapSnapshot } from '../../memory-leak-finder/src/parts/HeapSnapsho
 import * as HttpAgentQueueGrowth from '../../memory-leak-finder/src/parts/MeasureHttpAgentQueueGrowth/MeasureHttpAgentQueueGrowth.ts'
 import { launchHeapSnapshotWorker } from '../../memory-leak-finder/src/parts/LaunchHeapSnapshotWorker/LaunchHeapSnapshotWorker.ts'
 import * as UncachedModuleGrowth from '../../memory-leak-finder/src/parts/MeasureUncachedModuleGrowth/MeasureUncachedModuleGrowth.ts'
+import * as WebglResourcesGrowth from '../../memory-leak-finder/src/parts/MeasureWebglResourcesGrowth/MeasureWebglResourcesGrowth.ts'
 import { getCount as countAbortListeners } from '../../memory-leak-finder/src/parts/MeasureAbortSignalListenerCount/MeasureAbortSignalListenerCount.ts'
 import { create as createScriptHandler } from '../../memory-leak-finder/src/parts/ScriptHandler/ScriptHandler.ts'
 import * as EsmModuleGrowth from '../../memory-leak-finder/src/parts/MeasureEsmModuleGrowth/MeasureEsmModuleGrowth.ts'
@@ -233,6 +234,16 @@ export const measureAbortListeners = measureListeners(countAbortListeners, async
 })
 
 listenerMeasures.set('abort-signal-listener-count', { nodeOnly: false, measure: measureAbortListeners })
+
+export const measureWebglResourcesGrowth = measureListeners(
+  WebglResourcesGrowth.start,
+  async (session, before) => {
+    const report = WebglResourcesGrowth.compare(before, await WebglResourcesGrowth.stop(session))
+    return { isLeak: WebglResourcesGrowth.isLeak(report), webglResourcesGrowth: report, summary: WebglResourcesGrowth.summary(report) }
+  },
+  WebglResourcesGrowth.prepare,
+)
+listenerMeasures.set('webgl-resources-growth', { nodeOnly: false, browserOnly: true, measure: measureWebglResourcesGrowth })
 
 export const measureFinalizationRegistryHoldings = measureListeners(FinalizationRegistryHoldings.start, async (session, before) => {
   const report = FinalizationRegistryHoldings.compare(before, await FinalizationRegistryHoldings.stop(session))
