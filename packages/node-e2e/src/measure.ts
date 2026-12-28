@@ -7,6 +7,7 @@ import { takeHeapSnapshot } from '../../memory-leak-finder/src/parts/HeapSnapsho
 import { launchHeapSnapshotWorker } from '../../memory-leak-finder/src/parts/LaunchHeapSnapshotWorker/LaunchHeapSnapshotWorker.ts'
 import * as UncachedModuleGrowth from '../../memory-leak-finder/src/parts/MeasureUncachedModuleGrowth/MeasureUncachedModuleGrowth.ts'
 import { getCount as countAbortListeners } from '../../memory-leak-finder/src/parts/MeasureAbortSignalListenerCount/MeasureAbortSignalListenerCount.ts'
+import * as WebgpuResourcesGrowth from '../../memory-leak-finder/src/parts/MeasureWebgpuResourcesGrowth/MeasureWebgpuResourcesGrowth.ts'
 import { create as createScriptHandler } from '../../memory-leak-finder/src/parts/ScriptHandler/ScriptHandler.ts'
 import * as EsmModuleGrowth from '../../memory-leak-finder/src/parts/MeasureEsmModuleGrowth/MeasureEsmModuleGrowth.ts'
 import * as EmitterGrowth from '../../memory-leak-finder/src/parts/MeasureEventEmitterListenerGrowth/MeasureEventEmitterListenerGrowth.ts'
@@ -134,7 +135,11 @@ const collectGarbage = async ({ evaluate, rpc }: Pick<App, 'evaluate' | 'rpc'>) 
 }
 
 const measureListeners =
-  <Baseline, Result>(start: (session: Session) => Promise<Baseline>, finish: (session: Session, before: Baseline) => Promise<Result>) =>
+  <Baseline, Result>(
+    start: (session: Session) => Promise<Baseline>,
+    finish: (session: Session, before: Baseline) => Promise<Result>,
+    prepare?: (session: Session) => Promise<void>,
+  ) =>
   (refs: readonly ScenarioRef[], options: MeasureOptions) =>
     withApp(refs, options, options.runtimeArgs, async (app) => {
       const { evaluate, rpc } = app
@@ -147,6 +152,7 @@ const measureListeners =
         await evaluate(`nodeE2E.run(${cycles}, ${settle})`)
         await collectGarbage(app)
       }
+      await prepare?.(rpc)
       await run(warmup)
       const before = await start(rpc)
       await run(runs)
@@ -156,6 +162,7 @@ const measureListeners =
     })
 
 interface ListenerMeasure {
+  readonly browserOnly?: boolean
   readonly nodeOnly: boolean
   measure(
     refs: readonly ScenarioRef[],
@@ -230,6 +237,16 @@ export const measureFinalizationRegistryHoldings = measureListeners(Finalization
 })
 
 listenerMeasures.set('finalization-registry-holdings', { nodeOnly: false, measure: measureFinalizationRegistryHoldings })
+
+export const measureWebgpuResourcesGrowth = measureListeners(
+  WebgpuResourcesGrowth.start,
+  async (session, before) => {
+    const report = WebgpuResourcesGrowth.compare(before, await WebgpuResourcesGrowth.stop(session))
+    return { isLeak: WebgpuResourcesGrowth.isLeak(report), webgpuResourcesGrowth: report, summary: WebgpuResourcesGrowth.summary(report) }
+  },
+  WebgpuResourcesGrowth.prepare,
+)
+listenerMeasures.set('webgpu-resources-growth', { nodeOnly: false, browserOnly: true, measure: measureWebgpuResourcesGrowth })
 
 // Only runs the cycles. Fails when the process doesn't survive them, for example because of a segmentation fault.
 export const measureCrash = (

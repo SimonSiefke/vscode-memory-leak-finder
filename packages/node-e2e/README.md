@@ -174,6 +174,14 @@ The JSON report lists every growing emitter and event pair. Each row includes up
 for callbacks still present. A callback registered at several sites may have been removed from some of them.
 Calls through cached methods can lack a location. The temporary registration hooks add stack capture overhead.
 
+### WebGPU resource growth
+
+```sh
+npm run e2e:node -- --measure webgpu-resources-growth --only 'control-webgpu-resources-growth/retain,control-webgpu-resources-growth/release' --check-leaks
+```
+
+Tracks live WebGPU buffers, textures and query sets by type. The hooks exclude collected wrappers and objects explicitly destroyed individually or through their device. The result counts wrappers, so it cannot confirm GPU memory usage or implicit device loss. The control needs a working WebGPU adapter. Set `CHROME_WEBGPU_SWIFTSHADER=1` to opt into software WebGPU for trusted local test pages on Linux. The browser runner starts tracking before warmup and flags an increase in any resource type.
+
 ### Memory measure
 
 `named-function-count3` only counts functions and class instances. `--measure memory` compares the JavaScript heap, external
