@@ -93,6 +93,14 @@ investigating a specific API.
 
 A growing scenario is measured a second time with a longer wait, because some timers and caches are cleaned up lazily.
 
+### Canvas backing store bytes
+
+```sh
+npm run e2e:node -- --measure canvas-backing-store-bytes --only 'control-canvas-backing-store-bytes/retain,control-canvas-backing-store-bytes/release' --check-leaks
+```
+
+Estimates the total backing size of live HTML and offscreen canvases using pixel width × height × four bytes. Resizing an existing canvas can trigger growth. Unallocated canvases, transferred surfaces and shared stores can cause overestimates. Pixel formats and GPU overhead can change the true allocation.
+
 ### Uncached CommonJS modules
 
 ```sh
