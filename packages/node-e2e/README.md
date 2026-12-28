@@ -239,6 +239,14 @@ them as charts.
 
 Some scenarios are skipped without `--node-arg=--experimental-vm-modules` and `--node-arg=--experimental-eventsource`.
 
+### Fetch body survivors
+
+```sh
+npm run e2e:node -- --measure fetch-body-survivors --only 'control-fetch-body-survivors,^long-lived-signal-matrix/fetch-cancel-body$' --check-leaks
+```
+
+Counts distinct unread bodies on live Response objects after garbage collection in Node.js or Chrome. This includes constructed responses and clones. The report also shows locked unread streams. Consumed, cancelled and null bodies are excluded. The measure cannot see a stream if its Response wrapper is gone.
+
 ### AsyncLocalStorage survivors
 
 ```sh

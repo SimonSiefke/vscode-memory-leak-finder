@@ -14,6 +14,7 @@ import * as CanvasBackingStoreBytes from '../../memory-leak-finder/src/parts/Mea
 import * as EsmModuleGrowth from '../../memory-leak-finder/src/parts/MeasureEsmModuleGrowth/MeasureEsmModuleGrowth.ts'
 import * as AnimationFrameGrowth from '../../memory-leak-finder/src/parts/MeasureAnimationFrameGrowth/MeasureAnimationFrameGrowth.ts'
 import * as EmitterGrowth from '../../memory-leak-finder/src/parts/MeasureEventEmitterListenerGrowth/MeasureEventEmitterListenerGrowth.ts'
+import * as FetchBodySurvivors from '../../memory-leak-finder/src/parts/MeasureFetchBodySurvivors/MeasureFetchBodySurvivors.ts'
 import * as FinalizationRegistryHoldings from '../../memory-leak-finder/src/parts/MeasureFinalizationRegistryHoldings/MeasureFinalizationRegistryHoldings.ts'
 import * as IndexeddbConnectionGrowth from '../../memory-leak-finder/src/parts/MeasureIndexeddbConnectionGrowth/MeasureIndexeddbConnectionGrowth.ts'
 import { compareBunSnapshots } from './compareBunSnapshots.ts'
@@ -335,6 +336,12 @@ export const measureMemory = (
       return { runtimeVersion: version, skipped, growth }
     },
   )
+
+export const measureFetchBodySurvivors = measureListeners(FetchBodySurvivors.start, async (session, before) => {
+  const report = FetchBodySurvivors.compare(before, await FetchBodySurvivors.stop(session))
+  return { isLeak: FetchBodySurvivors.isLeak(report), fetchBodySurvivors: report, summary: FetchBodySurvivors.summary(report) }
+})
+listenerMeasures.set('fetch-body-survivors', { nodeOnly: false, measure: measureFetchBodySurvivors })
 
 export const measureEsmModuleGrowth = measureListeners(EsmModuleGrowth.start, async (session, before) => {
   const report = EsmModuleGrowth.compare(before, await EsmModuleGrowth.stop(session))
