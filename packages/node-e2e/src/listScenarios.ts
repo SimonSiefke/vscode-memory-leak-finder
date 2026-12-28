@@ -11,6 +11,7 @@ const defaultRuntimes: readonly Runtime[] = ['node']
 const getBaseName = (file: string): string =>
   file
     .slice(0, -3)
+    .replace(/^browser[\\/]control-/, 'control-')
     .replace(/^(npm|browser)[\\/]/, 'npm-')
     .replace(/^bun[\\/]/, 'bun-')
 
