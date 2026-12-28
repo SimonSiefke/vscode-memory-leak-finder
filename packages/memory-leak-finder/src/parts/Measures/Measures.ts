@@ -7,6 +7,7 @@ export * as MeasureActiveIntervalCount from '../MeasureActiveIntervalCount/Measu
 export * as MeasureActiveTimeoutCount from '../MeasureActiveTimeoutCount/MeasureActiveTimeoutCount.ts'
 export * as MeasureAdoptedStyleSheetCount from '../MeasureAdoptedStyleSheetCount/MeasureAdoptedStyleSheetCount.ts'
 export * as MeasureAnimationCount from '../MeasureAnimationCount/MeasureAnimationCount.ts'
+export * as MeasureAnimationFrameGrowth from '../MeasureAnimationFrameGrowth/MeasureAnimationFrameGrowth.ts'
 export * as MeasureArrayBufferBytes from '../MeasureArrayBufferBytes/MeasureArrayBufferBytes.ts'
 export * as MeasureArrayCount from '../MeasureArrayCount/MeasureArrayCount.ts'
 export * as MeasureArrayElementCount from '../MeasureArrayElementCount/MeasureArrayElementCount.ts'
