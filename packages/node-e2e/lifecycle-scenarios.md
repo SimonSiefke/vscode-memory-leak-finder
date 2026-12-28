@@ -1,6 +1,6 @@
 # Node.js lifecycle scenarios
 
-These 100 scenarios exercise cleanup and error handling in Node.js and V8. To run all ten matrices with the
+These 300 scenarios exercise cleanup and error handling in Node.js and V8. To run all 20 matrices with the
 [crash measure](README.md#crash-measure) on Node.js 26.14.0, use
 
 ```sh
@@ -205,3 +205,324 @@ Reuse fixed module bytes. The [existing import fixture](scenarios/webassembly-in
 98. `wasm-lifecycle-matrix/wasm-grow-in-import` (Crash) Have an imported callback grow the instance's non-shared memory. After returning to Wasm, write to the new page and verify the result through a fresh view.
 99. `wasm-lifecycle-matrix/wasm-module-worker-clone` (Memory) Send a compiled module to a long-lived worker by structured clone. Instantiate it, return a scalar result and drop the clone. Check process resident memory across batches.
 100.  `wasm-lifecycle-matrix/wasm-stream-worker-exit` (Crash) Start streaming compilation in a worker. Use a zero high water mark so the second pull signals that the header was read. Block that pull, terminate the worker and await exit.
+
+## [Compression pipelines](scenarios/compression-lifecycle-matrix.ts)
+
+Each encoder runs against four different pipeline endings. [Node.js documents](https://github.com/nodejs/node/blob/main/doc/api/stream.md#streampipelinesource-transforms-destination-callback)
+that `pipeline()` can leave listeners behind. Compare listener growth across the five encoders before attributing it to a particular codec.
+
+- **Events** · Finish the compressed pipeline without closing the shared destination. Check its listeners.
+  `compression-lifecycle-matrix/gzip-reuse`,
+  `compression-lifecycle-matrix/deflate-reuse`,
+  `compression-lifecycle-matrix/raw-reuse`,
+  `compression-lifecycle-matrix/brotli-reuse`,
+  `compression-lifecycle-matrix/zstd-reuse`
+
+- **Heap** · Reject the first compressed write and wait for the pipeline to destroy the encoder.
+  `compression-lifecycle-matrix/gzip-reject`,
+  `compression-lifecycle-matrix/deflate-reject`,
+  `compression-lifecycle-matrix/raw-reject`,
+  `compression-lifecycle-matrix/brotli-reject`,
+  `compression-lifecycle-matrix/zstd-reject`
+
+- **Crash** · Abort from inside the destination’s first write callback while the encoder is active.
+  `compression-lifecycle-matrix/gzip-abort`,
+  `compression-lifecycle-matrix/deflate-abort`,
+  `compression-lifecycle-matrix/raw-abort`,
+  `compression-lifecycle-matrix/brotli-abort`,
+  `compression-lifecycle-matrix/zstd-abort`
+
+- **Abort** · Fail the input after the encoder accepts a chunk. Check the shared signal after cleanup.
+  `compression-lifecycle-matrix/gzip-source-error`,
+  `compression-lifecycle-matrix/deflate-source-error`,
+  `compression-lifecycle-matrix/raw-source-error`,
+  `compression-lifecycle-matrix/brotli-source-error`,
+  `compression-lifecycle-matrix/zstd-source-error`
+
+## [Fragmented text decoding](scenarios/decoding-lifecycle-matrix.ts)
+
+Each decoder receives a character split across byte boundaries. Builds without the requested encoding skip the case.
+
+- **Memory** · Feed a shared decoder one byte at a time and flush. Check the resulting character.
+  `decoding-lifecycle-matrix/utf-8-split`,
+  `decoding-lifecycle-matrix/utf-16le-split`,
+  `decoding-lifecycle-matrix/utf-16be-split`,
+  `decoding-lifecycle-matrix/shift-jis-split`,
+  `decoding-lifecycle-matrix/gb18030-split`
+
+- **Heap** · Flush an incomplete character in fatal mode, catch the error and reuse the decoder.
+  `decoding-lifecycle-matrix/utf-8-fatal-reset`,
+  `decoding-lifecycle-matrix/utf-16le-fatal-reset`,
+  `decoding-lifecycle-matrix/utf-16be-fatal-reset`,
+  `decoding-lifecycle-matrix/shift-jis-fatal-reset`,
+  `decoding-lifecycle-matrix/gb18030-fatal-reset`
+
+- **Memory** · Close a decoder stream mid-character and check the replacement character.
+  `decoding-lifecycle-matrix/utf-8-stream-eof`,
+  `decoding-lifecycle-matrix/utf-16le-stream-eof`,
+  `decoding-lifecycle-matrix/utf-16be-stream-eof`,
+  `decoding-lifecycle-matrix/shift-jis-stream-eof`,
+  `decoding-lifecycle-matrix/gb18030-stream-eof`
+
+- **Context** · Abort the writer while the decoder holds a partial character. Await reader rejection.
+  `decoding-lifecycle-matrix/utf-8-stream-abort`,
+  `decoding-lifecycle-matrix/utf-16le-stream-abort`,
+  `decoding-lifecycle-matrix/utf-16be-stream-abort`,
+  `decoding-lifecycle-matrix/shift-jis-stream-abort`,
+  `decoding-lifecycle-matrix/gb18030-stream-abort`
+
+## [Fetch response decoding](scenarios/fetch-body-lifecycle-matrix.ts)
+
+A local HTTP server returns the same 64 KiB payload. The stacked response uses gzip followed by Brotli. The identity response provides a baseline.
+
+- **Memory** · Cancel one cloned response branch while reading the other and verify the decoded length.
+  `fetch-body-lifecycle-matrix/identity-cancel-clone`,
+  `fetch-body-lifecycle-matrix/gzip-cancel-clone`,
+  `fetch-body-lifecycle-matrix/deflate-cancel-clone`,
+  `fetch-body-lifecycle-matrix/brotli-cancel-clone`,
+  `fetch-body-lifecycle-matrix/stacked-cancel-clone`
+
+- **Context** · Pause a response after headers, abort a pending body read and wait for server-side closure.
+  `fetch-body-lifecycle-matrix/identity-abort-read`,
+  `fetch-body-lifecycle-matrix/gzip-abort-read`,
+  `fetch-body-lifecycle-matrix/deflate-abort-read`,
+  `fetch-body-lifecycle-matrix/brotli-abort-read`,
+  `fetch-body-lifecycle-matrix/stacked-abort-read`
+
+- **Heap** · Close the connection before the advertised length arrives and await the body error.
+  `fetch-body-lifecycle-matrix/identity-short-body`,
+  `fetch-body-lifecycle-matrix/gzip-short-body`,
+  `fetch-body-lifecycle-matrix/deflate-short-body`,
+  `fetch-body-lifecycle-matrix/brotli-short-body`,
+  `fetch-body-lifecycle-matrix/stacked-short-body`
+
+- **Abort** · Pipe the decoded body to a rejecting Web Stream and check the shared signal after cancellation.
+  `fetch-body-lifecycle-matrix/identity-reject-write`,
+  `fetch-body-lifecycle-matrix/gzip-reject-write`,
+  `fetch-body-lifecycle-matrix/deflate-reject-write`,
+  `fetch-body-lifecycle-matrix/brotli-reject-write`,
+  `fetch-body-lifecycle-matrix/stacked-reject-write`
+
+## [HTTP/2 stream cancellation](scenarios/multiplex-lifecycle-matrix.ts)
+
+Each session carries two requests. Interrupt one during headers, response data, an upload, trailer negotiation or backpressure. The other must deliver both halves of its body.
+
+- **Events** · Reset the client stream with CANCEL. Finish the sibling and check the shared session’s listeners.
+  `multiplex-lifecycle-matrix/headers-reset`,
+  `multiplex-lifecycle-matrix/body-reset`,
+  `multiplex-lifecycle-matrix/upload-reset`,
+  `multiplex-lifecycle-matrix/trailers-reset`,
+  `multiplex-lifecycle-matrix/backpressure-reset`
+
+- **Abort** · Reset on the server while a sibling is active. Check abort listeners after both streams close.
+  `multiplex-lifecycle-matrix/headers-remote-reset`,
+  `multiplex-lifecycle-matrix/body-remote-reset`,
+  `multiplex-lifecycle-matrix/upload-remote-reset`,
+  `multiplex-lifecycle-matrix/trailers-remote-reset`,
+  `multiplex-lifecycle-matrix/backpressure-remote-reset`
+
+- **Heap** · Abort just the target request and verify a sibling still receives its full response.
+  `multiplex-lifecycle-matrix/headers-signal`,
+  `multiplex-lifecycle-matrix/body-signal`,
+  `multiplex-lifecycle-matrix/upload-signal`,
+  `multiplex-lifecycle-matrix/trailers-signal`,
+  `multiplex-lifecycle-matrix/backpressure-signal`
+
+- **Crash** · Destroy the target with an error and finish its sibling on the same connection.
+  `multiplex-lifecycle-matrix/headers-destroy`,
+  `multiplex-lifecycle-matrix/body-destroy`,
+  `multiplex-lifecycle-matrix/upload-destroy`,
+  `multiplex-lifecycle-matrix/trailers-destroy`,
+  `multiplex-lifecycle-matrix/backpressure-destroy`
+
+## [Inspector object groups](scenarios/inspector-handles-lifecycle-matrix.ts)
+
+Keep an inspector session connected across cycles. Each cycle creates a fresh remote object, inspects it and releases its group.
+
+- **Heap** · Enumerate own and internal properties, then release the whole object group.
+  `inspector-handles-lifecycle-matrix/map-properties`,
+  `inspector-handles-lifecycle-matrix/closure-properties`,
+  `inspector-handles-lifecycle-matrix/typed-array-properties`,
+  `inspector-handles-lifecycle-matrix/proxy-properties`,
+  `inspector-handles-lifecycle-matrix/generator-properties`
+
+- **Memory** · Keep a derived object handle, release its parent, verify the child and release the group.
+  `inspector-handles-lifecycle-matrix/map-child`,
+  `inspector-handles-lifecycle-matrix/closure-child`,
+  `inspector-handles-lifecycle-matrix/typed-array-child`,
+  `inspector-handles-lifecycle-matrix/proxy-child`,
+  `inspector-handles-lifecycle-matrix/generator-child`
+
+- **Context** · Return a promise capturing the object, await it through the inspector and release its group.
+  `inspector-handles-lifecycle-matrix/map-await`,
+  `inspector-handles-lifecycle-matrix/closure-await`,
+  `inspector-handles-lifecycle-matrix/typed-array-await`,
+  `inspector-handles-lifecycle-matrix/proxy-await`,
+  `inspector-handles-lifecycle-matrix/generator-await`
+
+- **Heap** · Throw the object from a remote function and release the exception and receiver together.
+  `inspector-handles-lifecycle-matrix/map-exception`,
+  `inspector-handles-lifecycle-matrix/closure-exception`,
+  `inspector-handles-lifecycle-matrix/typed-array-exception`,
+  `inspector-handles-lifecycle-matrix/proxy-exception`,
+  `inspector-handles-lifecycle-matrix/generator-exception`
+
+## [Ownership transfers](scenarios/transfer-lifecycle-matrix.ts)
+
+After each transfer, verify the buffer contents, exchange a port message, read and close the file, cancel the reader or finish the writer.
+
+- **Heap** · Transfer twice through `structuredClone`, use the final owner and release it.
+  `transfer-lifecycle-matrix/buffer-twice`,
+  `transfer-lifecycle-matrix/port-twice`,
+  `transfer-lifecycle-matrix/file-twice`,
+  `transfer-lifecycle-matrix/readable-twice`,
+  `transfer-lifecycle-matrix/writable-twice`
+
+- **Memory** · Transfer into a port’s queue and move the receiving port before reading the message.
+  `transfer-lifecycle-matrix/buffer-queued`,
+  `transfer-lifecycle-matrix/port-queued`,
+  `transfer-lifecycle-matrix/file-queued`,
+  `transfer-lifecycle-matrix/readable-queued`,
+  `transfer-lifecycle-matrix/writable-queued`
+
+- **Crash** · Reject a duplicate transfer list entry, then transfer once and verify the resource still works.
+  `transfer-lifecycle-matrix/buffer-duplicate`,
+  `transfer-lifecycle-matrix/port-duplicate`,
+  `transfer-lifecycle-matrix/file-duplicate`,
+  `transfer-lifecycle-matrix/readable-duplicate`,
+  `transfer-lifecycle-matrix/writable-duplicate`
+
+- **Heap** · Send to a persistent worker, transfer back and check the returned resource.
+  `transfer-lifecycle-matrix/buffer-round-trip`,
+  `transfer-lifecycle-matrix/port-round-trip`,
+  `transfer-lifecycle-matrix/file-round-trip`,
+  `transfer-lifecycle-matrix/readable-round-trip`,
+  `transfer-lifecycle-matrix/writable-round-trip`
+
+## [Shared terminal input](scenarios/readline-input-lifecycle-matrix.ts)
+
+Exercise a terminal with an in-memory input. Read one line through a question, a prompt, an async iterator, an event iterator or a history listener.
+
+- **Heap** · End the input after the line is consumed and wait for the interface to close.
+  `readline-input-lifecycle-matrix/question-eof`,
+  `readline-input-lifecycle-matrix/prompt-eof`,
+  `readline-input-lifecycle-matrix/iterator-eof`,
+  `readline-input-lifecycle-matrix/line-events-eof`,
+  `readline-input-lifecycle-matrix/history-eof`
+
+- **Events** · Dispose the interface after the line and reuse the input on the next cycle.
+  `readline-input-lifecycle-matrix/question-dispose`,
+  `readline-input-lifecycle-matrix/prompt-dispose`,
+  `readline-input-lifecycle-matrix/iterator-dispose`,
+  `readline-input-lifecycle-matrix/line-events-dispose`,
+  `readline-input-lifecycle-matrix/history-dispose`
+
+- **Events** · Abort the interface controller after the first line and check the shared input’s listeners.
+  `readline-input-lifecycle-matrix/question-abort`,
+  `readline-input-lifecycle-matrix/prompt-abort`,
+  `readline-input-lifecycle-matrix/iterator-abort`,
+  `readline-input-lifecycle-matrix/line-events-abort`,
+  `readline-input-lifecycle-matrix/history-abort`
+
+- **Heap** · Send terminal EOF after the first line and check whether the interface survives.
+  `readline-input-lifecycle-matrix/question-control-d`,
+  `readline-input-lifecycle-matrix/prompt-control-d`,
+  `readline-input-lifecycle-matrix/iterator-control-d`,
+  `readline-input-lifecycle-matrix/line-events-control-d`,
+  `readline-input-lifecycle-matrix/history-control-d`
+
+## [Cancellation across dependent signals](scenarios/cancel-tree-lifecycle-matrix.ts)
+
+Compose a persistent signal and per-cycle signals with `AbortSignal.any()`. Each operation starts before cancellation and must settle before the cycle ends.
+
+- **Heap** · Abort one root shared by two branches. Check that the operation settles once with the original reason.
+  `cancel-tree-lifecycle-matrix/once-diamond`,
+  `cancel-tree-lifecycle-matrix/iterator-diamond`,
+  `cancel-tree-lifecycle-matrix/interval-diamond`,
+  `cancel-tree-lifecycle-matrix/pipeline-diamond`,
+  `cancel-tree-lifecycle-matrix/web-pipe-diamond`
+
+- **Context** · Abort a second input during dispatch on the first. Verify the combined signal keeps the first reason.
+  `cancel-tree-lifecycle-matrix/once-dispatch`,
+  `cancel-tree-lifecycle-matrix/iterator-dispatch`,
+  `cancel-tree-lifecycle-matrix/interval-dispatch`,
+  `cancel-tree-lifecycle-matrix/pipeline-dispatch`,
+  `cancel-tree-lifecycle-matrix/web-pipe-dispatch`
+
+- **Abort** · Cancel one input and wait for cleanup before aborting the other. Check the persistent signal.
+  `cancel-tree-lifecycle-matrix/once-follow-up`,
+  `cancel-tree-lifecycle-matrix/iterator-follow-up`,
+  `cancel-tree-lifecycle-matrix/interval-follow-up`,
+  `cancel-tree-lifecycle-matrix/pipeline-follow-up`,
+  `cancel-tree-lifecycle-matrix/web-pipe-follow-up`
+
+- **Heap** · Cancel three pending consumers with a single root. Check for retained operations.
+  `cancel-tree-lifecycle-matrix/once-fanout`,
+  `cancel-tree-lifecycle-matrix/iterator-fanout`,
+  `cancel-tree-lifecycle-matrix/interval-fanout`,
+  `cancel-tree-lifecycle-matrix/pipeline-fanout`,
+  `cancel-tree-lifecycle-matrix/web-pipe-fanout`
+
+## [Concurrent Readable operators](scenarios/concurrent-lifecycle-matrix.ts)
+
+Start three callbacks and hold their promises until all three are in flight. Check that the source closes and every callback finishes.
+
+- **Context** · Complete three pending callbacks in reverse order and drain the results.
+  `concurrent-lifecycle-matrix/map-reverse`,
+  `concurrent-lifecycle-matrix/filter-reverse`,
+  `concurrent-lifecycle-matrix/flat-map-reverse`,
+  `concurrent-lifecycle-matrix/for-each-reverse`,
+  `concurrent-lifecycle-matrix/some-reverse`
+
+- **Abort** · Reject the third callback before the first two finish. Check cleanup on the shared signal.
+  `concurrent-lifecycle-matrix/map-late-error`,
+  `concurrent-lifecycle-matrix/filter-late-error`,
+  `concurrent-lifecycle-matrix/flat-map-late-error`,
+  `concurrent-lifecycle-matrix/for-each-late-error`,
+  `concurrent-lifecycle-matrix/some-late-error`
+
+- **Heap** · Fail the source with operations still in flight, then release their promises.
+  `concurrent-lifecycle-matrix/map-source-error`,
+  `concurrent-lifecycle-matrix/filter-source-error`,
+  `concurrent-lifecycle-matrix/flat-map-source-error`,
+  `concurrent-lifecycle-matrix/for-each-source-error`,
+  `concurrent-lifecycle-matrix/some-source-error`
+
+- **Crash** · Abort from the first callback while two more callbacks are suspended. Settle all work.
+  `concurrent-lifecycle-matrix/map-abort-first`,
+  `concurrent-lifecycle-matrix/filter-abort-first`,
+  `concurrent-lifecycle-matrix/flat-map-abort-first`,
+  `concurrent-lifecycle-matrix/for-each-abort-first`,
+  `concurrent-lifecycle-matrix/some-abort-first`
+
+## [VM callbacks registered with a host](scenarios/realm-lifecycle-matrix.ts)
+
+Install a guest function in an emitter, an event target, a diagnostics channel, a finalization registry or a timer. The host removes the registration in `finally`.
+
+- **Heap** · Call a guest callback and remove its registration after a normal return.
+  `realm-lifecycle-matrix/emitter-return`,
+  `realm-lifecycle-matrix/target-return`,
+  `realm-lifecycle-matrix/diagnostics-return`,
+  `realm-lifecycle-matrix/registry-return`,
+  `realm-lifecycle-matrix/timer-return`
+
+- **Heap** · Unwind a guest exception after registration and check for retained guest closures.
+  `realm-lifecycle-matrix/emitter-throw`,
+  `realm-lifecycle-matrix/target-throw`,
+  `realm-lifecycle-matrix/diagnostics-throw`,
+  `realm-lifecycle-matrix/registry-throw`,
+  `realm-lifecycle-matrix/timer-throw`
+
+- **Context** · Reject after a guest microtask and remove the callback from the host.
+  `realm-lifecycle-matrix/emitter-reject`,
+  `realm-lifecycle-matrix/target-reject`,
+  `realm-lifecycle-matrix/diagnostics-reject`,
+  `realm-lifecycle-matrix/registry-reject`,
+  `realm-lifecycle-matrix/timer-reject`
+
+- **Crash** · Interrupt guest code after it has registered a callback. Clean up from the host and reuse it.
+  `realm-lifecycle-matrix/emitter-timeout`,
+  `realm-lifecycle-matrix/target-timeout`,
+  `realm-lifecycle-matrix/diagnostics-timeout`,
+  `realm-lifecycle-matrix/registry-timeout`,
+  `realm-lifecycle-matrix/timer-timeout`
