@@ -12,6 +12,7 @@ import { create as createScriptHandler } from '../../memory-leak-finder/src/part
 import * as EsmModuleGrowth from '../../memory-leak-finder/src/parts/MeasureEsmModuleGrowth/MeasureEsmModuleGrowth.ts'
 import * as EmitterGrowth from '../../memory-leak-finder/src/parts/MeasureEventEmitterListenerGrowth/MeasureEventEmitterListenerGrowth.ts'
 import * as FinalizationRegistryHoldings from '../../memory-leak-finder/src/parts/MeasureFinalizationRegistryHoldings/MeasureFinalizationRegistryHoldings.ts'
+import * as IndexeddbConnectionGrowth from '../../memory-leak-finder/src/parts/MeasureIndexeddbConnectionGrowth/MeasureIndexeddbConnectionGrowth.ts'
 import { compareBunSnapshots } from './compareBunSnapshots.ts'
 import { compareOpenFiles } from './compareOpenFiles.ts'
 import type { StoreSurvivors } from './asyncLocalStorageSurvivors.ts'
@@ -135,7 +136,11 @@ const collectGarbage = async ({ evaluate, rpc }: Pick<App, 'evaluate' | 'rpc'>) 
 }
 
 const measureListeners =
-  <Baseline, Result>(start: (session: Session) => Promise<Baseline>, finish: (session: Session, before: Baseline) => Promise<Result>) =>
+  <Baseline, Result>(
+    start: (session: Session) => Promise<Baseline>,
+    finish: (session: Session, before: Baseline) => Promise<Result>,
+    prepare?: (session: Session) => Promise<void>,
+  ) =>
   (refs: readonly ScenarioRef[], options: MeasureOptions) =>
     withApp(refs, options, options.runtimeArgs, async (app) => {
       const { evaluate, rpc } = app
@@ -148,6 +153,7 @@ const measureListeners =
         await evaluate(`nodeE2E.run(${cycles}, ${settle})`)
         await collectGarbage(app)
       }
+      await prepare?.(rpc)
       await run(warmup)
       const before = await start(rpc)
       await run(runs)
@@ -157,6 +163,7 @@ const measureListeners =
     })
 
 interface ListenerMeasure {
+  readonly browserOnly?: boolean
   readonly nodeOnly: boolean
   measure(
     refs: readonly ScenarioRef[],
@@ -309,3 +316,17 @@ export const measureEmitterListeners = measureListeners(EmitterGrowth.start, asy
 })
 
 listenerMeasures.set('event-emitter-listener-growth', { nodeOnly: true, measure: measureEmitterListeners })
+
+export const measureIndexeddbConnectionGrowth = measureListeners(
+  IndexeddbConnectionGrowth.start,
+  async (session, before) => {
+    const report = IndexeddbConnectionGrowth.compare(before, await IndexeddbConnectionGrowth.stop(session))
+    return {
+      isLeak: IndexeddbConnectionGrowth.isLeak(report),
+      indexeddbConnectionGrowth: report,
+      summary: IndexeddbConnectionGrowth.summary(report),
+    }
+  },
+  IndexeddbConnectionGrowth.prepare,
+)
+listenerMeasures.set('indexeddb-connection-growth', { nodeOnly: false, browserOnly: true, measure: measureIndexeddbConnectionGrowth })

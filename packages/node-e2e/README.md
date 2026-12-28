@@ -131,6 +131,14 @@ The Node runner rechecks increases in exclusively retained bytes after a longer 
 The estimate depends on V8's internal weak cell layout and reported self sizes. It excludes storage absent from
 the snapshot. The positive control retains an array per cycle, while the paired scenario unregisters each value.
 
+### IndexedDB connection growth
+
+```sh
+npm run e2e:node -- --measure indexeddb-connection-growth --only 'control-indexeddb-connection-growth/retain,control-indexeddb-connection-growth/release' --check-leaks
+```
+
+Tracks successful IndexedDB opens. Normal close calls, abnormal close events and collected wrappers remove connections from the count. The browser runner installs hooks before warmup. Connections opened before tracking or through cached methods are outside the count.
+
 ### Crash measure
 
 `--measure crash` only runs the cycles, without heap snapshots, and fails when the process doesn't survive them:
