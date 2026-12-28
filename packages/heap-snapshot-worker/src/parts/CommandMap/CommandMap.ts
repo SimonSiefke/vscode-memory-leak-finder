@@ -28,6 +28,7 @@ import { compareStrings2 } from '../CompareStrings2/CompareStrings2.ts'
 import * as GetArraysByClosureLocationFromHeapSnapshotCommand from '../GetArraysByClosureLocationFromHeapSnapshotCommand/GetArraysByClosureLocationFromHeapSnapshotCommand.ts'
 import * as GetCollectionOwners from '../GetCollectionOwners/GetCollectionOwners.ts'
 import { readEsmModuleGrowth } from '../GetEsmModuleGrowth/GetEsmModuleGrowth.ts'
+import { readPromiseReactionGrowth } from '../GetPromiseReactionGrowth/GetPromiseReactionGrowth.ts'
 import * as GetDomTimerCountFromHeapSnapshot from '../GetDomTimerCountFromHeapSnapshot/GetDomTimerCountFromHeapSnapshot.ts'
 import { readFinalizationRegistryHoldings } from '../GetFinalizationRegistryHoldings/GetFinalizationRegistryHoldings.ts'
 import * as GetLargestArraysFromHeapSnapshot from '../GetLargestArraysFromHeapSnapshot/GetLargestArraysFromHeapSnapshot.ts'
@@ -86,6 +87,7 @@ export const commandMap = {
     GetArraysByClosureLocationFromHeapSnapshotCommand.getArraysByClosureLocationFromHeapSnapshotCommand,
   'HeapSnapshot.getCollectionOwners': GetCollectionOwners.getCollectionOwners,
   'HeapSnapshot.getEsmModuleGrowth': readEsmModuleGrowth,
+  'HeapSnapshot.getPromiseReactionGrowth': readPromiseReactionGrowth,
   'HeapSnapshot.getLargestArraysFromHeapSnapshot': GetLargestArraysFromHeapSnapshot.getLargestArraysFromHeapSnapshot,
   'HeapSnapshot.getFinalizationRegistryHoldings': readFinalizationRegistryHoldings,
   'HeapSnapshot.getObjectsWithProperties': GetObjectsWithProperties.getObjectsWithProperties,
