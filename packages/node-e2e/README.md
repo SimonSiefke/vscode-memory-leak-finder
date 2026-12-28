@@ -132,6 +132,14 @@ snapshots. Works in Node.js and Chrome. Any increase that reproduces with a long
 The count is a total, so a listener removed from one signal can offset a new listener on another.
 Use `--only control-abort-signal-listener` to check the measure with one new listener per cycle.
 
+### Promise reactions
+
+```sh
+npm run e2e:node -- --measure promise-reaction-growth --only 'control-promise-reaction-growth,^async-matrix/promise-race-never$' --check-leaks
+```
+
+Compares attached promise reactions in two V8 heap snapshots. The report includes the number of source promises and the longest reaction list. Repeated races against a shared promise that never settles can grow this list even when the winners are collected. Growth in the total triggers the check. The collector depends on V8’s internal snapshot layout.
+
 ### FinalizationRegistry holdings
 
 ```sh
