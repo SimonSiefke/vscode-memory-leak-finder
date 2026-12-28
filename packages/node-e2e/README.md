@@ -145,6 +145,14 @@ that close the object that is calling them, workers that are terminated during n
 `--only '^worker-termination-matrix'`. Combine it with a build that uses `--enable-asan` to also find invalid memory accesses that
 don't crash right away.
 
+### HTTP agent request queues
+
+```sh
+npm run e2e:node -- --measure http-agent-queue-growth --only '^pending-operations-matrix/http-agent-max-sockets-destroy$' --check-leaks
+```
+
+Compares requests waiting for sockets across live Node.js HTTP agents, including HTTPS subclasses. The report shows the number of busy agents and queues, the longest queue and how many waiting requests were already destroyed. A larger total triggers the check. Intentional backpressure can also cause growth. Agent keys are omitted because they may contain TLS credentials.
+
 ### ES module growth
 
 ```sh

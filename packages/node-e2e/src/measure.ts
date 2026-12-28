@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { DevtoolsProtocolRuntime } from '../../memory-leak-finder/src/parts/DevtoolsProtocol/DevtoolsProtocol.ts'
 import { takeHeapSnapshot } from '../../memory-leak-finder/src/parts/HeapSnapshot/HeapSnapshot.ts'
+import * as HttpAgentQueueGrowth from '../../memory-leak-finder/src/parts/MeasureHttpAgentQueueGrowth/MeasureHttpAgentQueueGrowth.ts'
 import { launchHeapSnapshotWorker } from '../../memory-leak-finder/src/parts/LaunchHeapSnapshotWorker/LaunchHeapSnapshotWorker.ts'
 import * as UncachedModuleGrowth from '../../memory-leak-finder/src/parts/MeasureUncachedModuleGrowth/MeasureUncachedModuleGrowth.ts'
 import { getCount as countAbortListeners } from '../../memory-leak-finder/src/parts/MeasureAbortSignalListenerCount/MeasureAbortSignalListenerCount.ts'
@@ -210,6 +211,12 @@ export const measureUncachedModuleGrowth = measureListeners(UncachedModuleGrowth
 })
 
 listenerMeasures.set('uncached-module-growth', { nodeOnly: true, measure: measureUncachedModuleGrowth })
+
+export const measureHttpAgentQueueGrowth = measureListeners(HttpAgentQueueGrowth.start, async (session, before) => {
+  const report = HttpAgentQueueGrowth.compare(before, await HttpAgentQueueGrowth.stop(session))
+  return { isLeak: HttpAgentQueueGrowth.isLeak(report), httpAgentQueueGrowth: report, summary: HttpAgentQueueGrowth.summary(report) }
+})
+listenerMeasures.set('http-agent-queue-growth', { nodeOnly: true, measure: measureHttpAgentQueueGrowth })
 
 export const measureAbortListeners = measureListeners(countAbortListeners, async (session, before) => {
   const after = await countAbortListeners(session)
