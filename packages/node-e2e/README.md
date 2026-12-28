@@ -159,6 +159,14 @@ The report counts instances separately and groups them by URL without credential
 Inline data URLs share the label `data:`. Unreadable URLs appear as `(unresolved)`. Growth in the total triggers
 a delayed recheck. Loading new code can be intentional. The measure depends on Node and V8 snapshot internals.
 
+### WebGL resource growth
+
+```sh
+npm run e2e:node -- --measure webgl-resources-growth --only 'control-webgl-resources-growth/retain,control-webgl-resources-growth/release' --check-leaks
+```
+
+Tracks live WebGL and WebGL2 objects by resource type through core create and delete calls. Explicit deletion, garbage collection and observed context loss remove entries. Extension-specific factories and calls through cached methods can bypass the hooks. The result counts wrappers and does not estimate GPU memory. The browser runner starts tracking before warmup and flags an increase in any resource type.
+
 ### EventEmitter listeners
 
 ```sh

@@ -6,6 +6,7 @@ import { DevtoolsProtocolRuntime } from '../../memory-leak-finder/src/parts/Devt
 import { takeHeapSnapshot } from '../../memory-leak-finder/src/parts/HeapSnapshot/HeapSnapshot.ts'
 import { launchHeapSnapshotWorker } from '../../memory-leak-finder/src/parts/LaunchHeapSnapshotWorker/LaunchHeapSnapshotWorker.ts'
 import * as UncachedModuleGrowth from '../../memory-leak-finder/src/parts/MeasureUncachedModuleGrowth/MeasureUncachedModuleGrowth.ts'
+import * as WebglResourcesGrowth from '../../memory-leak-finder/src/parts/MeasureWebglResourcesGrowth/MeasureWebglResourcesGrowth.ts'
 import { getCount as countAbortListeners } from '../../memory-leak-finder/src/parts/MeasureAbortSignalListenerCount/MeasureAbortSignalListenerCount.ts'
 import { create as createScriptHandler } from '../../memory-leak-finder/src/parts/ScriptHandler/ScriptHandler.ts'
 import * as EsmModuleGrowth from '../../memory-leak-finder/src/parts/MeasureEsmModuleGrowth/MeasureEsmModuleGrowth.ts'
@@ -134,7 +135,11 @@ const collectGarbage = async ({ evaluate, rpc }: Pick<App, 'evaluate' | 'rpc'>) 
 }
 
 const measureListeners =
-  <Baseline, Result>(start: (session: Session) => Promise<Baseline>, finish: (session: Session, before: Baseline) => Promise<Result>) =>
+  <Baseline, Result>(
+    start: (session: Session) => Promise<Baseline>,
+    finish: (session: Session, before: Baseline) => Promise<Result>,
+    prepare?: (session: Session) => Promise<void>,
+  ) =>
   (refs: readonly ScenarioRef[], options: MeasureOptions) =>
     withApp(refs, options, options.runtimeArgs, async (app) => {
       const { evaluate, rpc } = app
@@ -147,6 +152,7 @@ const measureListeners =
         await evaluate(`nodeE2E.run(${cycles}, ${settle})`)
         await collectGarbage(app)
       }
+      await prepare?.(rpc)
       await run(warmup)
       const before = await start(rpc)
       await run(runs)
@@ -156,6 +162,7 @@ const measureListeners =
     })
 
 interface ListenerMeasure {
+  readonly browserOnly?: boolean
   readonly nodeOnly: boolean
   measure(
     refs: readonly ScenarioRef[],
@@ -219,6 +226,16 @@ export const measureAbortListeners = measureListeners(countAbortListeners, async
 })
 
 listenerMeasures.set('abort-signal-listener-count', { nodeOnly: false, measure: measureAbortListeners })
+
+export const measureWebglResourcesGrowth = measureListeners(
+  WebglResourcesGrowth.start,
+  async (session, before) => {
+    const report = WebglResourcesGrowth.compare(before, await WebglResourcesGrowth.stop(session))
+    return { isLeak: WebglResourcesGrowth.isLeak(report), webglResourcesGrowth: report, summary: WebglResourcesGrowth.summary(report) }
+  },
+  WebglResourcesGrowth.prepare,
+)
+listenerMeasures.set('webgl-resources-growth', { nodeOnly: false, browserOnly: true, measure: measureWebglResourcesGrowth })
 
 export const measureFinalizationRegistryHoldings = measureListeners(FinalizationRegistryHoldings.start, async (session, before) => {
   const report = FinalizationRegistryHoldings.compare(before, await FinalizationRegistryHoldings.stop(session))
