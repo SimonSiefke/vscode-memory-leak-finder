@@ -105,6 +105,14 @@ includes parents created by `createRequire` outside the cache. Growth in the tot
 The JSON report lists growing filenames and up to five example parents per file. A reference from another
 owner, such as a plugin's own map, is outside this measure.
 
+### Animation frame growth
+
+```sh
+npm run e2e:node -- --measure animation-frame-growth --only 'control-animation-frame-growth/retain,control-animation-frame-growth/release' --check-leaks
+```
+
+Counts pending requestAnimationFrame callbacks. A callback leaves the count before it runs, and cancellation removes it too. A loop that reschedules itself leaves one pending callback. The browser runner installs hooks before warmup to distinguish stable loops from accumulating loops. Cached scheduling methods can bypass the hooks.
+
 ### Abort signal listeners
 
 ```sh

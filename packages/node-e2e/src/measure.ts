@@ -11,6 +11,7 @@ import * as WebglResourcesGrowth from '../../memory-leak-finder/src/parts/Measur
 import { getCount as countAbortListeners } from '../../memory-leak-finder/src/parts/MeasureAbortSignalListenerCount/MeasureAbortSignalListenerCount.ts'
 import { create as createScriptHandler } from '../../memory-leak-finder/src/parts/ScriptHandler/ScriptHandler.ts'
 import * as EsmModuleGrowth from '../../memory-leak-finder/src/parts/MeasureEsmModuleGrowth/MeasureEsmModuleGrowth.ts'
+import * as AnimationFrameGrowth from '../../memory-leak-finder/src/parts/MeasureAnimationFrameGrowth/MeasureAnimationFrameGrowth.ts'
 import * as EmitterGrowth from '../../memory-leak-finder/src/parts/MeasureEventEmitterListenerGrowth/MeasureEventEmitterListenerGrowth.ts'
 import * as FinalizationRegistryHoldings from '../../memory-leak-finder/src/parts/MeasureFinalizationRegistryHoldings/MeasureFinalizationRegistryHoldings.ts'
 import * as IndexeddbConnectionGrowth from '../../memory-leak-finder/src/parts/MeasureIndexeddbConnectionGrowth/MeasureIndexeddbConnectionGrowth.ts'
@@ -290,6 +291,16 @@ export const measureAsyncLocalStorageSurvivors = measureListeners(
 )
 
 listenerMeasures.set('async-local-storage-survivors', { nodeOnly: true, measure: measureAsyncLocalStorageSurvivors })
+
+export const measureAnimationFrameGrowth = measureListeners(
+  AnimationFrameGrowth.start,
+  async (session, before) => {
+    const report = AnimationFrameGrowth.compare(before, await AnimationFrameGrowth.stop(session))
+    return { isLeak: AnimationFrameGrowth.isLeak(report), animationFrameGrowth: report, summary: AnimationFrameGrowth.summary(report) }
+  },
+  AnimationFrameGrowth.prepare,
+)
+listenerMeasures.set('animation-frame-growth', { nodeOnly: false, browserOnly: true, measure: measureAnimationFrameGrowth })
 
 // Measures the scenarios one after another in one process. Finds what heap snapshots don't show: native memory, strings, plain
 // objects, and objects in V8 caches that are cleared by taking a snapshot.
