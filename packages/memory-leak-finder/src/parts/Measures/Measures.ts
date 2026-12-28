@@ -25,6 +25,7 @@ export * as MeasureProcessTreeCpuCounters from '../MeasureProcessTreeCpuCounters
 export * as MeasureBufferCount from '../MeasureBufferCount/MeasureBufferCount.ts'
 export * as MeasureCallgrind from '../MeasureCallgrind/MeasureCallgrind.ts'
 export * as MeasureCanvasCount from '../MeasureCanvasCount/MeasureCanvasCount.ts'
+export * as MeasureCanvasBackingStoreBytes from '../MeasureCanvasBackingStoreBytes/MeasureCanvasBackingStoreBytes.ts'
 export * as MeasureCanvasRenderingContext2dCount from '../MeasureCanvasRenderingContext2dCount/MeasureCanvasRenderingContext2dCount.ts'
 export * as MeasureChromiumMemoryDump from '../MeasureChromiumMemoryDump/MeasureChromiumMemoryDump.ts'
 export * as MeasureClassCount from '../MeasureClassCount/MeasureClassCount.ts'

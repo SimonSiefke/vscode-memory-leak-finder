@@ -8,6 +8,7 @@ import { launchHeapSnapshotWorker } from '../../memory-leak-finder/src/parts/Lau
 import * as UncachedModuleGrowth from '../../memory-leak-finder/src/parts/MeasureUncachedModuleGrowth/MeasureUncachedModuleGrowth.ts'
 import { getCount as countAbortListeners } from '../../memory-leak-finder/src/parts/MeasureAbortSignalListenerCount/MeasureAbortSignalListenerCount.ts'
 import { create as createScriptHandler } from '../../memory-leak-finder/src/parts/ScriptHandler/ScriptHandler.ts'
+import * as CanvasBackingStoreBytes from '../../memory-leak-finder/src/parts/MeasureCanvasBackingStoreBytes/MeasureCanvasBackingStoreBytes.ts'
 import * as EsmModuleGrowth from '../../memory-leak-finder/src/parts/MeasureEsmModuleGrowth/MeasureEsmModuleGrowth.ts'
 import * as EmitterGrowth from '../../memory-leak-finder/src/parts/MeasureEventEmitterListenerGrowth/MeasureEventEmitterListenerGrowth.ts'
 import * as FinalizationRegistryHoldings from '../../memory-leak-finder/src/parts/MeasureFinalizationRegistryHoldings/MeasureFinalizationRegistryHoldings.ts'
@@ -156,6 +157,7 @@ const measureListeners =
     })
 
 interface ListenerMeasure {
+  readonly browserOnly?: boolean
   readonly nodeOnly: boolean
   measure(
     refs: readonly ScenarioRef[],
@@ -247,6 +249,16 @@ export const measureCrash = (
       return { runtimeVersion: version, skipped }
     },
   )
+
+export const measureCanvasBackingStoreBytes = measureListeners(CanvasBackingStoreBytes.start, async (session, before) => {
+  const report = CanvasBackingStoreBytes.compare(before, await CanvasBackingStoreBytes.stop(session))
+  return {
+    isLeak: CanvasBackingStoreBytes.isLeak(report),
+    canvasBackingStoreBytes: report,
+    summary: CanvasBackingStoreBytes.summary(report),
+  }
+})
+listenerMeasures.set('canvas-backing-store-bytes', { nodeOnly: false, browserOnly: true, measure: measureCanvasBackingStoreBytes })
 
 export const measureAsyncLocalStorageSurvivors = measureListeners(
   (session) => DevtoolsProtocolRuntime.evaluate(session, { expression: 'nodeE2E.trackStores()', returnByValue: true }),
