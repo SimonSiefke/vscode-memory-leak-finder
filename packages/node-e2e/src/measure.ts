@@ -9,6 +9,7 @@ import * as UncachedModuleGrowth from '../../memory-leak-finder/src/parts/Measur
 import { getCount as countAbortListeners } from '../../memory-leak-finder/src/parts/MeasureAbortSignalListenerCount/MeasureAbortSignalListenerCount.ts'
 import { create as createScriptHandler } from '../../memory-leak-finder/src/parts/ScriptHandler/ScriptHandler.ts'
 import * as EsmModuleGrowth from '../../memory-leak-finder/src/parts/MeasureEsmModuleGrowth/MeasureEsmModuleGrowth.ts'
+import * as AnimationFrameGrowth from '../../memory-leak-finder/src/parts/MeasureAnimationFrameGrowth/MeasureAnimationFrameGrowth.ts'
 import * as EmitterGrowth from '../../memory-leak-finder/src/parts/MeasureEventEmitterListenerGrowth/MeasureEventEmitterListenerGrowth.ts'
 import * as FinalizationRegistryHoldings from '../../memory-leak-finder/src/parts/MeasureFinalizationRegistryHoldings/MeasureFinalizationRegistryHoldings.ts'
 import { compareBunSnapshots } from './compareBunSnapshots.ts'
@@ -134,7 +135,11 @@ const collectGarbage = async ({ evaluate, rpc }: Pick<App, 'evaluate' | 'rpc'>) 
 }
 
 const measureListeners =
-  <Baseline, Result>(start: (session: Session) => Promise<Baseline>, finish: (session: Session, before: Baseline) => Promise<Result>) =>
+  <Baseline, Result>(
+    start: (session: Session) => Promise<Baseline>,
+    finish: (session: Session, before: Baseline) => Promise<Result>,
+    prepare?: (session: Session) => Promise<void>,
+  ) =>
   (refs: readonly ScenarioRef[], options: MeasureOptions) =>
     withApp(refs, options, options.runtimeArgs, async (app) => {
       const { evaluate, rpc } = app
@@ -147,6 +152,7 @@ const measureListeners =
         await evaluate(`nodeE2E.run(${cycles}, ${settle})`)
         await collectGarbage(app)
       }
+      await prepare?.(rpc)
       await run(warmup)
       const before = await start(rpc)
       await run(runs)
@@ -156,6 +162,7 @@ const measureListeners =
     })
 
 interface ListenerMeasure {
+  readonly browserOnly?: boolean
   readonly nodeOnly: boolean
   measure(
     refs: readonly ScenarioRef[],
@@ -265,6 +272,16 @@ export const measureAsyncLocalStorageSurvivors = measureListeners(
 )
 
 listenerMeasures.set('async-local-storage-survivors', { nodeOnly: true, measure: measureAsyncLocalStorageSurvivors })
+
+export const measureAnimationFrameGrowth = measureListeners(
+  AnimationFrameGrowth.start,
+  async (session, before) => {
+    const report = AnimationFrameGrowth.compare(before, await AnimationFrameGrowth.stop(session))
+    return { isLeak: AnimationFrameGrowth.isLeak(report), animationFrameGrowth: report, summary: AnimationFrameGrowth.summary(report) }
+  },
+  AnimationFrameGrowth.prepare,
+)
+listenerMeasures.set('animation-frame-growth', { nodeOnly: false, browserOnly: true, measure: measureAnimationFrameGrowth })
 
 // Measures the scenarios one after another in one process. Finds what heap snapshots don't show: native memory, strings, plain
 // objects, and objects in V8 caches that are cleared by taking a snapshot.
