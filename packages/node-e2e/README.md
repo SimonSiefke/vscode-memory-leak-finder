@@ -9,7 +9,7 @@ npm run e2e:node -- --only http2-matrix/plain-timeout-stream-client-session-dest
 
 These tests don't start VS Code and don't run in CI. Run them when needed, for example against a new Node.js version.
 
-The [lifecycle scenarios](lifecycle-scenarios.md) exercise resource cleanup and crash recovery across ten Node.js API groups.
+The [lifecycle scenarios](lifecycle-scenarios.md) exercise resource cleanup and crash recovery across 20 Node.js API groups.
 The guide lists each scenario and the measure to use for it.
 
 ## Measure another Node.js version
@@ -93,6 +93,14 @@ investigating a specific API.
 
 A growing scenario is measured a second time with a longer wait, because some timers and caches are cleaned up lazily.
 
+### Canvas backing store bytes
+
+```sh
+npm run e2e:node -- --measure canvas-backing-store-bytes --only 'control-canvas-backing-store-bytes/retain,control-canvas-backing-store-bytes/release' --check-leaks
+```
+
+Estimates the total backing size of live HTML and offscreen canvases using pixel width × height × four bytes. Resizing an existing canvas can trigger growth. Unallocated canvases, transferred surfaces and shared stores can cause overestimates. Pixel formats and GPU overhead can change the true allocation.
+
 ### Uncached CommonJS modules
 
 ```sh
@@ -104,6 +112,14 @@ measure counts distinct loaded children whose cache entry is missing or points t
 includes parents created by `createRequire` outside the cache. Growth in the total triggers a delayed recheck.
 The JSON report lists growing filenames and up to five example parents per file. A reference from another
 owner, such as a plugin's own map, is outside this measure.
+
+### Animation frame growth
+
+```sh
+npm run e2e:node -- --measure animation-frame-growth --only 'control-animation-frame-growth/retain,control-animation-frame-growth/release' --check-leaks
+```
+
+Counts pending requestAnimationFrame callbacks. A callback leaves the count before it runs, and cancellation removes it too. A loop that reschedules itself leaves one pending callback. The browser runner installs hooks before warmup to distinguish stable loops from accumulating loops. Cached scheduling methods can bypass the hooks.
 
 ### Abort signal listeners
 
@@ -139,6 +155,14 @@ The Node runner rechecks increases in exclusively retained bytes after a longer 
 The estimate depends on V8's internal weak cell layout and reported self sizes. It excludes storage absent from
 the snapshot. The positive control retains an array per cycle, while the paired scenario unregisters each value.
 
+### IndexedDB connection growth
+
+```sh
+npm run e2e:node -- --measure indexeddb-connection-growth --only 'control-indexeddb-connection-growth/retain,control-indexeddb-connection-growth/release' --check-leaks
+```
+
+Tracks successful IndexedDB opens. Normal close calls, abnormal close events and collected wrappers remove connections from the count. The browser runner installs hooks before warmup. Connections opened before tracking or through cached methods are outside the count.
+
 ### Crash measure
 
 `--measure crash` only runs the cycles, without heap snapshots, and fails when the process doesn't survive them:
@@ -152,6 +176,14 @@ that close the object that is calling them, workers that are terminated during n
 `--node-arg=--experimental-vm-modules`. Exceptions are fine, a segmentation fault or a failed native assertion is not. Other scenarios can be used as well, for example
 `--only '^worker-termination-matrix'`. Combine it with a build that uses `--enable-asan` to also find invalid memory accesses that
 don't crash right away.
+
+### HTTP agent request queues
+
+```sh
+npm run e2e:node -- --measure http-agent-queue-growth --only '^pending-operations-matrix/http-agent-max-sockets-destroy$' --check-leaks
+```
+
+Compares requests waiting for sockets across live Node.js HTTP agents, including HTTPS subclasses. The report shows the number of busy agents and queues, the longest queue and how many waiting requests were already destroyed. A larger total triggers the check. Intentional backpressure can also cause growth. Agent keys are omitted because they may contain TLS credentials.
 
 ### ES module growth
 
@@ -167,6 +199,14 @@ The report counts instances separately and groups them by URL without credential
 Inline data URLs share the label `data:`. Unreadable URLs appear as `(unresolved)`. Growth in the total triggers
 a delayed recheck. Loading new code can be intentional. The measure depends on Node and V8 snapshot internals.
 
+### WebGL resource growth
+
+```sh
+npm run e2e:node -- --measure webgl-resources-growth --only 'control-webgl-resources-growth/retain,control-webgl-resources-growth/release' --check-leaks
+```
+
+Tracks live WebGL and WebGL2 objects by resource type through core create and delete calls. Explicit deletion, garbage collection and observed context loss remove entries. Extension-specific factories and calls through cached methods can bypass the hooks. The result counts wrappers and does not estimate GPU memory. The browser runner starts tracking before warmup and flags an increase in any resource type.
+
 ### EventEmitter listeners
 
 ```sh
@@ -181,6 +221,14 @@ to see one callback registered repeatedly on a single emitter.
 The JSON report lists every growing emitter and event pair. Each row includes up to ten observed registration sites
 for callbacks still present. A callback registered at several sites may have been removed from some of them.
 Calls through cached methods can lack a location. The temporary registration hooks add stack capture overhead.
+
+### WebGPU resource growth
+
+```sh
+npm run e2e:node -- --measure webgpu-resources-growth --only 'control-webgpu-resources-growth/retain,control-webgpu-resources-growth/release' --check-leaks
+```
+
+Tracks live WebGPU buffers, textures and query sets by type. The hooks exclude collected wrappers and objects explicitly destroyed individually or through their device. The result counts wrappers, so it cannot confirm GPU memory usage or implicit device loss. The control needs a working WebGPU adapter. Set `CHROME_WEBGPU_SWIFTSHADER=1` to opt into software WebGPU for trusted local test pages on Linux. The browser runner starts tracking before warmup and flags an increase in any resource type.
 
 ### Memory measure
 
@@ -206,6 +254,14 @@ Results are written to `.vscode-memory-leak-finder-results/<runtime>/<measure>`.
 them as charts.
 
 Some scenarios are skipped without `--node-arg=--experimental-vm-modules` and `--node-arg=--experimental-eventsource`.
+
+### Fetch body survivors
+
+```sh
+npm run e2e:node -- --measure fetch-body-survivors --only 'control-fetch-body-survivors,^long-lived-signal-matrix/fetch-cancel-body$' --check-leaks
+```
+
+Counts distinct unread bodies on live Response objects after garbage collection in Node.js or Chrome. This includes constructed responses and clones. The report also shows locked unread streams. Consumed, cancelled and null bodies are excluded. The measure cannot see a stream if its Response wrapper is gone.
 
 ### AsyncLocalStorage survivors
 

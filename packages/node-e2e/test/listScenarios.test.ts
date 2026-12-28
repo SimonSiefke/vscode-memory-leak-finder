@@ -28,8 +28,8 @@ test('npm scenarios run in Node.js only', () => {
 
 test('the lifecycle guide lists each runnable Node.js scenario in its matrices once', async () => {
   const guide = await readFile(new URL('../lifecycle-scenarios.md', import.meta.url), 'utf8')
-  const documented = Array.from(guide.matchAll(/^\d+\.\s+`([^`]+)`/gm), (match) => match[1])
+  const documented = Array.from(guide.matchAll(/`([\w-]+-lifecycle-matrix\/[\w-]+)`/g), (match) => match[1])
   const actual = refs.filter((ref) => ref.runtimes.includes('node') && ref.name.includes('-lifecycle-matrix/')).map((ref) => ref.name)
-  assert.equal(documented.length, 100)
+  assert.equal(documented.length, 300)
   assert.deepEqual(documented.toSorted(), actual.toSorted())
 })

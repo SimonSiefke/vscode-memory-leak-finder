@@ -5,13 +5,20 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { DevtoolsProtocolRuntime } from '../../memory-leak-finder/src/parts/DevtoolsProtocol/DevtoolsProtocol.ts'
 import * as PromiseReactionGrowth from '../../memory-leak-finder/src/parts/MeasurePromiseReactionGrowth/MeasurePromiseReactionGrowth.ts'
 import { takeHeapSnapshot } from '../../memory-leak-finder/src/parts/HeapSnapshot/HeapSnapshot.ts'
+import * as HttpAgentQueueGrowth from '../../memory-leak-finder/src/parts/MeasureHttpAgentQueueGrowth/MeasureHttpAgentQueueGrowth.ts'
 import { launchHeapSnapshotWorker } from '../../memory-leak-finder/src/parts/LaunchHeapSnapshotWorker/LaunchHeapSnapshotWorker.ts'
 import * as UncachedModuleGrowth from '../../memory-leak-finder/src/parts/MeasureUncachedModuleGrowth/MeasureUncachedModuleGrowth.ts'
+import * as WebglResourcesGrowth from '../../memory-leak-finder/src/parts/MeasureWebglResourcesGrowth/MeasureWebglResourcesGrowth.ts'
 import { getCount as countAbortListeners } from '../../memory-leak-finder/src/parts/MeasureAbortSignalListenerCount/MeasureAbortSignalListenerCount.ts'
+import * as WebgpuResourcesGrowth from '../../memory-leak-finder/src/parts/MeasureWebgpuResourcesGrowth/MeasureWebgpuResourcesGrowth.ts'
 import { create as createScriptHandler } from '../../memory-leak-finder/src/parts/ScriptHandler/ScriptHandler.ts'
+import * as CanvasBackingStoreBytes from '../../memory-leak-finder/src/parts/MeasureCanvasBackingStoreBytes/MeasureCanvasBackingStoreBytes.ts'
 import * as EsmModuleGrowth from '../../memory-leak-finder/src/parts/MeasureEsmModuleGrowth/MeasureEsmModuleGrowth.ts'
+import * as AnimationFrameGrowth from '../../memory-leak-finder/src/parts/MeasureAnimationFrameGrowth/MeasureAnimationFrameGrowth.ts'
 import * as EmitterGrowth from '../../memory-leak-finder/src/parts/MeasureEventEmitterListenerGrowth/MeasureEventEmitterListenerGrowth.ts'
+import * as FetchBodySurvivors from '../../memory-leak-finder/src/parts/MeasureFetchBodySurvivors/MeasureFetchBodySurvivors.ts'
 import * as FinalizationRegistryHoldings from '../../memory-leak-finder/src/parts/MeasureFinalizationRegistryHoldings/MeasureFinalizationRegistryHoldings.ts'
+import * as IndexeddbConnectionGrowth from '../../memory-leak-finder/src/parts/MeasureIndexeddbConnectionGrowth/MeasureIndexeddbConnectionGrowth.ts'
 import { compareBunSnapshots } from './compareBunSnapshots.ts'
 import { compareOpenFiles } from './compareOpenFiles.ts'
 import type { StoreSurvivors } from './asyncLocalStorageSurvivors.ts'
@@ -135,7 +142,11 @@ const collectGarbage = async ({ evaluate, rpc }: Pick<App, 'evaluate' | 'rpc'>) 
 }
 
 const measureListeners =
-  <Baseline, Result>(start: (session: Session) => Promise<Baseline>, finish: (session: Session, before: Baseline) => Promise<Result>) =>
+  <Baseline, Result>(
+    start: (session: Session) => Promise<Baseline>,
+    finish: (session: Session, before: Baseline) => Promise<Result>,
+    prepare?: (session: Session) => Promise<void>,
+  ) =>
   (refs: readonly ScenarioRef[], options: MeasureOptions) =>
     withApp(refs, options, options.runtimeArgs, async (app) => {
       const { evaluate, rpc } = app
@@ -148,6 +159,7 @@ const measureListeners =
         await evaluate(`nodeE2E.run(${cycles}, ${settle})`)
         await collectGarbage(app)
       }
+      await prepare?.(rpc)
       await run(warmup)
       const before = await start(rpc)
       await run(runs)
@@ -157,6 +169,7 @@ const measureListeners =
     })
 
 interface ListenerMeasure {
+  readonly browserOnly?: boolean
   readonly nodeOnly: boolean
   measure(
     refs: readonly ScenarioRef[],
@@ -218,6 +231,12 @@ export const measureUncachedModuleGrowth = measureListeners(UncachedModuleGrowth
 
 listenerMeasures.set('uncached-module-growth', { nodeOnly: true, measure: measureUncachedModuleGrowth })
 
+export const measureHttpAgentQueueGrowth = measureListeners(HttpAgentQueueGrowth.start, async (session, before) => {
+  const report = HttpAgentQueueGrowth.compare(before, await HttpAgentQueueGrowth.stop(session))
+  return { isLeak: HttpAgentQueueGrowth.isLeak(report), httpAgentQueueGrowth: report, summary: HttpAgentQueueGrowth.summary(report) }
+})
+listenerMeasures.set('http-agent-queue-growth', { nodeOnly: true, measure: measureHttpAgentQueueGrowth })
+
 export const measureAbortListeners = measureListeners(countAbortListeners, async (session, before) => {
   const after = await countAbortListeners(session)
   const delta = after - before
@@ -226,6 +245,16 @@ export const measureAbortListeners = measureListeners(countAbortListeners, async
 })
 
 listenerMeasures.set('abort-signal-listener-count', { nodeOnly: false, measure: measureAbortListeners })
+
+export const measureWebglResourcesGrowth = measureListeners(
+  WebglResourcesGrowth.start,
+  async (session, before) => {
+    const report = WebglResourcesGrowth.compare(before, await WebglResourcesGrowth.stop(session))
+    return { isLeak: WebglResourcesGrowth.isLeak(report), webglResourcesGrowth: report, summary: WebglResourcesGrowth.summary(report) }
+  },
+  WebglResourcesGrowth.prepare,
+)
+listenerMeasures.set('webgl-resources-growth', { nodeOnly: false, browserOnly: true, measure: measureWebglResourcesGrowth })
 
 export const measureFinalizationRegistryHoldings = measureListeners(FinalizationRegistryHoldings.start, async (session, before) => {
   const report = FinalizationRegistryHoldings.compare(before, await FinalizationRegistryHoldings.stop(session))
@@ -237,6 +266,16 @@ export const measureFinalizationRegistryHoldings = measureListeners(Finalization
 })
 
 listenerMeasures.set('finalization-registry-holdings', { nodeOnly: false, measure: measureFinalizationRegistryHoldings })
+
+export const measureWebgpuResourcesGrowth = measureListeners(
+  WebgpuResourcesGrowth.start,
+  async (session, before) => {
+    const report = WebgpuResourcesGrowth.compare(before, await WebgpuResourcesGrowth.stop(session))
+    return { isLeak: WebgpuResourcesGrowth.isLeak(report), webgpuResourcesGrowth: report, summary: WebgpuResourcesGrowth.summary(report) }
+  },
+  WebgpuResourcesGrowth.prepare,
+)
+listenerMeasures.set('webgpu-resources-growth', { nodeOnly: false, browserOnly: true, measure: measureWebgpuResourcesGrowth })
 
 // Only runs the cycles. Fails when the process doesn't survive them, for example because of a segmentation fault.
 export const measureCrash = (
@@ -255,6 +294,16 @@ export const measureCrash = (
     },
   )
 
+export const measureCanvasBackingStoreBytes = measureListeners(CanvasBackingStoreBytes.start, async (session, before) => {
+  const report = CanvasBackingStoreBytes.compare(before, await CanvasBackingStoreBytes.stop(session))
+  return {
+    isLeak: CanvasBackingStoreBytes.isLeak(report),
+    canvasBackingStoreBytes: report,
+    summary: CanvasBackingStoreBytes.summary(report),
+  }
+})
+listenerMeasures.set('canvas-backing-store-bytes', { nodeOnly: false, browserOnly: true, measure: measureCanvasBackingStoreBytes })
+
 export const measureAsyncLocalStorageSurvivors = measureListeners(
   (session) => DevtoolsProtocolRuntime.evaluate(session, { expression: 'nodeE2E.trackStores()', returnByValue: true }),
   async (session) => {
@@ -272,6 +321,16 @@ export const measureAsyncLocalStorageSurvivors = measureListeners(
 )
 
 listenerMeasures.set('async-local-storage-survivors', { nodeOnly: true, measure: measureAsyncLocalStorageSurvivors })
+
+export const measureAnimationFrameGrowth = measureListeners(
+  AnimationFrameGrowth.start,
+  async (session, before) => {
+    const report = AnimationFrameGrowth.compare(before, await AnimationFrameGrowth.stop(session))
+    return { isLeak: AnimationFrameGrowth.isLeak(report), animationFrameGrowth: report, summary: AnimationFrameGrowth.summary(report) }
+  },
+  AnimationFrameGrowth.prepare,
+)
+listenerMeasures.set('animation-frame-growth', { nodeOnly: false, browserOnly: true, measure: measureAnimationFrameGrowth })
 
 // Measures the scenarios one after another in one process. Finds what heap snapshots don't show: native memory, strings, plain
 // objects, and objects in V8 caches that are cleared by taking a snapshot.
@@ -296,6 +355,12 @@ export const measureMemory = (
     },
   )
 
+export const measureFetchBodySurvivors = measureListeners(FetchBodySurvivors.start, async (session, before) => {
+  const report = FetchBodySurvivors.compare(before, await FetchBodySurvivors.stop(session))
+  return { isLeak: FetchBodySurvivors.isLeak(report), fetchBodySurvivors: report, summary: FetchBodySurvivors.summary(report) }
+})
+listenerMeasures.set('fetch-body-survivors', { nodeOnly: false, measure: measureFetchBodySurvivors })
+
 export const measureEsmModuleGrowth = measureListeners(EsmModuleGrowth.start, async (session, before) => {
   const report = EsmModuleGrowth.compare(before, await EsmModuleGrowth.stop(session))
   return { isLeak: EsmModuleGrowth.isLeak(report), esmModuleGrowth: report, summary: EsmModuleGrowth.summary(report) }
@@ -309,3 +374,17 @@ export const measureEmitterListeners = measureListeners(EmitterGrowth.start, asy
 })
 
 listenerMeasures.set('event-emitter-listener-growth', { nodeOnly: true, measure: measureEmitterListeners })
+
+export const measureIndexeddbConnectionGrowth = measureListeners(
+  IndexeddbConnectionGrowth.start,
+  async (session, before) => {
+    const report = IndexeddbConnectionGrowth.compare(before, await IndexeddbConnectionGrowth.stop(session))
+    return {
+      isLeak: IndexeddbConnectionGrowth.isLeak(report),
+      indexeddbConnectionGrowth: report,
+      summary: IndexeddbConnectionGrowth.summary(report),
+    }
+  },
+  IndexeddbConnectionGrowth.prepare,
+)
+listenerMeasures.set('indexeddb-connection-growth', { nodeOnly: false, browserOnly: true, measure: measureIndexeddbConnectionGrowth })
