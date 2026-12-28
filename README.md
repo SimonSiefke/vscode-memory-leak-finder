@@ -49,6 +49,17 @@ npm run e2e:bun -- --only '^bun-serve-matrix'
 
 See [Node.js and Bun e2e documentation](packages/node-e2e/README.md). These scenarios run on demand and are not part of CI.
 
+## Linux kernel memory scenarios
+
+Run 100 local workloads covering files, directories, watchers, child processes, sockets and HTTP. The default run checks behavior and descriptor cleanup. Choose a memory measure to collect kernel data.
+
+```sh
+npm run e2e:linux-kernel
+npm run e2e:linux-kernel -- --only '^watch/' --measure linux-allocinfo
+```
+
+See the [Linux kernel scenario guide](packages/linux-kernel-e2e/README.md) for kernel requirements, kmemleak and cgroup measurements.
+
 ## Edit telemetry snapshots
 
 See [edit telemetry snapshot coverage](packages/docs/site/scenarios/edit-telemetry-document-snapshots.md)
