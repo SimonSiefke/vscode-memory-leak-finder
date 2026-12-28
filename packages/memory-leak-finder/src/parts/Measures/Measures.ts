@@ -14,6 +14,7 @@ export * as MeasureArrayElementCount from '../MeasureArrayElementCount/MeasureAr
 export * as MeasureAttachedDomNodeCount from '../MeasureAttachedDomNodeCount/MeasureAttachedDomNodeCount.ts'
 export * as MeasureAudioContextCount from '../MeasureAudioContextCount/MeasureAudioContextCount.ts'
 export * as MeasureBlobCount from '../MeasureBlobCount/MeasureBlobCount.ts'
+export * as MeasureFetchBodySurvivors from '../MeasureFetchBodySurvivors/MeasureFetchBodySurvivors.ts'
 export * as MeasureBooleanCount from '../MeasureBooleanCount/MeasureBooleanCount.ts'
 export * as MeasureBroadcastChannelCount from '../MeasureBroadcastChannelCount/MeasureBroadcastChannelCount.ts'
 export * as MeasureBrowserPerformanceCounters from '../MeasureBrowserPerformanceCounters/MeasureBrowserPerformanceCounters.ts'
