@@ -181,6 +181,52 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Failed to scroll up in notebook`)
       }
     },
+    // Leaves the editor of the focused cell, so that the keys below move between cells.
+    async leaveCellEditor() {
+      try {
+        await page.keyboard.press('Escape')
+        const focusedInput = page.locator('.notebook-editor .cell-list-container .monaco-editor.focused')
+        await expect(focusedInput).toHaveCount(0)
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to leave the notebook cell editor`)
+      }
+    },
+    // The list ignores the wheel events of scrollDown, so this uses the keys for the last and first cell.
+    async scrollFirstCellOutOfView() {
+      try {
+        await page.waitForIdle()
+        await page.keyboard.press('Control+End')
+        const firstRow = page.locator('.notebook-editor .cell-list-container .monaco-list-row[data-index="0"]')
+        await expect(firstRow).toHaveCount(0)
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to scroll the first notebook cell out of view`)
+      }
+    },
+    async scrollFirstCellIntoView() {
+      try {
+        await page.keyboard.press('Control+Home')
+        const editor = page.locator('.notebook-editor .cell-list-container .monaco-list-row[data-index="0"] .monaco-editor')
+        await expect(editor).toBeVisible()
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to scroll the first notebook cell into view`)
+      }
+    },
+    async focusCell(index = 0) {
+      try {
+        const editor = page.locator(`.notebook-editor .cell-list-container .monaco-list-row[data-index="${index}"] .monaco-editor`)
+        await expect(editor).toBeVisible()
+        const line = editor.locator('.view-line').first()
+        await expect(line).toBeVisible()
+        await line.click()
+        await expect(editor.locator(':is(.native-edit-context, .inputarea)').first()).toBeFocused()
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to focus notebook cell ${index}`)
+      }
+    },
     async focusReplInput() {
       try {
         const input = page.locator('.interactive-editor .input-cell-container :is(.native-edit-context, .inputarea)')
@@ -202,6 +248,17 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         await page.waitForIdle()
       } catch (error) {
         throw new VError(error, `Failed to verify notebook cell ${index} execution state ${state}`)
+      }
+    },
+    async shouldHaveCellText({ index, text }: { index: number; text: string }) {
+      try {
+        const line = page.locator('.notebook-editor .code-cell-row').nth(index).locator('.view-line').first()
+        await expect(line).toBeVisible()
+        // the editor renders spaces as non-breaking spaces
+        await expect(line).toHaveText(text.replaceAll(' ', '\u00a0'))
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to verify that notebook cell ${index} has text "${text}"`)
       }
     },
     async shouldHaveKernel(expectedKernel: string) {
@@ -317,6 +374,53 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         await page.waitForIdle()
       } catch (error) {
         throw new VError(error, `Failed to stop notebook cell execution at index ${index}`)
+      }
+    },
+    async editMarkdownCell() {
+      try {
+        const cell = page.locator('.notebook-editor .markdown-cell-row').first()
+        await expect(cell).toBeVisible()
+        const indicator = cell.locator('.cell-focus-indicator-left')
+        await indicator.click()
+        await page.waitForIdle()
+        await page.keyboard.press('Enter')
+        const editor = cell.locator('.monaco-editor')
+        await expect(editor).toBeVisible()
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to edit markdown cell`)
+      }
+    },
+    async shouldHaveLineNumbers(enabled: boolean) {
+      try {
+        const lineNumbers = page.locator('.notebook-editor .cell .line-numbers').first()
+        if (enabled) {
+          await expect(lineNumbers).toBeVisible()
+        } else {
+          await expect(lineNumbers).toBeHidden()
+        }
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to verify notebook line numbers`)
+      }
+    },
+    async shouldHaveVariable(name: string) {
+      try {
+        const row = page.locator('.debug-pane .monaco-list-row .name', { hasText: `${name}:` })
+        // the first time, extensions are activated before the view is shown
+        await expect(row).toBeVisible({ timeout: 20_000 })
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to verify notebook variable ${name}`)
+      }
+    },
+    async shouldHaveNoVariables() {
+      try {
+        const rows = page.locator('.debug-pane .monaco-list-row .name')
+        await expect(rows).toHaveCount(0)
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to verify that the notebook variables view is hidden`)
       }
     },
   }

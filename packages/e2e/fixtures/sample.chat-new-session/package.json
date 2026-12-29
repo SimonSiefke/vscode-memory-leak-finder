@@ -1,0 +1,31 @@
+{
+  "name": "chat-new-session",
+  "displayName": "Chat New Session",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "chatSessions": [
+      {
+        "type": "sample-agent",
+        "name": "sample-agent",
+        "displayName": "Sample Agent",
+        "description": "A chat session type with an option for new sessions",
+        "when": "chatNewSession.ready",
+        "canDelegate": true,
+        "welcomeTitle": "Sample Agent",
+        "welcomeMessage": "This chat session has an option for new sessions."
+      }
+    ]
+  },
+  "enabledApiProposals": [
+    "chatParticipantAdditions",
+    "chatSessionsProvider"
+  ]
+}

@@ -387,6 +387,8 @@ export const launchVsCode = async ({
           proxyTestFolderName,
           enableExtensions,
         )),
+        // Recently opened folders are stored in the home directory by default, and the Agents window lists them.
+        ...(agentMock ? [`--shared-data-dir=${join(userDataDir, 'shared-data')}`] : []),
       ],
       inspectExtensions,
       inspectExtensionsPort,

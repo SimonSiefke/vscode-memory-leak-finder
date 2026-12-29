@@ -1,0 +1,28 @@
+{
+  "name": "speech-provider",
+  "displayName": "Speech Provider Sample",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished",
+    "onSpeech"
+  ],
+  "contributes": {
+    "speechProviders": [
+      {
+        "name": "speech-provider-sample",
+        "description": "Starts a speech session but never recognizes a word"
+      }
+    ],
+    "configurationDefaults": {
+      "dictation.enabled": false
+    }
+  },
+  "enabledApiProposals": [
+    "speech"
+  ]
+}

@@ -328,6 +328,40 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
       }
     },
 
+    async shouldHaveServerErrorInEditor() {
+      try {
+        await page.waitForIdle()
+        // text selectors match the whole text node, which starts with a space after the icon
+        const button = page.locator('.codelens-decoration [role="button"]', { hasText: ' Error' })
+        await expect(button).toBeVisible({ timeout: 20_000 })
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to verify that the MCP server in the editor has an error`)
+      }
+    },
+
+    async startServerFromEditor() {
+      try {
+        await page.waitForIdle()
+        // the code lens is called "Start" when the server is stopped and "Restart" when it has failed
+        const start = page.locator('.codelens-decoration [role="button"]', { hasText: ' Start' })
+        const restart = page.locator('.codelens-decoration [role="button"]', { hasText: 'Restart' })
+        for (let i = 0; i < 100; i++) {
+          for (const button of [start, restart]) {
+            if (await button.isVisible()) {
+              await button.click()
+              await page.waitForIdle()
+              return
+            }
+          }
+          await new Promise((resolve) => setTimeout(resolve, 100))
+        }
+        throw new Error(`Start code lens not found`)
+      } catch (error) {
+        throw new VError(error, `Failed to start MCP server from the editor`)
+      }
+    },
+
     async selectCommand(text: string, stayVisible = false) {
       try {
         const quickPick = page.locator('.quick-input-widget')

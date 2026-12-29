@@ -15,6 +15,17 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
   const getQuickPick = () => QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError })
 
   return {
+    async goToNextConflict(expectedText: string) {
+      try {
+        await expect(getEditor()).toBeVisible()
+        await getQuickPick().executeCommand('Merge Editor: Go to Next Unhandled Conflict')
+        await expect(getEditor().locator('.code-view.input').first().locator('.view-lines')).toHaveText(toTextPattern(expectedText))
+        await expect(getEditor().locator('.code-view.input').first().locator('.accept-conflict-group')).toHaveCount(1)
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to go to the next conflict in the merge editor`)
+      }
+    },
     async acceptAllIncoming() {
       try {
         await expect(getEditor()).toBeVisible()

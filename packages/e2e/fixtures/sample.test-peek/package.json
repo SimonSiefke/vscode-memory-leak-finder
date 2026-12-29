@@ -1,0 +1,21 @@
+{
+  "name": "test-peek",
+  "displayName": "Test Peek",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "test-peek.run",
+        "title": "Test Peek: Run Failing Test"
+      }
+    ]
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ]
+}

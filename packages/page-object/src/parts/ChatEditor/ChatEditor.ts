@@ -1223,6 +1223,23 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Failed to find latest response code block with language ${language}`)
       }
     },
+    async toggleParticipantHover(name: string) {
+      try {
+        const username = page.locator('.interactive-response .username', { hasText: name })
+        await expect(username).toBeVisible({ timeout: 30_000 })
+        await username.focus()
+        await expect(username).toBeFocused()
+        await page.keyboard.press('Enter')
+        const hover = page.locator('.monaco-hover .chat-agent-hover')
+        await expect(hover).toBeVisible()
+        await page.waitForIdle()
+        await page.keyboard.press('Escape')
+        await expect(hover).toBeHidden()
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to toggle hover of chat participant ${name}`)
+      }
+    },
     async waitForLatestExchange(message: string) {
       try {
         const chatView = page.locator('.interactive-session')

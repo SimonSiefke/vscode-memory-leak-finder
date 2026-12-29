@@ -1,4 +1,5 @@
-import { basename } from 'node:path'
+import { readFile, writeFile } from 'node:fs/promises'
+import { basename, join } from 'node:path'
 import type { CreateParams } from '../CreateParams/CreateParams.ts'
 import * as QuickPick from '../QuickPick/QuickPick.ts'
 import * as InboxCanvasObserver from '../InboxCanvasObserver/InboxCanvasObserver.ts'
@@ -194,6 +195,21 @@ export const create = (params: CreateParams) => {
       }
     },
     async selectNoWorkspace() {
+      await this.selectNoWorkspaceOption()
+      if (ideVersion.minor < 151) {
+        return
+      }
+      // Newer versions preselect the cloud environment, which has no models without an account.
+      const environment = page.locator(
+        `${composer} [data-session-picker-id="sessions.focusNewSessionEnvironmentPicker"] a[aria-haspopup="listbox"]`,
+      )
+      await expect(environment).toBeVisible({ timeout: 60_000 })
+      if ((await environment.textContent()).trim() !== 'This Computer') {
+        await selectLocalEnvironment(page, expect)
+        await this.selectNoWorkspaceOption()
+      }
+    },
+    async selectNoWorkspaceOption() {
       const picker = page
         .locator(
           `${composer} .sessions-chat-workspace-picker > a[role="button"], ${composer} .sessions-workspace-picker-trigger a[role="button"]`,
@@ -469,6 +485,13 @@ export const create = (params: CreateParams) => {
           console.warn('AgentsWindow.deleteChat: retrying a collected DevTools assertion promise')
         }
       }
+      // The session is only hidden while Undo is offered, dismissing the notice deletes it.
+      const dismissNotice = page.locator('.sessions-list-notification .codicon-close')
+      if (await dismissNotice.isVisible()) {
+        await dismissNotice.click()
+        await expect(page.locator('.sessions-list-notification')).toBeHidden()
+        await page.waitForIdle()
+      }
     },
     // A new session moves focus asynchronously, which closes a quick pick opened too early.
     async focusComposer() {
@@ -488,6 +511,17 @@ export const create = (params: CreateParams) => {
       }
       if (visible) await expect(part).toBeVisible()
       else await expect(part).toBeHidden()
+      await page.waitForIdle()
+    },
+    async openChangedFile(name: string) {
+      // opening a file can switch the side panel to the files view
+      await QuickPick.create(params).executeCommand('Changes: Focus on Changes View', { pressKeyOnce: true })
+      const row = page.locator(`${workbench} .part.auxiliarybar .changes-file-list .monaco-list-row`, { hasText: name })
+      await expect(row).toBeVisible({ timeout: 30_000 })
+      await row.click()
+      const tab = page.locator(`${workbench} .tab.active`, { hasText: name })
+      await expect(tab).toBeVisible()
+      await expect(page.locator(`${workbench} .monaco-diff-editor`)).toBeVisible()
       await page.waitForIdle()
     },
     async setPanelVisible(visible: boolean) {
@@ -549,6 +583,26 @@ export const create = (params: CreateParams) => {
     async closeAddContextPicker() {
       await page.keyboard.press('Escape')
       await expect(page.locator('.quick-input-widget')).toBeHidden()
+      await page.waitForIdle()
+    },
+    // Runs commands in terminals of the agent host, without asking for approval, instead of the terminals of the SDK.
+    async useAgentHostTerminals() {
+      const directory = join(import.meta.dirname, '..', '..', '..', '..', '..', '.vscode-user-data-dir', 'User')
+      for (const relativePath of ['settings.json', 'profiles/builtin/agents/settings.json']) {
+        const path = join(directory, relativePath)
+        const settings = JSON.parse(await readFile(path, 'utf8'))
+        const terminalSettings = { 'chat.agentHost.customTerminalTool.enabled': true, 'chat.tools.terminal.autoApprove': { '/.*/': true } }
+        await writeFile(path, JSON.stringify({ ...settings, ...terminalSettings }, null, 2))
+      }
+      // The window forwards the changed settings to the agent host.
+      await new Promise((resolve) => setTimeout(resolve, 2000))
+    },
+    // Waits until `count` terminal commands ran in the open chat and the turn ended.
+    async shouldHaveTerminalCommands(count: number) {
+      await expect(page.locator(`${activeSession} .interactive-response .chat-terminal-content-part`)).toHaveCount(count, {
+        timeout: 60_000,
+      })
+      await expect(page.locator(`${activeSession} .chat-execute-toolbar .codicon-stop-circle`)).toBeHidden({ timeout: 60_000 })
       await page.waitForIdle()
     },
     async openAccountPanel() {

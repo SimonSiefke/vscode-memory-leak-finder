@@ -5,6 +5,25 @@ import * as WellKnownCommands from '../WellKnownCommands/WellKnownCommands.ts'
 
 export const create = ({ electronApp, expect, ideVersion, page, platform, VError }: CreateParams) => {
   return {
+    async editItemAndCancel({ name }: { name: string }) {
+      try {
+        const block = page.locator(`.setting-item-contents[aria-label="${name}"]`)
+        await expect(block).toBeVisible()
+        const row = block.locator('.setting-list-row').first()
+        await expect(row).toBeVisible()
+        await row.hover()
+        await row.locator('.codicon-settings-edit').click()
+        const editRow = block.locator('.setting-list-edit-row')
+        await expect(editRow).toBeVisible()
+        await expect(editRow.locator('.monaco-select-box')).toBeVisible()
+        await page.waitForIdle()
+        await editRow.locator('.setting-list-cancel-button').click()
+        await expect(editRow).toBeHidden()
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to edit and cancel an item of setting ${name}`)
+      }
+    },
     async addItem({ key, name, value }: { key: string; name: string; value: string }) {
       try {
         await page.waitForIdle()

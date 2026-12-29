@@ -331,6 +331,20 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
       }
       await page.waitForIdle()
     },
+    async shouldHaveQuickFix(enabled: boolean) {
+      try {
+        await page.waitForIdle()
+        const quickFix = page.locator('.terminal.xterm .xterm-decoration.quick-fix')
+        if (enabled) {
+          await expect(quickFix).toBeVisible()
+        } else {
+          await expect(quickFix).toBeHidden()
+        }
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to verify terminal quick fix`)
+      }
+    },
     async shouldHaveSuccessDecoration() {
       try {
         await page.waitForIdle()
@@ -379,6 +393,26 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         await page.waitForIdle()
       } catch (error) {
         throw new VError(error, `Failed to split terminal`)
+      }
+    },
+    async startDictation() {
+      try {
+        const quickPick = QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError })
+        await quickPick.executeCommand(WellKnownCommands.StartDictationInTerminal)
+        await expect(page.locator('.terminal .terminal-voice')).toBeVisible({ timeout: 10_000 })
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to start dictation in terminal`)
+      }
+    },
+    async stopDictation() {
+      try {
+        const quickPick = QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError })
+        await quickPick.executeCommand(WellKnownCommands.StopDictationInTerminal)
+        await expect(page.locator('.terminal .terminal-voice')).toBeHidden()
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to stop dictation in terminal`)
       }
     },
     async type(command: string) {
@@ -451,11 +485,44 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Failed to create terminal in editor area`)
       }
     },
+    async createWithProfile(profileName: string) {
+      try {
+        const quickPick = QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError })
+        // each profile has an icon in front of its name, which leaves a space at the start of the text
+        const label = ` ${profileName}`
+        await quickPick.showPicker('Create New Terminal (With Profile)', label)
+        await quickPick.select(label)
+        // VS Code does not open the panel for profiles that are contributed
+        await this.show()
+        // the process that runs the shell can be busy in the first seconds
+        await expect(page.locator('.terminal .xterm-rows')).toHaveText(/\$\s/, { timeout: 30_000 })
+      } catch (error) {
+        throw new VError(error, `Failed to create terminal with profile ${profileName}`)
+      }
+    },
+    async exitShell() {
+      try {
+        await this.execute('exit')
+        await expect(page.locator('.terminal')).toHaveCount(0, { timeout: 30_000 })
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to exit shell`)
+      }
+    },
     async shouldHaveEditorTerminalCount(count: number) {
       try {
         await expect(page.locator('.part.editor .terminal-editor .xterm')).toHaveCount(count)
       } catch (error) {
         throw new VError(error, `Expected ${count} terminal editors`)
+      }
+    },
+    async shouldUseGpuAcceleration(enabled: boolean) {
+      try {
+        const layer = page.locator('.terminal.xterm .xterm-link-layer')
+        await expect(layer).toHaveCount(enabled ? 1 : 0)
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to verify terminal gpu acceleration ${enabled}`)
       }
     },
   }

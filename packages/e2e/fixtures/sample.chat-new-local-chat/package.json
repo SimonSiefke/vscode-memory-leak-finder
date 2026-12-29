@@ -1,0 +1,48 @@
+{
+  "name": "chat-progress-task",
+  "displayName": "New Local Chat",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "contributes": {
+    "chatParticipants": [
+      {
+        "id": "chat-new-local-chat.participant",
+        "name": "answer",
+        "fullName": "Answer",
+        "description": "Makes local chat available",
+        "isDefault": true,
+        "modes": [
+          "agent",
+          "ask",
+          "edit"
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "chat-new-local-chat.run",
+        "title": "New Local Chat: Run"
+      }
+    ],
+    "languageModelChatProviders": [
+      {
+        "vendor": "copilot",
+        "displayName": "Test"
+      }
+    ]
+  },
+  "enabledApiProposals": [
+    "chatParticipantAdditions",
+    "chatParticipantPrivate",
+    "chatProvider",
+    "defaultChatParticipant",
+    "languageModelProxy"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ]
+}

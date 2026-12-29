@@ -28,5 +28,35 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Failed to open Accessibility Help`)
       }
     },
+    async openAccessibleViewForHover() {
+      try {
+        const hover = page.locator('.monaco-hover')
+        await expect(hover).toBeVisible()
+        await hover.focus()
+        await page.waitForIdle()
+        await page.keyboard.press('Alt+F2')
+        const title = getWidget().locator('.accessible-view-title')
+        await expect(title).toBeVisible()
+        await expect(title).toContainText('Accessible View')
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to open Accessible View for hover`)
+      }
+    },
+    async toggleInAccessibleView() {
+      try {
+        const title = getWidget().locator('.accessible-view-title')
+        await expect(title).toContainText('Accessible View')
+        await page.waitForIdle()
+        await page.keyboard.press('Alt+F1')
+        await expect(title).toContainText('Accessibility Help')
+        await page.waitForIdle()
+        await page.keyboard.press('Escape')
+        await expect(title).toContainText('Accessible View')
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to open and close Accessibility Help in Accessible View`)
+      }
+    },
   }
 }

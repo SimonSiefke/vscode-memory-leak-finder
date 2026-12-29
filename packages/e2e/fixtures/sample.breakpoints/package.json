@@ -1,0 +1,25 @@
+{
+  "name": "breakpoints",
+  "displayName": "Breakpoints",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "contributes": {
+    "breakpoints": [
+      {
+        "language": "javascript"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "breakpoints-sample",
+        "label": "Breakpoints Sample",
+        "languages": [
+          "javascript"
+        ]
+      }
+    ]
+  }
+}

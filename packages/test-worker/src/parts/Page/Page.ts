@@ -38,8 +38,8 @@ const createKeyboard = (rpc, utilityContext) => {
 
 const createMouse = (rpc, utilityContext) => {
   return {
-    down() {
-      return PageMouse.down(this.rpc, this.utilityContext)
+    down(options?: { button?: 'left' | 'right' }) {
+      return PageMouse.down(this.rpc, this.utilityContext, options)
     },
     mockPointerEvents() {
       return PageMouse.mockPointerEvents(this.rpc, this.utilityContext)

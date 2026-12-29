@@ -1,4 +1,4 @@
-import { cp } from 'node:fs/promises'
+import { cp, readFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import * as ContextMenu from '../ContextMenu/ContextMenu.ts'
 import * as Editor from '../Editor/Editor.ts'
@@ -47,6 +47,20 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         await page.waitForIdle()
       } catch (error) {
         throw new VError(error, `Failed to add extension`)
+      }
+    },
+    async addIfMissing({ expectedName, path }: { path: string; expectedName: string }) {
+      // an extension that was installed before the start is loaded already. Restarting the extension host
+      // is not only unnecessary then, the new extension host can also end up with a different debug port
+      const source = join(Root.root, path)
+      const installed = join(extensionsPath ?? join(Root.root, '.vscode-extensions'), basename(source))
+      const read = async (folder: string): Promise<string> => {
+        const files = await Promise.all(['package.json', 'extension.js'].map((file) => readFile(join(folder, file), 'utf8')))
+        return files.join('\n')
+      }
+      const isInstalled = (await read(source)) === (await read(installed).catch(() => ''))
+      if (!isInstalled) {
+        await this.add({ expectedName, path })
       }
     },
     async clear() {

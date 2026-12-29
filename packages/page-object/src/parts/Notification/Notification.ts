@@ -28,6 +28,16 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Failed to close notifications`)
       }
     },
+    async waitForItem(expectedMessage: string, { timeout = 60_000 } = {}) {
+      try {
+        // the first command of an extension can take long, because the extension host is still starting
+        const item = page.locator(`.notifications-list-container [aria-label^="Info: ${expectedMessage}"]`)
+        await expect(item).toBeVisible({ timeout })
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to wait for notification ${expectedMessage}`)
+      }
+    },
     async shouldHaveItem(expectedMessage: string) {
       try {
         await page.waitForIdle()
@@ -41,6 +51,18 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         await page.waitForIdle()
       } catch (error) {
         throw new VError(error, `Failed to check notification ${expectedMessage}`)
+      }
+    },
+    async shouldHaveMessage(expectedMessage: string) {
+      try {
+        await page.waitForIdle()
+        const message = page.locator('.notifications-toasts .notification-list-item-message', {
+          hasExactText: expectedMessage,
+        })
+        await expect(message).toBeVisible({ timeout: 10_000 })
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to verify notification message ${expectedMessage}`)
       }
     },
   }

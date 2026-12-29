@@ -1,0 +1,52 @@
+{
+  "name": "terminal-inline-chat-answer",
+  "displayName": "Terminal Inline Chat Answer",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "contributes": {
+    "chatParticipants": [
+      {
+        "id": "terminal-inline-chat-answer.participant",
+        "name": "terminal-inline-chat-answer",
+        "fullName": "Terminal Inline Chat Answer",
+        "description": "Answers with a command",
+        "isDefault": true,
+        "modes": [
+          "agent",
+          "ask",
+          "edit"
+        ],
+        "locations": [
+          "terminal",
+          "panel"
+        ]
+      }
+    ],
+    "languageModelChatProviders": [
+      {
+        "vendor": "copilot",
+        "displayName": "Test"
+      }
+    ],
+    "commands": [
+      {
+        "command": "terminal-inline-chat-answer.check",
+        "title": "Terminal Inline Chat Answer: Check"
+      }
+    ]
+  },
+  "enabledApiProposals": [
+    "chatParticipantAdditions",
+    "chatParticipantPrivate",
+    "chatProvider",
+    "defaultChatParticipant",
+    "languageModelProxy"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ]
+}

@@ -1,4 +1,5 @@
 import type { CreateParams } from '../CreateParams/CreateParams.ts'
+import * as ContextMenu from '../ContextMenu/ContextMenu.ts'
 import * as QuickPick from '../QuickPick/QuickPick.ts'
 import * as WellKnownCommands from '../WellKnownCommands/WellKnownCommands.ts'
 
@@ -14,6 +15,17 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         await page.waitForIdle()
       } catch (error) {
         throw new VError(error, 'Failed to clear all test results')
+      }
+    },
+    async closePeek() {
+      try {
+        const peek = page.locator('.monaco-editor .test-output-peek')
+        await expect(peek).toBeVisible()
+        await page.keyboard.press('Escape')
+        await expect(peek).toHaveCount(0)
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, 'Failed to close test peek')
       }
     },
     async focusOnTestExplorerView() {
@@ -33,6 +45,17 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         await page.waitForIdle()
       } catch (error) {
         throw new VError(error, 'Failed to focus test explorer')
+      }
+    },
+    async peekOutput() {
+      try {
+        const quickPick = QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError })
+        await quickPick.executeCommand('Test: Peek Output')
+        const peek = page.locator('.monaco-editor .test-output-peek')
+        await expect(peek).toBeVisible()
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, 'Failed to peek test output')
       }
     },
     async runAllTests({ expectedRowCount, expectedTestOutputRowCount }: { expectedRowCount: number; expectedTestOutputRowCount: number }) {
@@ -154,6 +177,18 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         await expect(page.locator('.test-coverage-list-item')).toHaveCount(0)
       } catch (error) {
         throw new VError(error, `Failed to verify that no test coverage is shown`)
+      }
+    },
+    async setViewMode(mode: 'List' | 'Tree') {
+      try {
+        const contextMenu = ContextMenu.create({ electronApp, expect, ideVersion, page, platform, VError })
+        const moreActions = page.locator('.part.sidebar [aria-label^="Views and More Actions"]')
+        await expect(moreActions).toBeVisible()
+        await moreActions.click()
+        await contextMenu.select(`View as ${mode}`)
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to view tests as ${mode}`)
       }
     },
     async shouldHaveSummary(text: string | RegExp, timeout = 30_000): Promise<void> {

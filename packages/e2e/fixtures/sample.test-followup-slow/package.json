@@ -1,0 +1,24 @@
+{
+  "name": "test-followup-slow",
+  "displayName": "Test Followup Slow",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "test-followup-slow.run",
+        "title": "Test Followup Slow: Run Failing Test"
+      }
+    ]
+  },
+  "enabledApiProposals": [
+    "testObserver"
+  ]
+}

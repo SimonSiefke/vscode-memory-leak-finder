@@ -1,0 +1,28 @@
+{
+  "name": "mcp-tool",
+  "displayName": "Mcp Tool Sample",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.101.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "mcpToolSample.callTool",
+        "title": "Call Tool",
+        "category": "Mcp Tool Sample"
+      }
+    ],
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "mcp-tool-sample",
+        "label": "Mcp Tool Sample"
+      }
+    ]
+  }
+}

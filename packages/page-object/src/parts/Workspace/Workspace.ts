@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs'
-import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { chmod, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import type { CreateParams } from '../CreateParams/CreateParams.ts'
 import * as Electron from '../Electron/Electron.ts'
@@ -81,6 +81,9 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
     async remove(file: string) {
       const absolutePath = join(workspace, file)
       await rm(absolutePath, removeOptions)
+    },
+    async setReadonly(file: string, readonly: boolean) {
+      await chmod(join(workspace, file), readonly ? 0o444 : 0o644)
     },
     async setFiles(files: Array<{ name: string; content: string }>) {
       await page.waitForIdle()

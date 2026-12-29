@@ -26,6 +26,15 @@ export const create = ({ expect, page, VError }: CreateParams) => {
         throw new VError(error, `Failed to hide hover`)
       }
     },
+    async increaseVerbosity() {
+      try {
+        const button = page.locator('.monaco-hover .verbosity-actions .codicon-hover-increase-verbosity.enabled')
+        await expect(button).toBeVisible()
+        await button.click()
+      } catch (error) {
+        throw new VError(error, `Failed to increase hover verbosity`)
+      }
+    },
     async shouldHaveActions() {
       try {
         const tooltip = page.locator('.monaco-hover')

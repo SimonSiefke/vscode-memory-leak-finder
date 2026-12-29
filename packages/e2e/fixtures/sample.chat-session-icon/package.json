@@ -1,0 +1,35 @@
+{
+  "name": "chat-session-icon",
+  "displayName": "Chat Session Icon",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "chatSessions": [
+      {
+        "type": "image-icon",
+        "name": "image-icon",
+        "displayName": "Image Icon",
+        "description": "A chat session with an image as its icon",
+        "icon": {
+          "light": "icon.svg",
+          "dark": "icon.svg"
+        },
+        "when": "chatSessionIcon.ready",
+        "canDelegate": true,
+        "welcomeTitle": "Image Icon",
+        "welcomeMessage": "This chat session has an image as its icon."
+      }
+    ]
+  },
+  "enabledApiProposals": [
+    "chatParticipantAdditions",
+    "chatSessionsProvider"
+  ]
+}

@@ -47,7 +47,8 @@
   },
   "terminal.integrated.shellIntegration.enabled": false,
   "extensions.verifySignature": false,
-  "telemetry.feedback.enabled": false,
+  "issueReporter.wizard.openLocation": "editor",
+  "telemetry.feedback.enabled": true,
   "telemetry.editStats.enabled": false,
   "security.workspace.trust.enabled": false,
   "remote.SSH.remotePlatform": {

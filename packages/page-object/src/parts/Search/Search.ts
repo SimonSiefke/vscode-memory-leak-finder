@@ -2,6 +2,15 @@ import type { CreateParams } from '../CreateParams/CreateParams.ts'
 
 export const create = ({ expect, page, VError }: CreateParams) => {
   return {
+    async shouldHaveEditorLine(text: string) {
+      try {
+        // The editor renders spaces as non-breaking spaces and splits the line at the highlighted match.
+        const lines = page.locator('.search-editor .search-results .view-lines')
+        await expect(lines).toHaveText(new RegExp(text.replaceAll(' ', '\\s')))
+      } catch (error) {
+        throw new VError(error, `Expected search editor to have line ${text}`)
+      }
+    },
     async submit() {
       await page.keyboard.press('Enter')
     },

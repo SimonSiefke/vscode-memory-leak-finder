@@ -1,0 +1,47 @@
+{
+  "name": "tree-view-recreate",
+  "displayName": "Tree View Recreate",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "tree-view-recreate.recreate",
+        "title": "Tree View Recreate: Recreate"
+      },
+      {
+        "command": "tree-view-recreate.toggle",
+        "title": "Tree View Recreate: Toggle Second View"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "tree-view-recreate",
+          "title": "Tree View Recreate",
+          "icon": "icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "tree-view-recreate": [
+        {
+          "id": "tree-view-recreate.first",
+          "name": "First View"
+        },
+        {
+          "id": "tree-view-recreate.second",
+          "name": "Second View",
+          "when": "tree-view-recreate.second"
+        }
+      ]
+    }
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ]
+}

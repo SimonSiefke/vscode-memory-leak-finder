@@ -1,0 +1,27 @@
+{
+  "name": "view-accessibility-help",
+  "displayName": "View Accessibility Help",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "enabledApiProposals": [
+    "contribAccessibilityHelpContent"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "views": {
+      "explorer": [
+        {
+          "id": "viewAccessibilityHelp.sample",
+          "name": "Sample View",
+          "accessibilityHelpContent": "This is the help of the sample view."
+        }
+      ]
+    }
+  }
+}

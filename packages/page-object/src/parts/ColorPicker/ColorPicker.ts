@@ -153,6 +153,26 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Failed to open color picker`)
       }
     },
+    async selectNextFormatInHover(expectedValue: string) {
+      try {
+        await page.waitForIdle()
+        const header = page.locator('.monaco-hover .colorpicker-header')
+        await expect(header).toBeVisible()
+        await header.locator('.picked-color').click()
+        await expect(header.locator('.picked-color-presentation')).toHaveText(expectedValue)
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to select next color format in hover`)
+      }
+    },
+    async shouldHaveColorDecoration() {
+      try {
+        await page.waitForIdle()
+        await expect(page.locator('.editor-instance .colorpicker-color-decoration')).toBeVisible({ timeout: 10_000 })
+      } catch (error) {
+        throw new VError(error, `Failed to verify color decoration`)
+      }
+    },
     async shouldChangeColorValueWhenDraggingColorAreaPointerRight() {
       try {
         const areaBox = await getSaturationAreaBox()

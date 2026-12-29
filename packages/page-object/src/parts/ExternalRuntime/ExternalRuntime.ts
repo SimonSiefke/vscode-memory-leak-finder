@@ -638,6 +638,44 @@ export const create = ({ externalInspectPort, subprocessRuntime = 'node', worksp
         serverPort,
       }
     },
+    /** Use a Node process that the application already started with an open inspector port. */
+    async attachExternalRuntime({ command, inspectPort }: { command: string; inspectPort: number }): Promise<void> {
+      await waitForInspector('node', inspectPort)
+      let rpc: RuntimeRpc | undefined
+      const unsupported = () => {
+        throw new Error('Not supported for an attached runtime')
+      }
+      activeRuntime = {
+        args: [],
+        command,
+        async dispose() {
+          rpc?.dispose()
+        },
+        async evaluate(expression: string) {
+          rpc ||= await connectToInspector('node', inspectPort)
+          const result = await rpc.invoke<RpcResultEnvelope<RuntimeEvaluateResult>>('Runtime.evaluate', {
+            awaitPromise: true,
+            expression,
+            returnByValue: true,
+          })
+          return result.result?.result?.value
+        },
+        getJson: unsupported,
+        getNamedArrayCount: unsupported,
+        getRuntimeInfo() {
+          return { args: [], command, inspectPort, pid: 0, runtimeName: 'node', serverPort: 0 }
+        },
+        async getRuntimeName() {
+          return 'node'
+        },
+        inspectPort,
+        pid: 0,
+        request: unsupported,
+        runtimeName: 'node',
+        serverPort: 0,
+        takeSnapshot: unsupported,
+      }
+    },
     async dispose(): Promise<void> {
       if (!activeRuntime) {
         return

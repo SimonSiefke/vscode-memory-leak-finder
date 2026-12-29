@@ -1,0 +1,59 @@
+{
+  "name": "chat-participant-hover",
+  "displayName": "Chat Participant Hover",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "contributes": {
+    "chatParticipants": [
+      {
+        "id": "chat-participant-hover.default",
+        "name": "default-participant",
+        "fullName": "Default Participant",
+        "description": "Answers requests without a participant",
+        "isDefault": true,
+        "modes": [
+          "agent",
+          "ask",
+          "edit"
+        ]
+      },
+      {
+        "id": "chat-participant-hover.helper",
+        "name": "helper",
+        "fullName": "Helper Participant",
+        "description": "Helps with testing",
+        "modes": [
+          "agent",
+          "ask",
+          "edit"
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "chat-participant-hover.run",
+        "title": "Chat Participant Hover: Run"
+      }
+    ],
+    "languageModelChatProviders": [
+      {
+        "vendor": "copilot",
+        "displayName": "Test"
+      }
+    ]
+  },
+  "enabledApiProposals": [
+    "chatParticipantAdditions",
+    "chatParticipantPrivate",
+    "chatProvider",
+    "defaultChatParticipant",
+    "languageModelProxy"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ]
+}

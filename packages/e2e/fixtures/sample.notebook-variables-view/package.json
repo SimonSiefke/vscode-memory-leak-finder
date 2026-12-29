@@ -1,0 +1,43 @@
+{
+  "name": "notebook-variables-view",
+  "displayName": "Notebook Variables View",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "enabledApiProposals": [
+    "notebookVariableProvider"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "notebooks": [
+      {
+        "type": "vmlf-variables-notebook",
+        "displayName": "Variables fixture notebook",
+        "selector": [
+          {
+            "filenamePattern": "*.vmlf-variables"
+          }
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "notebook-variables-view.setup",
+        "title": "Notebook Variables View: Setup"
+      },
+      {
+        "command": "notebook-variables-view.hide",
+        "title": "Notebook Variables View: Hide"
+      },
+      {
+        "command": "notebook-variables-view.show",
+        "title": "Notebook Variables View: Show"
+      }
+    ]
+  }
+}

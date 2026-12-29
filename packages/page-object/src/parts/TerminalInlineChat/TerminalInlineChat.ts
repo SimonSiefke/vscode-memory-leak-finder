@@ -78,6 +78,40 @@ export const create = ({ expect, page, VError }: CreateParams) => {
         throw new VError(error, `Failed to send message`)
       }
     },
+    async openAndFocus() {
+      try {
+        const terminal = page.locator('.terminal.xterm')
+        await expect(terminal).toBeVisible()
+        await page.waitForIdle()
+        await page.keyboard.press('Control+i')
+        await page.waitForIdle()
+        const terminalInlineChat = page.locator('.terminal-split-pane .terminal-inline-chat:not(.hide)')
+        await expect(terminalInlineChat).toBeVisible()
+        const editor = terminalInlineChat.locator('.monaco-editor[data-uri^="chatSessionInput"]')
+        await expect(editor).toBeVisible({ timeout: 20_000 })
+        const editContext = editor.locator('.native-edit-context')
+        await expect(editContext).toBeVisible()
+        await page.waitForIdle()
+        // the terminal can take the focus back while the chat session is still loading
+        await editContext.focus()
+        await expect(editContext).toBeFocused()
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to open and focus terminal inline chat`)
+      }
+    },
+    async shouldHaveCodeBlock() {
+      try {
+        const terminalInlineChat = page.locator('.terminal-split-pane .terminal-inline-chat:not(.hide)')
+        const response = terminalInlineChat.locator('.chat-most-recent-response:not(.chat-response-loading)')
+        await expect(response).toBeVisible({ timeout: 30_000 })
+        const codeBlock = response.locator('.interactive-result-code-block')
+        await expect(codeBlock).toBeVisible({ timeout: 10_000 })
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to verify that terminal inline chat has a code block`)
+      }
+    },
     async show() {
       try {
         const terminal = page.locator('.terminal.xterm')

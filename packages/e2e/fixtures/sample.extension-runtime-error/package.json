@@ -1,0 +1,21 @@
+{
+  "name": "extension-runtime-error",
+  "displayName": "Extension Runtime Error",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "extension-runtime-error.throw",
+        "title": "Extension Runtime Error: Throw"
+      }
+    ]
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ]
+}
