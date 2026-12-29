@@ -1,11 +1,10 @@
-import { charTypes } from '../CreateCharTypesLookupTable/CreateCharTypesLookupTable.ts'
-import { getDigitCount } from '../GetDigitCount/GetDigitCount.ts'
-
-const DIGIT = 1
-const SEPARATOR = 2
-const CLOSING_BRACKET = 3
-const MINUS = 4
-const CHAR_0 = '0'.charCodeAt(0)
+const CHAR_0 = 48
+const CHAR_CLOSING_BRACKET = 93
+const CHAR_COMMA = 44
+const CHAR_MINUS = 45
+const CHAR_NEWLINE = 10
+const CHAR_SPACE = 32
+const CHAR_TAB = 9
 
 /**
  * Parses comma-separated numbers from a Uint8Array buffer into a number array
@@ -19,63 +18,55 @@ const CHAR_0 = '0'.charCodeAt(0)
  */
 export const parseHeapSnapshotArray = (data: Uint8Array, array: Uint32Array, arrayIndex: number, currentNumber = 0, hasDigits = false) => {
   const dataLength = data.length
+  let i = 0
+  let numberStart = 0
+  // The numbers are stored as uint32, so 32-bit integer math gives the same result as floating point math, but is faster
+  let current = currentNumber | 0
 
-  for (let i = 0; i < dataLength; i++) {
-    const code = data[i] // Direct array access instead of charCodeAt()
-    const charType = charTypes[code]
-
-    switch (charType) {
-      case CLOSING_BRACKET:
-        if (hasDigits) {
-          array[arrayIndex] = currentNumber
-          arrayIndex++
-        }
-        return {
-          arrayIndex,
-          currentNumber: 0,
-          dataIndex: i + 1,
-          done: true,
-          hasDigits: false,
-        }
-      case DIGIT:
-        currentNumber = currentNumber * 10 + (code - CHAR_0)
+  while (i < dataLength) {
+    const code = data[i]
+    // The xor maps '0'-'9' to 0-9 and every other byte to 10 or more
+    let digit = code ^ CHAR_0
+    if (digit < 10) {
+      if (!hasDigits) {
+        numberStart = i
         hasDigits = true
-        break
-      case MINUS:
-        break
-      case SEPARATOR:
-        if (hasDigits) {
-          array[arrayIndex] = currentNumber
-          arrayIndex++
-          currentNumber = 0
-          hasDigits = false
-        }
-        break
-      default:
-        throw new Error(`unexpected token ${code}`)
+      }
+      do {
+        current = (Math.imul(current, 10) + digit) | 0
+        i++
+      } while (i < dataLength && (digit = data[i] ^ CHAR_0) < 10)
+      continue
+    }
+    if (hasDigits && code !== CHAR_MINUS) {
+      array[arrayIndex++] = current
+      current = 0
+      hasDigits = false
+    }
+    i++
+    if (code === CHAR_COMMA) {
+      continue
+    }
+    if (code === CHAR_CLOSING_BRACKET) {
+      return {
+        arrayIndex,
+        currentNumber: 0,
+        dataIndex: i,
+        done: true,
+        hasDigits: false,
+      }
+    }
+    if (code !== CHAR_NEWLINE && code !== CHAR_SPACE && code !== CHAR_TAB && code !== CHAR_MINUS) {
+      throw new Error(`unexpected token ${code}`)
     }
   }
 
-  // If we have digits at the end, we need to backtrack
-  if (hasDigits) {
-    // Normal case: backtrack within current chunk
-    const digitCount = getDigitCount(currentNumber)
-    return {
-      arrayIndex,
-      currentNumber,
-      dataIndex: dataLength - digitCount,
-      done: false,
-      hasDigits,
-    }
-  }
-
-  // If we reach here, we've processed all the data and there's no partial number
-  // This means we've successfully parsed all complete numbers in this chunk
   return {
     arrayIndex,
-    currentNumber: 0,
-    dataIndex: dataLength,
+    currentNumber: current >>> 0,
+    // If a number might continue in the next chunk, point to its first digit in this chunk
+    dataIndex: hasDigits ? numberStart : dataLength,
     done: false, // Not done because we haven't seen a closing bracket
-    hasDigits: false,
+    hasDigits,
   }
 }
