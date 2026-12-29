@@ -1679,6 +1679,16 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Failed to verify spark`)
       }
     },
+    async shouldHaveInlineTestOutput(text: string, { timeout = 10_000 }: { timeout?: number } = {}) {
+      try {
+        await page.waitForIdle()
+        const output = page.locator('.editor-instance .test-message-inline-content', { hasText: text })
+        await expect(output).toBeVisible({ timeout })
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to verify inline test output ${text}`)
+      }
+    },
     async shouldHaveSquigglyError() {
       try {
         await page.waitForIdle()

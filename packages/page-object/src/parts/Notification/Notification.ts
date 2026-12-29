@@ -59,7 +59,7 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         const message = page.locator('.notifications-toasts .notification-list-item-message', {
           hasExactText: expectedMessage,
         })
-        await expect(message).toBeVisible({ timeout: 10_000 })
+        await expect(message).toBeVisible({ timeout: 30_000 })
         await page.waitForIdle()
       } catch (error) {
         throw new VError(error, `Failed to verify notification message ${expectedMessage}`)

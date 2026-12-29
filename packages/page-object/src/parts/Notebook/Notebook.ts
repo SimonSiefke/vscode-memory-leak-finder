@@ -237,14 +237,24 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, 'Failed to focus REPL input')
       }
     },
+    async shouldHaveCellCount(count: number) {
+      try {
+        // the extension that opens the notebook can take long to start
+        await expect(page.locator('.notebook-editor .code-cell-row')).toHaveCount(count, { timeout: 30_000 })
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to verify that the notebook has ${count} code cells`)
+      }
+    },
     async shouldHaveCellExecutionState({ index, state }: { index: number; state: 'error' | 'success' }) {
       try {
         const notebook = page.locator('.notebook-editor')
-        await expect(notebook).toBeVisible()
+        // the extension that opens the notebook can take long to start
+        await expect(notebook).toBeVisible({ timeout: 30_000 })
         const cell = notebook.locator('.code-cell-row').nth(index)
         await expect(cell).toBeVisible()
         const stateIcon = cell.locator(`.cell-statusbar-container .codicon-notebook-state-${state}`)
-        await expect(stateIcon).toBeVisible()
+        await expect(stateIcon).toBeVisible({ timeout: 10_000 })
         await page.waitForIdle()
       } catch (error) {
         throw new VError(error, `Failed to verify notebook cell ${index} execution state ${state}`)

@@ -1,6 +1,8 @@
 import type { CreateParams } from '../CreateParams/CreateParams.ts'
+import * as DiffEditor from '../DiffEditor/DiffEditor.ts'
+import * as QuickPick from '../QuickPick/QuickPick.ts'
 
-export const create = ({ expect, page, VError }: CreateParams) => {
+export const create = ({ electronApp, expect, ideVersion, page, platform, VError }: CreateParams) => {
   return {
     async shouldHaveEditorLine(text: string) {
       try {
@@ -192,6 +194,43 @@ export const create = ({ expect, page, VError }: CreateParams) => {
         }
       } catch (error) {
         throw new VError(error, `Failed to assert search results`)
+      }
+    },
+    async openReplacePreview({ index, modified }: { index: number; modified: string }) {
+      try {
+        await page.waitForIdle()
+        const row = page.locator('.search-view .monaco-list-row').nth(index)
+        await expect(row).toBeVisible()
+        await row.click()
+        await expect(row).toHaveClass('selected')
+        const diffEditor = DiffEditor.create({ electronApp, expect, ideVersion, page, platform, VError })
+        await expect(page.locator('.editor.modified .view-line').first()).toBeVisible({ timeout: 10_000 })
+        await diffEditor.shouldHaveModifiedEditor(modified)
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to open replace preview of search result ${index}`)
+      }
+    },
+    async openQuickSearchInSearchView({ query, results }: { query: string; results: readonly string[] }) {
+      try {
+        await page.waitForIdle()
+        const quickPick = QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError })
+        await quickPick.executeCommand('Search: Quick Search', { stayVisible: true })
+        await quickPick.type(query)
+        const quickInput = page.locator('.quick-input-widget')
+        const rows = quickInput.locator('.monaco-list-row', { hasText: query })
+        await expect(rows.first()).toBeVisible({ timeout: 10_000 })
+        await page.waitForIdle()
+        const button = quickInput
+          .locator('.quick-input-filter .action-label.codicon-go-to-search, .quick-input-header .action-label.codicon-go-to-search')
+          .first()
+        await expect(button).toBeVisible()
+        await button.click()
+        await expect(quickInput).toBeHidden()
+        await this.toHaveResults(results)
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to open quick search "${query}" in search view`)
       }
     },
     async type(text: string) {

@@ -400,7 +400,8 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         // the notebook metadata is always the first item
         const row = page.locator('.notebook-text-diff-editor .notebook-diff-list-view .monaco-list-row[data-index="0"]')
         const header = row.locator('.input-header-container')
-        await expect(header).toBeVisible()
+        // the notebook is only shown when the extension host has started
+        await expect(header).toBeVisible({ timeout: 30_000 })
         await header.locator('.property-status').click()
         const icon = header.locator(`.property-folding-indicator .codicon-notebook-${expanded ? 'expanded' : 'collapsed'}`)
         await expect(icon).toBeVisible()

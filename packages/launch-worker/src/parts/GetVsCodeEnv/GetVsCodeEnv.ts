@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { existsSync, mkdirSync } from 'node:fs'
 import { join } from 'path'
 
 export const getVsCodeEnv = ({
@@ -37,6 +37,17 @@ export const getVsCodeEnv = ({
     env.COPILOT_DISABLE_KEYTAR = '1'
     if (userDataDir) {
       env.COPILOT_HOME = join(userDataDir, 'copilot-home')
+    }
+  }
+
+  // The agent host lists the sessions in the home directory by default, start with empty folders instead.
+  if (processEnv.VMLF_EMPTY_AGENT_SESSIONS && userDataDir) {
+    env.COPILOT_HOME = join(userDataDir, 'copilot-home')
+    env.CODEX_HOME = join(userDataDir, 'codex-home')
+    env.CLAUDE_CONFIG_DIR = join(userDataDir, 'claude-home')
+    // Codex does not start when its folder is missing.
+    for (const folder of [env.COPILOT_HOME, env.CODEX_HOME, env.CLAUDE_CONFIG_DIR]) {
+      mkdirSync(folder, { recursive: true })
     }
   }
 

@@ -1,5 +1,4 @@
-import { readFile, writeFile } from 'node:fs/promises'
-import { basename, join } from 'node:path'
+import { basename } from 'node:path'
 import type { CreateParams } from '../CreateParams/CreateParams.ts'
 import * as QuickPick from '../QuickPick/QuickPick.ts'
 import * as InboxCanvasObserver from '../InboxCanvasObserver/InboxCanvasObserver.ts'
@@ -94,6 +93,35 @@ export const create = (params: CreateParams) => {
   const pluginName = (name: string) => pluginList.locator('.plugin-installed-item .plugin-list-item-name', { hasExactText: name })
   const canvasObserver = InboxCanvasObserver.create(page)
   const rowFor = (title: string) => page.locator(sessionRows, { hasText: title })
+  // Deletes the chat in the list, the notice still offers to undo it.
+  const hideChat = async (title: string) => {
+    const row = rowFor(title)
+    await expect(row).toBeVisible({ timeout: 30_000 })
+    // Chat also keeps a hidden response-selection menu in the document.
+    const menu = page.locator('.context-view.monaco-menu-container:not(.chat-response-selection-menu) .actions-container')
+    await row.click({ button: 'right' })
+    await expect(menu).toBeVisible()
+    const deleteAction = menu.locator('.action-menu-item', { hasText: 'Delete...' })
+    // Menus ignore mouse moves with zero movement; hover selects the item
+    // for keyboard activation without racing the delayed mouse-up handler.
+    await deleteAction.hover({ movementX: 1, movementY: 1 })
+    await expect(menu.locator('.action-item.focused')).toHaveText(/Delete\.\.\./)
+    await page.keyboard.press('Enter')
+    await expect(menu).toBeHidden()
+    await page.waitForIdle()
+    const deadline = Date.now() + 30_000
+    for (let attempt = 0; ; attempt++) {
+      try {
+        await expect(row).toHaveCount(0, { timeout: Math.max(1, deadline - Date.now()) })
+        break
+      } catch (error) {
+        // CDP can lose the promise for this read-only assertion during GC.
+        // Retry the assertion within its original deadline, never the deletion.
+        if (attempt >= 2 || Date.now() >= deadline || !String(error).includes('Promise was collected')) throw error
+        console.warn('AgentsWindow.deleteChat: retrying a collected DevTools assertion promise')
+      }
+    }
+  }
   const focusInput = async (input: any) => {
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
@@ -459,32 +487,7 @@ export const create = (params: CreateParams) => {
       await page.keyboard.press('Escape')
     },
     async deleteChat(title: string) {
-      const row = rowFor(title)
-      await expect(row).toBeVisible({ timeout: 30_000 })
-      // Chat also keeps a hidden response-selection menu in the document.
-      const menu = page.locator('.context-view.monaco-menu-container:not(.chat-response-selection-menu) .actions-container')
-      await row.click({ button: 'right' })
-      await expect(menu).toBeVisible()
-      const deleteAction = menu.locator('.action-menu-item', { hasText: 'Delete...' })
-      // Menus ignore mouse moves with zero movement; hover selects the item
-      // for keyboard activation without racing the delayed mouse-up handler.
-      await deleteAction.hover({ movementX: 1, movementY: 1 })
-      await expect(menu.locator('.action-item.focused')).toHaveText(/Delete\.\.\./)
-      await page.keyboard.press('Enter')
-      await expect(menu).toBeHidden()
-      await page.waitForIdle()
-      const deadline = Date.now() + 30_000
-      for (let attempt = 0; ; attempt++) {
-        try {
-          await expect(row).toHaveCount(0, { timeout: Math.max(1, deadline - Date.now()) })
-          break
-        } catch (error) {
-          // CDP can lose the promise for this read-only assertion during GC.
-          // Retry the assertion within its original deadline, never the deletion.
-          if (attempt >= 2 || Date.now() >= deadline || !String(error).includes('Promise was collected')) throw error
-          console.warn('AgentsWindow.deleteChat: retrying a collected DevTools assertion promise')
-        }
-      }
+      await hideChat(title)
       // The session is only hidden while Undo is offered, dismissing the notice deletes it.
       const dismissNotice = page.locator('.sessions-list-notification .codicon-close')
       if (await dismissNotice.isVisible()) {
@@ -492,6 +495,14 @@ export const create = (params: CreateParams) => {
         await expect(page.locator('.sessions-list-notification')).toBeHidden()
         await page.waitForIdle()
       }
+    },
+    async deleteChatAndUndo(title: string) {
+      await hideChat(title)
+      const notice = page.locator('.sessions-list-notification')
+      await notice.locator('text=Undo').click()
+      await expect(notice).toBeHidden()
+      await expect(rowFor(title)).toBeVisible()
+      await page.waitForIdle()
     },
     // A new session moves focus asynchronously, which closes a quick pick opened too early.
     async focusComposer() {
@@ -585,23 +596,14 @@ export const create = (params: CreateParams) => {
       await expect(page.locator('.quick-input-widget')).toBeHidden()
       await page.waitForIdle()
     },
-    // Runs commands in terminals of the agent host, without asking for approval, instead of the terminals of the SDK.
-    async useAgentHostTerminals() {
-      const directory = join(import.meta.dirname, '..', '..', '..', '..', '..', '.vscode-user-data-dir', 'User')
-      for (const relativePath of ['settings.json', 'profiles/builtin/agents/settings.json']) {
-        const path = join(directory, relativePath)
-        const settings = JSON.parse(await readFile(path, 'utf8'))
-        const terminalSettings = { 'chat.agentHost.customTerminalTool.enabled': true, 'chat.tools.terminal.autoApprove': { '/.*/': true } }
-        await writeFile(path, JSON.stringify({ ...settings, ...terminalSettings }, null, 2))
-      }
-      // The window forwards the changed settings to the agent host.
-      await new Promise((resolve) => setTimeout(resolve, 2000))
-    },
     // Waits until `count` terminal commands ran in the open chat and the turn ended.
     async shouldHaveTerminalCommands(count: number) {
-      await expect(page.locator(`${activeSession} .interactive-response .chat-terminal-content-part`)).toHaveCount(count, {
-        timeout: 60_000,
-      })
+      // Finished commands of the agent are collapsed to one line, commands of the user are shown directly.
+      const collapsed = '.chat-terminal-thinking-collapsible'
+      const commands = page.locator(
+        `${activeSession} .interactive-response :is(${collapsed}, .chat-terminal-content-part:not(${collapsed} .chat-terminal-content-part))`,
+      )
+      await expect(commands).toHaveCount(count, { timeout: 60_000 })
       await expect(page.locator(`${activeSession} .chat-execute-toolbar .codicon-stop-circle`)).toBeHidden({ timeout: 60_000 })
       await page.waitForIdle()
     },

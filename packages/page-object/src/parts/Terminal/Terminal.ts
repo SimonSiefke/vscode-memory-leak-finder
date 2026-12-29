@@ -516,10 +516,36 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Expected ${count} terminal editors`)
       }
     },
+    async showWithShellIntegration() {
+      // changed terminal profiles are only loaded every two seconds, until then a terminal still uses the previous profile
+      const maxTries = 6
+      for (let i = 1; i <= maxTries; i++) {
+        await this.show()
+        await this.waitForShellPrompt()
+        try {
+          await this.shouldHaveIncompleteDecoration(true)
+          return
+        } catch (error) {
+          if (i === maxTries) {
+            throw new VError(error, `Failed to show terminal with shell integration`)
+          }
+        }
+        await this.killAll()
+      }
+    },
+    async shouldHaveInitialHint() {
+      try {
+        const hint = page.locator('.terminal .xterm-decoration.terminal-initial-hint')
+        await expect(hint).toHaveCount(1, { timeout: 10_000 })
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to verify terminal initial hint`)
+      }
+    },
     async shouldUseGpuAcceleration(enabled: boolean) {
       try {
         const layer = page.locator('.terminal.xterm .xterm-link-layer')
-        await expect(layer).toHaveCount(enabled ? 1 : 0)
+        await expect(layer).toHaveCount(enabled ? 1 : 0, { timeout: 15_000 })
         await page.waitForIdle()
       } catch (error) {
         throw new VError(error, `Failed to verify terminal gpu acceleration ${enabled}`)

@@ -60,5 +60,19 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Failed to verify outline symbols ${names.join(', ')}`)
       }
     },
+    async shouldHaveNotebookSymbols(names: readonly string[]) {
+      try {
+        await page.waitForIdle()
+        await expect(getPane()).toBeVisible()
+        const rows = page.locator('.outline-pane .outline-tree .notebook-outline-element')
+        await expect(rows).toHaveCount(names.length)
+        for (let index = 0; index < names.length; index++) {
+          await expect(rows.nth(index).locator('.label-name')).toHaveText(new RegExp(String.raw`^\s*${names[index]}$`))
+        }
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to verify notebook outline symbols ${names.join(', ')}`)
+      }
+    },
   }
 }

@@ -72,7 +72,6 @@ export interface AgentsWindow {
   shouldBeInInboxMode(enabled: boolean): Promise<void>
   expandSection(section: AgentsWindowInboxSection): Promise<void>
   shouldHaveTerminalCommands(count: number): Promise<void>
-  useAgentHostTerminals(): Promise<void>
   shouldHaveSessionInSection(title: string, section: AgentsWindowInboxSection): Promise<void>
   shouldHaveSectionCount(section: AgentsWindowInboxSection, count: number): Promise<void>
   triageSession(title: string, action: AgentsWindowInboxTriageAction): Promise<void>
@@ -112,6 +111,7 @@ export interface AgentsWindow {
   openSessionsPicker(): Promise<void>
   openAutomations(): Promise<void>
   shouldHaveAutomationsHidden(): Promise<void>
+  deleteChatAndUndo(title: string): Promise<void>
 }
 
 export interface ActivityBar {
@@ -676,7 +676,8 @@ export interface MCP {
   removeServer(serverName: any): Promise<void>
   selectCommand(text: any, stayVisible?: any): Promise<void>
   shouldHaveServerErrorInEditor(): Promise<void>
-  startServerFromEditor(): Promise<void>
+  startServerFromEditor(options?: { allowRestart?: boolean }): Promise<void>
+  startServerFromList(serverName: string): Promise<void>
 }
 export interface MergeEditor {
   acceptAllIncoming(): Promise<void>
@@ -723,6 +724,7 @@ export interface Notebook {
   leaveCellEditor(): Promise<void>
   scrollFirstCellIntoView(): Promise<void>
   scrollFirstCellOutOfView(): Promise<void>
+  shouldHaveCellCount(count: number): Promise<void>
 }
 export interface NotebookInlineChat {
   hide(): Promise<void>
@@ -740,6 +742,7 @@ export interface Outline {
   select(name: string): Promise<void>
   shouldHaveMessage(message: string): Promise<void>
   shouldHaveSymbols(names: readonly string[]): Promise<void>
+  shouldHaveNotebookSymbols(names: readonly string[]): Promise<void>
 }
 export interface Output {
   shouldHaveText(text: RegExp, timeout?: number): Promise<void>
@@ -876,6 +879,8 @@ export interface Search {
   type(text: any): Promise<void>
   typeReplace(text: any): Promise<void>
   shouldHaveEditorLine(text: string): Promise<void>
+  openReplacePreview(options: { index: number; modified: string }): Promise<void>
+  openQuickSearchInSearchView(options: { query: string; results: readonly string[] }): Promise<void>
 }
 export interface SettingsEditor {
   addItem(options: any): Promise<void>
@@ -1042,7 +1047,7 @@ export interface StatusBar {
   shouldBeHidden(): Promise<void>
   shouldBeVisible(): Promise<void>
   showItem(id: any): Promise<void>
-  shouldHaveItem(id: string, visible: boolean): Promise<void>
+  shouldHaveItem(id: string, visible: boolean, options?: { timeout?: number }): Promise<void>
 }
 export interface Suggest {
   accept(item: any): Promise<void>
@@ -1106,6 +1111,8 @@ export interface Terminal {
   exitShell(): Promise<void>
   shouldHaveEditorTerminalCount(count: number): Promise<void>
   shouldUseGpuAcceleration(enabled: boolean): Promise<void>
+  shouldHaveInitialHint(): Promise<void>
+  showWithShellIntegration(): Promise<void>
 }
 export interface TerminalInlineChat {
   hide(): Promise<void>

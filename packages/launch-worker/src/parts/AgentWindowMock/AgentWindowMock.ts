@@ -110,7 +110,13 @@ const streamToolCall = (res: ServerResponse, command: string) => {
 
 // Use the real agent host and SDK, replacing only their HTTP backend. Bind to
 // loopback and never forward requests or require real credentials.
-export const start = async (userDataDir: string, canvasFixture = false, terminalFixture = false, inboxMode = false) => {
+export const start = async (
+  userDataDir: string,
+  canvasFixture = false,
+  terminalFixture = false,
+  inboxMode = false,
+  agentHostTerminals = false,
+) => {
   let fixture: Awaited<ReturnType<typeof AgentWindowCanvasFixture.install>> | undefined
   const savedSettings = new Map<string, string | undefined>()
   const server = createServer(async (req, res) => {
@@ -253,6 +259,16 @@ export const start = async (userDataDir: string, canvasFixture = false, terminal
             'sessions.markAsDoneConfetti': false,
           }
         : {}),
+      // Run commands in terminals of the agent host, without asking for approval, instead of the terminals of the SDK.
+      ...(agentHostTerminals
+        ? {
+            'chat.agentHost.customTerminalTool.enabled': true,
+            'chat.tools.terminal.autoApprove': { '/.*/': true },
+            // The window sends the shell of its default terminal profile to the agent host.
+            'terminal.integrated.profiles.linux': { 'neutral prompt': { path: join(userDataDir, 'agents-test-state', 'shell', 'bash') } },
+            'terminal.integrated.defaultProfile.linux': 'neutral prompt',
+          }
+        : {}),
       'sessions.chat.unifiedWorkspacePicker.enabled': true,
     }
     for (const relativePath of ['User/settings.json', 'User/profiles/builtin/agents/settings.json']) {
@@ -271,6 +287,17 @@ export const start = async (userDataDir: string, canvasFixture = false, terminal
     await mkdir(copilotHome, { recursive: true })
     await mkdir(join(stateHome, '.codex'), { recursive: true })
     if (canvasFixture) fixture = await AgentWindowCanvasFixture.install(copilotHome)
+    // The prompt of the user's shell can show the user name, use a shell with a neutral prompt for the terminals.
+    const shell = join(stateHome, 'shell', 'bash')
+    if (agentHostTerminals) {
+      await mkdir(dirname(shell), { recursive: true })
+      await writeFile(join(dirname(shell), '.bashrc'), "PS1='$ '\n")
+      await writeFile(
+        shell,
+        `#!/bin/bash\nif [ "$VSCODE_INJECTION" = 1 ]; then export HOME='${dirname(shell)}'; fi\nexec /bin/bash "$@"\n`,
+        { mode: 0o755 },
+      )
+    }
 
     return {
       dispose,

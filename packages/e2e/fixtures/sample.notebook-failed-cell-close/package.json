@@ -1,0 +1,32 @@
+{
+  "name": "notebook-failed-cell-close",
+  "displayName": "Notebook Failed Cell",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "notebooks": [
+      {
+        "type": "vmlf-failed-cell-notebook",
+        "displayName": "Failed cell fixture notebook",
+        "selector": [
+          {
+            "filenamePattern": "*.vmlf-failed-cell"
+          }
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "notebook-failed-cell.run",
+        "title": "Notebook Failed Cell: Run In New Notebook"
+      }
+    ]
+  }
+}

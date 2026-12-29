@@ -340,14 +340,26 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
       }
     },
 
-    async startServerFromEditor() {
+    async startServerFromList(serverName: string) {
+      try {
+        const quickPick = QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError })
+        await quickPick.executeCommand('MCP: List Servers', { stayVisible: true })
+        await quickPick.select(serverName, true)
+        await quickPick.select('Start Server')
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to start MCP server "${serverName}" from the list of servers`)
+      }
+    },
+
+    async startServerFromEditor({ allowRestart = true }: { allowRestart?: boolean } = {}) {
       try {
         await page.waitForIdle()
         // the code lens is called "Start" when the server is stopped and "Restart" when it has failed
         const start = page.locator('.codelens-decoration [role="button"]', { hasText: ' Start' })
         const restart = page.locator('.codelens-decoration [role="button"]', { hasText: 'Restart' })
         for (let i = 0; i < 100; i++) {
-          for (const button of [start, restart]) {
+          for (const button of allowRestart ? [start, restart] : [start]) {
             if (await button.isVisible()) {
               await button.click()
               await page.waitForIdle()

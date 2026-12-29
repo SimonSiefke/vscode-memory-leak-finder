@@ -336,6 +336,11 @@ export const launchVsCode = async ({
             proxyTestFolderName === 'agents-window-inbox-canvas-subscriptions' || proxyTestFolderName === 'agents-window-canvas-editor',
             proxyTestFolderName === 'agents-window-chat-terminal-lifecycle',
             proxyTestFolderName === 'agents-window-inbox-mode-triage',
+            proxyTestFolderName === 'agents-window-delete-chat-with-terminal' ||
+              proxyTestFolderName === 'agents-window-undo-delete-chat-with-terminal' ||
+              proxyTestFolderName === 'agents-window-delete-chat-with-exited-terminal' ||
+              proxyTestFolderName === 'agents-window-delete-chat-with-exited-terminal-error' ||
+              proxyTestFolderName === 'agents-window-terminal-command-exits-shell',
           )
         : undefined
     if (agentMock) addDisposable(agentMock.dispose)
