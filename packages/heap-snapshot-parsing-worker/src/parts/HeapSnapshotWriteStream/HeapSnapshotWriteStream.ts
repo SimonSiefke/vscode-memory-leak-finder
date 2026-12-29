@@ -9,8 +9,14 @@ import { parseHeapSnapshotArray } from '../ParseHeapSnapshotArray/ParseHeapSnaps
 import { parseHeapSnapshotArrayHeader } from '../ParseHeapSnapshotArrayHeader/ParseHeapSnapshotArrayHeader.ts'
 import { EMPTY_DATA, parseHeapSnapshotMetaData } from '../ParseHeapSnapshotMetaData/ParseHeapSnapshotMetaData.ts'
 import { parseTraceTreeWithParents } from '../ParseTraceTree/ParseTraceTree.ts'
+import { type OnStringsChunk, type StringsEncoder, createStringsEncoder } from '../StringsEncoder/StringsEncoder.ts'
 import * as TokenType from '../TokenType/TokenType.ts'
-import { parseStringArray } from '../WriteStringArrayData/WriteStringArrayData.ts'
+
+interface HeapSnapshotWriteStreamOptions {
+  readonly onStringsChunk?: OnStringsChunk
+  readonly parseStrings?: boolean
+  readonly validate?: boolean
+}
 
 class HeapSnapshotWriteStream extends Writable {
   arrayIndex: number
@@ -25,6 +31,7 @@ class HeapSnapshotWriteStream extends Writable {
   options: any
   state: number
   strings: string[]
+  stringsEncoder: StringsEncoder
   traceFunctionInfos: Uint32Array<ArrayBufferLike>
   traceTree: Uint32Array<ArrayBufferLike>
   traceTreeParents: Uint32Array<ArrayBufferLike>
@@ -33,7 +40,7 @@ class HeapSnapshotWriteStream extends Writable {
   traceTreeSize: number
   validate: any
 
-  constructor(options: { parseStrings?: boolean; validate?: boolean } = {}) {
+  constructor(options: HeapSnapshotWriteStreamOptions = {}) {
     super()
     this.arrayIndex = 0
     this.currentNumber = 0
@@ -47,6 +54,7 @@ class HeapSnapshotWriteStream extends Writable {
     this.options = options
     this.state = HeapSnapshotParsingState.SearchingSnapshotMetaData
     this.strings = []
+    this.stringsEncoder = createStringsEncoder(options.onStringsChunk ?? this.addStrings)
     this.traceFunctionInfos = new Uint32Array(0)
     this.traceTree = new Uint32Array(0)
     this.traceTreeParents = new Uint32Array(0)
@@ -54,6 +62,12 @@ class HeapSnapshotWriteStream extends Writable {
     this.traceTreeDepth = 1
     this.traceTreeSize = 0
     this.validate = options.validate ?? true
+  }
+
+  addStrings: OnStringsChunk = (chunk) => {
+    for (const string of JSON.parse(decodeArray(chunk))) {
+      this.strings.push(string)
+    }
   }
 
   /**
@@ -267,24 +281,9 @@ class HeapSnapshotWriteStream extends Writable {
   }
 
   writeParsingStrings(chunk: Uint8Array): void {
-    this.data = concatArray(this.data, chunk)
-    // Parse the chunk directly - no concatenation needed due to stateful parsing
-    const { dataIndex, done } = parseStringArray(this.data, this.strings)
-
-    // If parsing failed, we need more data
-    if (dataIndex === -1) {
-      return
-    }
-
-    this.data = this.data.slice(dataIndex)
-    // Only store leftover data when we're done with this section
-    if (done) {
-      this.resetParsingState()
+    if (this.stringsEncoder.write(chunk)) {
       this.state = HeapSnapshotParsingState.Done
-      const rest = chunk.slice(dataIndex)
-      this.handleChunk(rest)
     }
-    // When not done, we don't need to store leftover data - the parsing state handles it
   }
 
   handleChunk(chunk: Uint8Array): void {
@@ -382,10 +381,11 @@ class HeapSnapshotWriteStream extends Writable {
  * Creates a new HeapSnapshotWriteStream instance
  * @param {Object} options - Options for the write stream
  * @param {boolean} [options.parseStrings=false] - Whether to parse and return strings
+ * @param {Function} [options.onStringsChunk] - Receives the strings as encoded JSON arrays instead of adding them to the result
  * @returns {HeapSnapshotWriteStream} A new HeapSnapshotWriteStream instance
  */
 export const createHeapSnapshotWriteStream = (
-  options: { parseStrings?: boolean; validate?: boolean } = { parseStrings: false },
+  options: HeapSnapshotWriteStreamOptions = { parseStrings: false },
 ): HeapSnapshotWriteStream => {
   return new HeapSnapshotWriteStream(options)
 }
