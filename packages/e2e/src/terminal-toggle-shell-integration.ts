@@ -34,7 +34,6 @@ export const run = async ({ Editor, SettingsEditor, Terminal }: TestContext): Pr
     waitForReady: true,
   })
 
-  // @ts-ignore
   await Terminal.shouldHaveIncompleteDecoration(true)
 
   await SettingsEditor.open()
@@ -52,7 +51,6 @@ export const run = async ({ Editor, SettingsEditor, Terminal }: TestContext): Pr
     waitForReady: true,
   })
 
-  // @ts-ignore
   await Terminal.shouldHaveIncompleteDecoration(false)
 
   await Terminal.killAll()

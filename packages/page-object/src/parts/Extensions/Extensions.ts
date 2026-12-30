@@ -20,7 +20,7 @@ const extensionNameSelector = '.extension-list-item .name'
 
 import type { CreateParams } from '../CreateParams/CreateParams.ts'
 
-export const create = ({ electronApp, expect, ideVersion, page, platform, VError }: CreateParams) => {
+export const create = ({ electronApp, expect, ideVersion, page, platform, VError, extensionsPath }: CreateParams) => {
   const getExtensionListScrollMetrics = async () => {
     return page.evaluate({
       expression: `(() => {
@@ -70,7 +70,7 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         // TODO could create symlink also
         const absolutePath = join(Root.root, path)
         const base = basename(absolutePath)
-        const destination = join(Root.root, '.vscode-extensions', base)
+        const destination = join(extensionsPath ?? join(Root.root, '.vscode-extensions'), base)
         await cp(absolutePath, destination, { force: true, recursive: true })
         await page.waitForIdle()
         await this.show()
@@ -506,9 +506,10 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Failed to verify that mcp item is visible ${name}`)
       }
     },
-    async shouldHaveMcpWelcomeHeading(expectedText: string) {
+    async shouldHaveMcpWelcomeHeading(expectedText: string | RegExp) {
       try {
-        const mcpWelcomeTitle = page.locator('.mcp-welcome-title')
+        // newer VS Code versions replaced the MCP welcome with a "MCP Servers have moved" notice
+        const mcpWelcomeTitle = page.locator(':is(.mcp-welcome-title, .customizations-marketplace-welcome-title)')
         await expect(mcpWelcomeTitle).toBeVisible()
         await expect(mcpWelcomeTitle).toHaveText(expectedText)
       } catch (error) {
@@ -589,11 +590,11 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Failed to show extensions view`)
       }
     },
-    async waitForProgressToBeHidden() {
+    async waitForProgressToBeHidden({ timeout = 30_000 }: { timeout?: number } = {}) {
       try {
         await page.waitForIdle()
         const progress = page.locator('.sidebar .monaco-progress-container')
-        await expect(progress).toBeHidden({ timeout: 30_000 })
+        await expect(progress).toBeHidden({ timeout })
         await page.waitForIdle()
       } catch (error) {
         throw new VError(error, `Failed to hide progress`)
