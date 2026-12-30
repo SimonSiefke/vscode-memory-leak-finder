@@ -7,7 +7,7 @@ export const testWorkerRunTests = async (
   absolutePath: string,
   forceRun: boolean,
   runMode: number,
-  platform,
+  platform: string,
   runs: number,
   runCompletion?: () => Promise<unknown>,
 ) => {
@@ -15,10 +15,15 @@ export const testWorkerRunTests = async (
   Assert.string(absolutePath)
   Assert.boolean(forceRun)
   Assert.string(platform)
+  const retiredResources: { id: string; run: number }[] = []
   for (let i = 0; i < runs; i++) {
-    await TestWorkerRunTest.testWorkerRunTest(rpc, connectionId, absolutePath, forceRun, runMode, platform)
+    const resources = await TestWorkerRunTest.testWorkerRunTest(rpc, connectionId, absolutePath, forceRun, runMode, platform)
+    if (Array.isArray(resources)) {
+      for (const id of resources) retiredResources.push({ id, run: i + 1 })
+    }
     if (runCompletion) {
       await runCompletion()
     }
   }
+  return retiredResources
 }

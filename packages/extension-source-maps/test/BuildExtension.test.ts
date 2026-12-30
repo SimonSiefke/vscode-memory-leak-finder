@@ -13,7 +13,8 @@ test.skip('buildExtension - runs npm ci and npm run compile successfully', async
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, command: string, args: string[], options: any) => {
+    invoke: async (method: string, ...params: readonly unknown[]) => {
+      const [command, args, options] = params as [string, string[], any]
       if (method === 'exec.exec') {
         execCalls.push({ args, command, cwd: options?.cwd })
         return {
@@ -55,7 +56,7 @@ test.skip('buildExtension - falls back to npm run build when compile fails', asy
   let callCount = 0
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, command: string, args: string[], options: any) => {
+    invoke: async (method: string) => {
       if (method === 'exec.exec') {
         callCount++
         if (callCount === 1) {
@@ -100,7 +101,7 @@ test.skip('buildExtension - throws error when npm ci fails', async () => {
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string) => {
+    invoke: async (method: string) => {
       if (method === 'exec.exec') {
         return {
           exitCode: 1,
@@ -131,7 +132,7 @@ test.skip('buildExtension - throws error when both compile and build fail', asyn
   let callCount = 0
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string) => {
+    invoke: async (method: string) => {
       if (method === 'exec.exec') {
         callCount++
         if (callCount === 1) {
@@ -194,7 +195,8 @@ test.skip('buildExtension - uses correct node version in commands', async () => 
   let capturedNodeVersion: string | undefined
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, command: string, args: string[]) => {
+    invoke: async (method: string, ...params: readonly unknown[]) => {
+      const [command, args] = params as [string, string[]]
       if (method === 'exec.exec' && command === 'bash') {
         const commandStr = args[1]
         if (commandStr.includes('nvm use')) {

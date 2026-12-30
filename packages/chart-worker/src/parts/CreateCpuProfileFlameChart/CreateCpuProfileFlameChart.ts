@@ -5,6 +5,7 @@ interface CpuProfileFrame {
   readonly hitCount?: number
   readonly location?: string
   readonly name?: string
+  readonly originalLocation?: string
   readonly selfTimeMs?: number
   readonly startMs?: number
   readonly totalTimeMs?: number
@@ -17,6 +18,7 @@ interface NormalizedCpuProfileFrame {
   readonly hitCount: number
   readonly location: string
   readonly name: string
+  readonly originalLocation: string
   readonly selfTimeMs: number
   readonly startMs: number
   readonly totalTimeMs: number
@@ -30,7 +32,10 @@ interface CpuProfileFlameChartOptions {
 
 const DefaultWidth = 1400
 const DefaultRowHeight = 18
-const DefaultHeaderHeight = 72
+// The title and subtitle use the top 50px; tick labels sit 24px above the header bottom, so
+// anything shorter than this draws the "0 ms" label on top of the "Total time" subtitle.
+const MinHeaderHeight = 88
+const DefaultHeaderHeight = MinHeaderHeight
 const HorizontalPadding = 12
 const BottomPadding = 18
 const RectGap = 0.5
@@ -64,6 +69,7 @@ const normalizeFrame = (frame: CpuProfileFrame): NormalizedCpuProfileFrame => {
     hitCount: Math.max(0, Math.floor(toNumber(frame.hitCount))),
     location,
     name,
+    originalLocation: toString(frame.originalLocation),
     selfTimeMs: Math.max(0, toNumber(frame.selfTimeMs)),
     startMs: Math.max(0, toNumber(frame.startMs)),
     totalTimeMs: Math.max(0, toNumber(frame.totalTimeMs)),
@@ -141,7 +147,11 @@ const getLabel = (name: string, width: number): string => {
 }
 
 const getTooltip = (frame: NormalizedCpuProfileFrame): string => {
-  const locationLine = frame.location ? `\nLocation: ${frame.location}` : ''
+  const locationLine = frame.originalLocation
+    ? `\nLocation: ${frame.originalLocation}\nGenerated location: ${frame.location}`
+    : frame.location
+      ? `\nLocation: ${frame.location}`
+      : ''
   return `${frame.name}${locationLine}\nStart: ${roundMetricValue(frame.startMs)} ms\nDuration: ${roundMetricValue(frame.durationMs)} ms\nSelf: ${roundMetricValue(frame.selfTimeMs)} ms\nTotal: ${roundMetricValue(frame.totalTimeMs)} ms\nHits: ${frame.hitCount}`
 }
 
@@ -197,7 +207,7 @@ const renderFrames = (
 export const createCpuProfileFlameChart = (data: readonly CpuProfileFrame[], options: CpuProfileFlameChartOptions): string => {
   const width = options.width || DefaultWidth
   const rowHeight = options.rowHeight || DefaultRowHeight
-  const headerHeight = options.headerHeight || DefaultHeaderHeight
+  const headerHeight = Math.max(options.headerHeight || DefaultHeaderHeight, MinHeaderHeight)
   const frames = mergeFrames(data.map(normalizeFrame).filter((frame) => frame.durationMs > 0))
   const maxDepth = Math.max(0, ...frames.map((frame) => frame.depth))
   const maxTimeMs = roundMetricValue(Math.max(0, ...frames.map((frame) => frame.startMs + frame.durationMs)))
