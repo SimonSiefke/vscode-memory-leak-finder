@@ -65,5 +65,42 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Failed to verify notification message ${expectedMessage}`)
       }
     },
+    async openDoNotDisturbMenu() {
+      try {
+        await page.waitForIdle()
+        const center = page.locator('.notifications-center')
+        await expect(center).toBeVisible()
+        const button = center.locator('.codicon-notifications-do-not-disturb')
+        await expect(button).toBeVisible()
+        await button.click()
+        const menu = page.locator('.context-view.monaco-menu-container .actions-container')
+        await expect(menu).toBeVisible()
+        await expect(menu).toBeFocused()
+      } catch (error) {
+        throw new VError(error, `Failed to open do not disturb menu`)
+      }
+    },
+    async showCenterWithCount(count: number) {
+      try {
+        const quickPick = QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError })
+        const firstRow = page.locator(`.notifications-center .monaco-list-row[data-index="0"][aria-setsize="${count}"]`)
+        const maxTries = 6
+        for (let i = 1; ; i++) {
+          // the center closes when its last notification is gone, for example the progress of activating extensions
+          await quickPick.executeCommand('Notifications: Show Notifications')
+          try {
+            await expect(firstRow).toBeVisible({ timeout: 5000 })
+            break
+          } catch (error) {
+            if (i === maxTries) {
+              throw error
+            }
+          }
+        }
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to show ${count} notifications in the notification center`)
+      }
+    },
   }
 }

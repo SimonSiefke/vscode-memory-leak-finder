@@ -1,0 +1,21 @@
+{
+  "name": "port-attributes-provider-host-restart",
+  "displayName": "Port Attributes Restart",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.0",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "enabledApiProposals": [
+    "portsAttributes"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "port-attributes-restart.register",
+        "title": "Port Attributes Restart: Register Provider"
+      }
+    ]
+  }
+}

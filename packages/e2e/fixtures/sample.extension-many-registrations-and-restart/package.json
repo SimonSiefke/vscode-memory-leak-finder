@@ -1,0 +1,89 @@
+{
+  "name": "extension-many-registrations-and-restart",
+  "displayName": "Many Registrations",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.0",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "many-registrations.register",
+        "title": "Many Registrations: Register All"
+      }
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "manyRegistrations.tree",
+          "name": "Many Registrations Tree"
+        },
+        {
+          "id": "manyRegistrations.webview",
+          "name": "Many Registrations Webview",
+          "type": "webview"
+        }
+      ]
+    },
+    "customEditors": [
+      {
+        "viewType": "manyRegistrations.custom",
+        "displayName": "Many Registrations Custom",
+        "selector": [
+          {
+            "filenamePattern": "*.manyreg"
+          }
+        ]
+      }
+    ],
+    "notebooks": [
+      {
+        "type": "many-registrations-notebook",
+        "displayName": "Many Registrations Notebook",
+        "selector": [
+          {
+            "filenamePattern": "*.manyregnb"
+          }
+        ]
+      }
+    ],
+    "taskDefinitions": [
+      {
+        "type": "many-registrations"
+      }
+    ],
+    "authentication": [
+      {
+        "id": "many-registrations",
+        "label": "Many Registrations"
+      }
+    ],
+    "terminal": {
+      "profiles": [
+        {
+          "id": "manyRegistrations.profile",
+          "title": "Many Registrations Terminal"
+        }
+      ]
+    },
+    "debuggers": [
+      {
+        "type": "many-registrations",
+        "label": "Many Registrations"
+      }
+    ],
+    "notebookRenderer": [
+      {
+        "id": "many-registrations-renderer",
+        "displayName": "Many Registrations Renderer",
+        "entrypoint": "./renderer.js",
+        "mimeTypes": [
+          "application/x-many-registrations"
+        ],
+        "requiresMessaging": "optional"
+      }
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "name": "editor-group-with-webview-editors",
+  "displayName": "Editor Group With Webview Editors",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.74.0"
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "groupFixture.openAndClose",
+        "title": "Group Fixture: Open And Close"
+      }
+    ],
+    "customEditors": [
+      {
+        "viewType": "groupFixture.text",
+        "displayName": "Group Fixture Text",
+        "selector": [
+          {
+            "filenamePattern": "*.fixture-text"
+          }
+        ]
+      },
+      {
+        "viewType": "groupFixture.readonly",
+        "displayName": "Group Fixture Readonly",
+        "selector": [
+          {
+            "filenamePattern": "*.fixture-readonly"
+          }
+        ]
+      }
+    ]
+  }
+}

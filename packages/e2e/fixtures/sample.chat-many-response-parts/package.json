@@ -1,0 +1,48 @@
+{
+  "name": "chat-many-response-parts",
+  "displayName": "Chat Many Parts",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "contributes": {
+    "chatParticipants": [
+      {
+        "id": "chat-many-parts.participant",
+        "name": "parts",
+        "fullName": "Parts",
+        "description": "Answers with many kinds of content",
+        "isDefault": true,
+        "modes": [
+          "agent",
+          "ask",
+          "edit"
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "chat-many-parts.run",
+        "title": "Chat Many Parts: Run"
+      }
+    ],
+    "languageModelChatProviders": [
+      {
+        "vendor": "copilot",
+        "displayName": "Test"
+      }
+    ]
+  },
+  "enabledApiProposals": [
+    "chatParticipantAdditions",
+    "chatParticipantPrivate",
+    "chatProvider",
+    "defaultChatParticipant",
+    "languageModelProxy"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ]
+}

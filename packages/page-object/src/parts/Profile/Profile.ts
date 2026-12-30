@@ -154,5 +154,50 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Failed to remove other profiles`)
       }
     },
+    async removeAndWait(info: any) {
+      try {
+        await page.waitForIdle()
+        const quickPick = QuickPick.create({
+          electronApp,
+          expect,
+          ideVersion,
+          page,
+          platform,
+          VError,
+        })
+        await quickPick.executeCommand(WellKnownCommands.ProfilesDeleteProfile, {
+          stayVisible: true,
+        })
+        const input = page.locator('[placeholder="Select Profiles to Delete"]')
+        await input.type(info.name)
+        const row = page.locator('.monaco-list-row[aria-label="test, Current"]')
+        const rowLabel = row.locator('.quick-input-list-label')
+        await rowLabel.click()
+        await expect(row).toHaveAttribute('aria-checked', 'true')
+        const okButton = page.locator('.monaco-button', {
+          hasText: 'OK',
+        })
+        await okButton.click()
+        const profileBadge = page.locator('.profile-badge', {
+          hasText: 'TE',
+        })
+        // the first profile switch can take longer when the machine is busy
+        await expect(profileBadge).toHaveCount(0, { timeout: 30_000 })
+      } catch (error) {
+        throw new VError(error, `Failed to remove profile`)
+      }
+    },
+    async switchTo({ badge, name }: { badge: string; name: string }) {
+      try {
+        const quickPick = QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError })
+        await quickPick.executeCommand('Profiles: Switch Profile...', { stayVisible: true })
+        await quickPick.select(name)
+        const profileBadge = page.locator('.profile-badge', { hasText: badge })
+        await expect(profileBadge).toHaveCount(name === 'Default' ? 0 : 1, { timeout: 30_000 })
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to switch to profile ${name}`)
+      }
+    },
   }
 }

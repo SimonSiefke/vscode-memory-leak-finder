@@ -1,0 +1,65 @@
+{
+  "name": "extension-features-in-use-and-restart",
+  "displayName": "Features In Use",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.0",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "features-in-use.start",
+        "title": "Features In Use: Start All"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "many-uses",
+        "label": "Features In Use",
+        "languages": [
+          "plaintext"
+        ]
+      }
+    ],
+    "chatParticipants": [
+      {
+        "id": "features-in-use.chat",
+        "name": "featuresinuse",
+        "fullName": "Features In Use",
+        "description": "Features In Use"
+      }
+    ],
+    "languageModelTools": [
+      {
+        "name": "features_in_use_tool",
+        "displayName": "Features In Use",
+        "modelDescription": "Does nothing",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "featuresInUse",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        }
+      }
+    ],
+    "languageModelChatProviders": [
+      {
+        "vendor": "many-uses",
+        "displayName": "Features In Use"
+      }
+    ],
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "many-uses",
+        "label": "Features In Use"
+      }
+    ],
+    "taskDefinitions": [
+      {
+        "type": "many-uses"
+      }
+    ]
+  }
+}

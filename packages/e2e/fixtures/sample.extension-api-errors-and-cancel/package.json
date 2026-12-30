@@ -1,0 +1,76 @@
+{
+  "name": "extension-api-errors-and-cancel",
+  "displayName": "Api Errors",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.0",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "api-errors.run",
+        "title": "Api Errors: Run"
+      }
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "apiErrors.tree",
+          "name": "Api Errors Tree"
+        },
+        {
+          "id": "apiErrors.webview",
+          "name": "Api Errors Webview",
+          "type": "webview"
+        }
+      ]
+    },
+    "customEditors": [
+      {
+        "viewType": "apiErrors.custom",
+        "displayName": "Api Errors Custom",
+        "selector": [
+          {
+            "filenamePattern": "*.apierrors"
+          }
+        ]
+      }
+    ],
+    "notebooks": [
+      {
+        "type": "api-errors-notebook",
+        "displayName": "Api Errors Notebook",
+        "selector": [
+          {
+            "filenamePattern": "*.apierrorsnb"
+          }
+        ]
+      },
+      {
+        "type": "api-errors-run",
+        "displayName": "Api Errors Run",
+        "selector": [
+          {
+            "filenamePattern": "*.apierrorsrun"
+          }
+        ]
+      }
+    ],
+    "taskDefinitions": [
+      {
+        "type": "api-errors"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "api-errors",
+        "label": "Api Errors"
+      }
+    ]
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ]
+}

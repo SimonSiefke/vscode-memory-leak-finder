@@ -1,0 +1,29 @@
+{
+  "name": "notebook-untitled-content",
+  "displayName": "Notebook Untitled Content",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "contributes": {
+    "notebooks": [
+      {
+        "type": "untitled-content-test",
+        "displayName": "Untitled Content Test",
+        "selector": [
+          {
+            "filenamePattern": "*.untitled-content-test"
+          }
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "notebook-untitled-content.open",
+        "title": "Notebook Untitled Content: Open"
+      }
+    ]
+  }
+}

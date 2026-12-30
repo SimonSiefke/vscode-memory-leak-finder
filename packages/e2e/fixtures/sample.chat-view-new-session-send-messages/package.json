@@ -1,0 +1,46 @@
+{
+  "name": "chat-view-new-session-send-messages",
+  "displayName": "Chat View New Session Send Messages",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "chatSessions": [
+      {
+        "type": "view-agent",
+        "name": "view-agent",
+        "displayName": "View Agent",
+        "description": "A chat session type that creates a session for the first message",
+        "canDelegate": true,
+        "welcomeTitle": "View Agent",
+        "welcomeMessage": "The first message creates a session.",
+        "supportsAutoModel": true
+      }
+    ],
+    "languageModelChatProviders": [
+      {
+        "vendor": "copilot",
+        "displayName": "Test"
+      }
+    ],
+    "commands": [
+      {
+        "command": "chat-view-new-session.open",
+        "title": "Chat View New Session: Open"
+      }
+    ]
+  },
+  "enabledApiProposals": [
+    "chatParticipantAdditions",
+    "chatParticipantPrivate",
+    "chatProvider",
+    "chatSessionsProvider",
+    "languageModelProxy"
+  ]
+}

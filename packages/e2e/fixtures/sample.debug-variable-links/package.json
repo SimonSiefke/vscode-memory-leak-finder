@@ -1,0 +1,35 @@
+{
+  "name": "debug-variable-links",
+  "displayName": "Debug Variable Links",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "breakpoints": [
+      {
+        "language": "javascript"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "variable-links",
+        "label": "Variable Links",
+        "languages": [
+          "javascript"
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "debug-variable-links.start",
+        "title": "Debug Variable Links: Start"
+      }
+    ]
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "name": "extension-api-use-and-dispose",
+  "displayName": "Api Use",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.0",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "api-use.run",
+        "title": "Api Use: Run"
+      }
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "apiUse.tree",
+          "name": "Api Use Tree"
+        },
+        {
+          "id": "apiUse.webview",
+          "name": "Api Use Webview",
+          "type": "webview"
+        }
+      ]
+    },
+    "customEditors": [
+      {
+        "viewType": "apiUse.custom",
+        "displayName": "Api Use Custom",
+        "selector": [
+          {
+            "filenamePattern": "*.apiuse"
+          }
+        ]
+      }
+    ],
+    "notebooks": [
+      {
+        "type": "api-use-notebook",
+        "displayName": "Api Use Notebook",
+        "selector": [
+          {
+            "filenamePattern": "*.apiusenb"
+          }
+        ]
+      }
+    ],
+    "taskDefinitions": [
+      {
+        "type": "api-use"
+      }
+    ],
+    "authentication": [
+      {
+        "id": "api-use",
+        "label": "Api Use"
+      }
+    ],
+    "terminal": {
+      "profiles": [
+        {
+          "id": "apiUse.profile",
+          "title": "Api Use Terminal"
+        }
+      ]
+    },
+    "debuggers": [
+      {
+        "type": "api-use",
+        "label": "Api Use"
+      }
+    ],
+    "notebookRenderer": [
+      {
+        "id": "api-use-renderer",
+        "displayName": "Api Use Renderer",
+        "entrypoint": "./renderer.js",
+        "mimeTypes": [
+          "application/x-api-use"
+        ],
+        "requiresMessaging": "optional"
+      }
+    ],
+    "languageModelTools": [
+      {
+        "name": "api_use_tool",
+        "displayName": "Api Use",
+        "modelDescription": "Test tool",
+        "inputSchema": {
+          "type": "object"
+        }
+      }
+    ],
+    "mcpServerDefinitionProviders": [
+      {
+        "id": "api-use",
+        "label": "Api Use"
+      }
+    ]
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ]
+}

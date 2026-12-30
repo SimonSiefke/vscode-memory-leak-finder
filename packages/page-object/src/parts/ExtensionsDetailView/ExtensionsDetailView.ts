@@ -209,5 +209,29 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Failed to verify extension detail tab ${text}`)
       }
     },
+    async enableDisabledExtension() {
+      try {
+        // unlike enableExtension this fails when the extension is not enabled afterwards
+        const extensionEditor = page.locator('.extension-editor')
+        const disabledStatusLabel = extensionEditor.locator('.extension-status-label[aria-label="Disabled"]')
+        await expect(disabledStatusLabel).toBeVisible()
+        const enableAction = extensionEditor
+          .locator('.action-item:not(.disabled) .action-label[aria-label^="Enable"]:not(.disabled)')
+          .first()
+        await expect(enableAction).toBeVisible()
+        // the actions are rendered again when the extension has been removed
+        await page.waitForIdle()
+        await enableAction.click()
+        await expect(disabledStatusLabel).toBeHidden()
+        await page.waitForIdle()
+        const disableAction = extensionEditor
+          .locator('.action-item:not(.disabled) .action-label[aria-label^="Disable"]:not(.disabled)')
+          .first()
+        await expect(disableAction).toBeVisible()
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to enable the disabled extension`)
+      }
+    },
   }
 }

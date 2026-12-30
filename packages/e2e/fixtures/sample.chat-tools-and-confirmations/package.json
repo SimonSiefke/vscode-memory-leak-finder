@@ -1,0 +1,116 @@
+{
+  "name": "chat-tools-and-confirmations",
+  "displayName": "Chat Tools",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "contributes": {
+    "chatParticipants": [
+      {
+        "id": "chat-tools.participant",
+        "name": "editor",
+        "fullName": "Editor",
+        "description": "Edits files",
+        "isDefault": true,
+        "modes": [
+          "agent",
+          "ask",
+          "edit"
+        ],
+        "locations": [
+          "panel",
+          "editor",
+          "terminal",
+          "notebook"
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "chat-tools.run",
+        "title": "Chat Tools: Run"
+      }
+    ],
+    "languageModelChatProviders": [
+      {
+        "vendor": "copilot",
+        "displayName": "Test"
+      }
+    ],
+    "languageModelTools": [
+      {
+        "name": "chat_tools_text",
+        "displayName": "Tool text",
+        "modelDescription": "Returns text",
+        "toolReferenceName": "tooltext",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      {
+        "name": "chat_tools_image",
+        "displayName": "Tool image",
+        "modelDescription": "Returns image",
+        "toolReferenceName": "toolimage",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      {
+        "name": "chat_tools_files",
+        "displayName": "Tool files",
+        "modelDescription": "Returns files",
+        "toolReferenceName": "toolfiles",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      {
+        "name": "chat_tools_error",
+        "displayName": "Tool error",
+        "modelDescription": "Returns error",
+        "toolReferenceName": "toolerror",
+        "canBeReferencedInPrompt": true,
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "enabledApiProposals": [
+    "chatParticipantAdditions",
+    "chatParticipantPrivate",
+    "chatProvider",
+    "defaultChatParticipant",
+    "languageModelProxy"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ]
+}
