@@ -11,16 +11,9 @@ type WebContentsEntry = {
 
 type ResizeWindowWidthOptions = {
   readonly stepDelay?: number
+  readonly stepSize?: number
   readonly width: number
 }
-
-type WindowResizeState = {
-  readonly message?: string
-  readonly status: 'pending' | 'rejected' | 'resolved'
-  readonly width?: number
-}
-
-let windowResizeOperationId = 0
 
 const validateWindowWidth = (width: number): void => {
   if (!Number.isInteger(width) || width <= 0) {
@@ -31,6 +24,12 @@ const validateWindowWidth = (width: number): void => {
 const validateStepDelay = (stepDelay: number): void => {
   if (!Number.isInteger(stepDelay) || stepDelay < 0) {
     throw new TypeError(`Window resize step delay must be a non-negative integer`)
+  }
+}
+
+const validateStepSize = (stepSize: number): void => {
+  if (!Number.isInteger(stepSize) || stepSize <= 0) {
+    throw new TypeError(`Window resize step size must be a positive integer`)
   }
 }
 
@@ -50,6 +49,25 @@ const getWebContentsSummary = (entries: readonly WebContentsEntry[]): string => 
 }
 
 export const create = ({ electronApp, page, VError }: CreateParams) => {
+  // Check the deadline in the worker even if Electron never replies to an evaluation.
+  const createResizeEvaluator = (timeout: number) => {
+    const deadline = performance.now() + timeout
+    return async (expression: string) => {
+      const remaining = deadline - performance.now()
+      const message = `Window resize did not finish within ${timeout}ms`
+      if (remaining <= 0) {
+        throw new Error(message)
+      }
+      const { promise, reject } = Promise.withResolvers<never>()
+      const timer = setTimeout(() => reject(new Error(message)), remaining)
+      try {
+        return await Promise.race([electronApp.evaluate(expression), promise])
+      } finally {
+        clearTimeout(timer)
+      }
+    }
+  }
+
   return {
     async closeWindow(windowId: number) {
       try {
@@ -211,65 +229,28 @@ export const create = ({ electronApp, page, VError }: CreateParams) => {
         throw new VError(error, `Failed to get window visibility`)
       }
     },
-    async resizeWindowWidth({ stepDelay = 16, width }: ResizeWindowWidthOptions): Promise<void> {
+    async resizeWindowWidth({ stepDelay = 16, stepSize = 1, width }: ResizeWindowWidthOptions): Promise<void> {
       try {
         validateWindowWidth(width)
         validateStepDelay(stepDelay)
+        validateStepSize(stepSize)
 
-        const stateKey = `_____windowResizeState${++windowResizeOperationId}`
-        const stateKeyLiteral = JSON.stringify(stateKey)
-        await this.evaluate(
-          getWindowExpression(`const targetWidth = ${width}
-  const stepDelay = ${stepDelay}
-  const initialBounds = window.getBounds()
-  globalThis[${stateKeyLiteral}] = { status: 'pending' }
-  const resize = async () => {
-    const direction = Math.sign(targetWidth - initialBounds.width)
-    for (let width = initialBounds.width + direction; direction !== 0 && width !== targetWidth + direction; width += direction) {
-      window.setBounds({
-        ...initialBounds,
-        width,
-      })
-      await new Promise((resolve) => setTimeout(resolve, stepDelay))
-    }
-    return window.getBounds().width
-  }
-  resize().then(
-    (actualWidth) => {
-      globalThis[${stateKeyLiteral}] = { status: 'resolved', width: actualWidth }
-    },
-    (error) => {
-      globalThis[${stateKeyLiteral}] = {
-        message: String(error && error.message ? error.message : error),
-        status: 'rejected',
-      }
-    },
-  )`),
-        )
-
-        const timeout = Math.max(10_000, stepDelay * 10_000)
-        const startTime = performance.now()
-        try {
-          while (true) {
-            const state = (await this.evaluate(`globalThis[${stateKeyLiteral}]`)) as WindowResizeState
-            if (state?.status === 'resolved') {
-              if (state.width !== width) {
-                throw new Error(`Expected window width ${width}, got ${state.width}`)
-              }
-              await page.waitForIdle()
-              return
-            }
-            if (state?.status === 'rejected') {
-              throw new Error(state.message || `Window resize failed`)
-            }
-            if (performance.now() - startTime > timeout) {
-              throw new Error(`Window resize did not finish within ${timeout}ms`)
-            }
-            await new Promise((resolve) => setTimeout(resolve, 50))
-          }
-        } finally {
-          await this.evaluate(`delete globalThis[${stateKeyLiteral}]`)
+        // Drive each step from the worker. Electron's main-process timers can stall during a resize.
+        const evaluate = createResizeEvaluator(Math.max(10_000, stepDelay * 10_000))
+        const { bounds, id } = await evaluate(getWindowExpression('return { bounds: window.getBounds(), id: window.id }'))
+        const windowExpression = `globalThis._____electron.BrowserWindow.fromId(${id})`
+        const direction = Math.sign(width - bounds.width)
+        const distance = Math.abs(width - bounds.width)
+        for (let offset = 0; offset < distance; offset += stepSize) {
+          const nextWidth = bounds.width + direction * Math.min(offset + stepSize, distance)
+          await evaluate(`${windowExpression}.setBounds(${JSON.stringify({ ...bounds, width: nextWidth })})`)
+          await new Promise((resolve) => setTimeout(resolve, stepDelay))
         }
+        const actualWidth = await evaluate(`${windowExpression}.getBounds().width`)
+        if (actualWidth !== width) {
+          throw new Error(`Expected window width ${width}, got ${actualWidth}`)
+        }
+        await page.waitForIdle()
       } catch (error) {
         throw new VError(error, `Failed to resize window to width ${width}`)
       }
@@ -277,7 +258,8 @@ export const create = ({ electronApp, page, VError }: CreateParams) => {
     async setWindowWidth(width: number): Promise<void> {
       try {
         validateWindowWidth(width)
-        const actualWidth = await this.evaluate(
+        const evaluate = createResizeEvaluator(10_000)
+        const actualWidth = await evaluate(
           getWindowExpression(`if (window.isMaximized()) {
     window.unmaximize()
   }

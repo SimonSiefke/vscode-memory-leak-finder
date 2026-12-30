@@ -15,7 +15,7 @@ jest.unstable_mockModule('../src/parts/Stdout/Stdout.ts', () => {
 
 const mockRpc = MockRpc.create({
   commandMap: {},
-  invoke: (method: string) => {
+  invoke: async (method: string) => {
     if (method === 'Stdout.getWatchUsageMessage') {
       return 'watch usage'
     }
@@ -99,6 +99,7 @@ test('initialStart - watch mode - show details', async () => {
     downloadUserDataZipFileUrl: '',
     enableExtensions: false,
     enableProxy: false,
+    launchAgentWindow: false,
     filter: '',
     headless: false,
     ide: '',
@@ -119,6 +120,7 @@ test('initialStart - watch mode - show details', async () => {
     measureAfter: false,
     measureNode: false,
     openDevtools: false,
+    webSocketCompression: false,
     pageObjectPath: '',
     platform: '',
     processRootStrategy: 'launch-pid',
@@ -146,7 +148,7 @@ test('initialStart - watch mode - show details', async () => {
     watch: true,
     workers: false,
   }
-  // @ts-ignore
+  // @ts-expect-error
   WatchUsage.print.mockImplementation(async () => 'watch usage')
   await InitialStart.initialStart(options)
   expect(SpecialStdin.start).toHaveBeenCalledTimes(1)
@@ -176,6 +178,7 @@ test('initialStart - watch mode - start running', async () => {
     downloadUserDataZipFileUrl: '',
     enableExtensions: false,
     enableProxy: false,
+    launchAgentWindow: false,
     filter: 'a',
     headless: false,
     ide: '',
@@ -196,6 +199,7 @@ test('initialStart - watch mode - start running', async () => {
     measureAfter: false,
     measureNode: false,
     openDevtools: false,
+    webSocketCompression: false,
     pageObjectPath: '',
     platform: '',
     processRootStrategy: 'launch-pid',
@@ -251,6 +255,7 @@ test('initialStart - start running', async () => {
     downloadUserDataZipFileUrl: '',
     enableExtensions: false,
     enableProxy: false,
+    launchAgentWindow: false,
     filter: 'a',
     headless: false,
     ide: '',
@@ -271,6 +276,7 @@ test('initialStart - start running', async () => {
     measureAfter: false,
     measureNode: false,
     openDevtools: false,
+    webSocketCompression: false,
     pageObjectPath: '',
     platform: '',
     processRootStrategy: 'launch-pid',
@@ -326,6 +332,7 @@ test('initialStart - convert requests to mocks', async () => {
     downloadUserDataZipFileUrl: '',
     enableExtensions: false,
     enableProxy: false,
+    launchAgentWindow: false,
     filter: 'a',
     headless: false,
     ide: '',
@@ -346,6 +353,7 @@ test('initialStart - convert requests to mocks', async () => {
     measureAfter: false,
     measureNode: false,
     openDevtools: false,
+    webSocketCompression: false,
     pageObjectPath: '',
     platform: '',
     processRootStrategy: 'launch-pid',
@@ -402,6 +410,7 @@ test('initialStart - enables environment flag for disabling vscode node modules 
     downloadUserDataZipFileUrl: '',
     enableExtensions: false,
     enableProxy: false,
+    launchAgentWindow: false,
     filter: 'a',
     headless: false,
     ide: '',
@@ -422,6 +431,7 @@ test('initialStart - enables environment flag for disabling vscode node modules 
     measureAfter: false,
     measureNode: false,
     openDevtools: false,
+    webSocketCompression: false,
     pageObjectPath: '',
     platform: '',
     processRootStrategy: 'launch-pid',
@@ -483,6 +493,7 @@ test('initialStart - computes vscode node modules cache key from commit', async 
     downloadUserDataZipFileUrl: '',
     enableExtensions: false,
     enableProxy: false,
+    launchAgentWindow: false,
     filter: 'a',
     headless: false,
     ide: '',
@@ -503,6 +514,7 @@ test('initialStart - computes vscode node modules cache key from commit', async 
     measureAfter: false,
     measureNode: false,
     openDevtools: false,
+    webSocketCompression: false,
     pageObjectPath: '',
     platform: '',
     processRootStrategy: 'launch-pid',
@@ -558,6 +570,7 @@ test('initialStart - resolve vscode commit hash', async () => {
     downloadUserDataZipFileUrl: '',
     enableExtensions: false,
     enableProxy: false,
+    launchAgentWindow: false,
     filter: 'a',
     headless: false,
     ide: '',
@@ -578,6 +591,7 @@ test('initialStart - resolve vscode commit hash', async () => {
     measureAfter: false,
     measureNode: false,
     openDevtools: false,
+    webSocketCompression: false,
     pageObjectPath: '',
     platform: '',
     processRootStrategy: 'launch-pid',
@@ -615,7 +629,11 @@ test('initialStart - resolve vscode commit hash', async () => {
 test('cli run - create all mock data zip flag', async () => {
   const Cli = await import('../src/parts/Cli/Cli.ts')
   const CreateAllMockDataZip = await import('../src/parts/CreateAllMockDataZip/CreateAllMockDataZip.ts')
+  const StartRunning = await import('../src/parts/StartRunning/StartRunning.ts')
+  const StdoutWorker = await import('../src/parts/StdoutWorker/StdoutWorker.ts')
 
+  // Install the fake on the module instance loaded after jest.resetModules().
+  StdoutWorker.set(mockRpc)
   await Cli.run('linux', 'x64', ['--create-all-mock-data-zip'], {})
 
   expect(CreateAllMockDataZip.createAllMockDataZip).toHaveBeenCalledTimes(1)
