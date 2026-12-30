@@ -49,6 +49,18 @@ npm run e2e:bun -- --only '^bun-serve-matrix'
 
 See [Node.js and Bun e2e documentation](packages/node-e2e/README.md). These scenarios run on demand and are not part of CI.
 
+## Compare existing heap snapshots
+
+Compare two `.heapsnapshot` files, for example from Chrome DevTools or `v8.writeHeapSnapshot()`, without launching VS Code:
+
+```sh
+node packages/cli/bin/test.js compare-snapshots before.heapsnapshot after.heapsnapshot --min-growth 5
+```
+
+It lists the functions and class instances whose count grew, and `--output <file>` writes the full list as JSON. Plain objects,
+strings and arrays are not included. Heap snapshots don't contain script urls, so locations look like `script 12:34:5`. To get
+source locations, pass `--script-map <file>`, a JSON object from script id to `url` and optional `sourceMapUrl`.
+
 ## Edit telemetry snapshots
 
 See [edit telemetry snapshot coverage](packages/docs/site/scenarios/edit-telemetry-document-snapshots.md)

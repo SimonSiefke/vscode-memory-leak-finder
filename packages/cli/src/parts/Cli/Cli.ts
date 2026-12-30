@@ -22,6 +22,11 @@ export const run = async (platform: string, arch: string, rawArgv: readonly stri
     process.stdout.write(getHelpMessage())
     return
   }
+  if (rawArgv[0] === 'compare-snapshots') {
+    const { compareSnapshots } = await import('../CompareSnapshots/CompareSnapshots.ts')
+    await compareSnapshots(rawArgv.slice(1))
+    return
+  }
   if (isDuplicateCodeMeasure(rawArgv)) {
     const argv = normalizeArgv(rawArgv, CliFlags.duplicateCodeFlags)
     const { measureDuplicateCode } = await import('../MeasureDuplicateCode/MeasureDuplicateCode.ts')
