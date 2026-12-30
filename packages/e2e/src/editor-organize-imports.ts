@@ -55,7 +55,6 @@ export const unused = () => {
   await Editor.shouldHaveBreadCrumb('main')
   await Editor.shouldHaveSquigglyError()
   await Editor.setCursor(1, 1)
-  // @ts-ignore
   await Editor.shouldHaveLightBulb()
 }
 
@@ -68,6 +67,8 @@ export const main = () => {
   return used()
 }
 `)
+  // Save so that restoring the original file below reloads the editor instead of leaving it dirty.
+  await Editor.save({ viaKeyBoard: true })
   await Workspace.add({
     content: originalContent,
     name: 'src/main.ts',
