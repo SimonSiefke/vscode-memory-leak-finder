@@ -56,7 +56,7 @@ export const setup = async ({ ChatEditor, Editor, SideBar, Workspace }: TestCont
 }
 
 export const run = async ({ ChatEditor, Workspace }: TestContext): Promise<void> => {
-  // @ts-ignore
+  // @ts-expect-error
   const workspacePath = Workspace.getPath()
   const prompt = `Run the tests with node --test and fix the failing test in this workspace: ${workspacePath}. The implementation in ${workspacePath}/src/add.js is already correct, so prefer fixing ${workspacePath}/test/add.test.js. When you use file tools, pass absolute paths under ${workspacePath}, not relative paths.`
   await ChatEditor.sendMessage({

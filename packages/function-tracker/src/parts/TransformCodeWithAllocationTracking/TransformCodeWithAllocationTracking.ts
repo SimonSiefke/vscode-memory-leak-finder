@@ -31,7 +31,10 @@ const collectAllocationLocations = (
   return allocationLocations
 }
 
-export const transformCodeWithAllocationTracking = (code: string, options: TransformOptions = {}): string => {
+export const transformCodeWithAllocationTracking = (
+  code: string,
+  options: TransformOptions & { readonly trackBytes?: boolean } = {},
+): string => {
   if (!code) {
     return ''
   }
@@ -47,7 +50,12 @@ export const transformCodeWithAllocationTracking = (code: string, options: Trans
     })
 
     const allocationLocations = collectAllocationLocations(originalAst, options.includeGeneratedLocation)
-    const plugin = createAllocationWrapperPlugin({ allocationLocations, scriptId })
+    const plugin = createAllocationWrapperPlugin({
+      allocationLocations,
+      includeGeneratedLocation: options.includeGeneratedLocation,
+      scriptId,
+      trackBytes: options.trackBytes ?? false,
+    })
     traverse2(originalAst, plugin)
     allocationLocations.clear()
 

@@ -2,23 +2,21 @@
   "name": "@vscode-memory-leak-finder/function-tracker",
   "version": "0.0.0-dev",
   "description": "Function call tracking for VS Code performance analysis",
-  "main": "src/index.ts",
+  "main": "src/main.ts",
   "type": "module",
   "scripts": {
     "build": "tsc",
     "test": "node --unhandled-rejections=warn --experimental-vm-modules ../../node_modules/jest/bin/jest.js --detectOpenHandles --forceExit",
-    "test:watch": "node --unhandled-rejections=warn --experimental-vm-modules ../../node_modules/jest/bin/jest.js --watch",
-    "track": "node src/devtools-injector.js",
-    "transform": "node src/transform-script.js"
+    "test:watch": "node --unhandled-rejections=warn --experimental-vm-modules ../../node_modules/jest/bin/jest.js --watch"
   },
   "dependencies": {
-    "@babel/core": "^7.29.7",
-    "@babel/generator": "^7.29.7",
-    "@babel/parser": "^7.29.7",
-    "@babel/traverse": "^7.29.7",
-    "@babel/types": "^7.29.7",
-    "@lvce-editor/assert": "^1.9.0",
-    "@lvce-editor/rpc": "^6.21.0",
+    "@babel/core": "^7.29.13",
+    "@babel/generator": "^7.29.15",
+    "@babel/parser": "^7.29.15",
+    "@babel/traverse": "^7.29.15",
+    "@babel/types": "^7.29.15",
+    "@lvce-editor/assert": "^1.12.0",
+    "@lvce-editor/rpc": "^6.30.0",
     "@lvce-editor/verror": "^1.7.0",
     "source-map": "0.6.1"
   }

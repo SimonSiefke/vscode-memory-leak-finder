@@ -2,10 +2,11 @@ import * as DispatchEvent from '../DispatchEvent/DispatchEvent.ts'
 
 export const setChecked = (element: HTMLElement, options: { value: boolean }): void => {
   const { value } = options
-  const isInput = element instanceof HTMLInputElement && element.type === 'checkbox'
+  // Tag name instead of instanceof, so checkboxes from another realm (auxiliary windows) count too.
+  const isInput = element.tagName === 'INPUT' && (element as HTMLInputElement).type === 'checkbox'
 
   if (isInput) {
-    element.checked = value
+    ;(element as HTMLInputElement).checked = value
     DispatchEvent.change(element, {})
     DispatchEvent.input(element, {})
   } else {

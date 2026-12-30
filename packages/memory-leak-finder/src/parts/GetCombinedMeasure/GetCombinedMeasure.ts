@@ -10,6 +10,7 @@ export const getCombinedMeasure = async (
   connectionId: number,
   pid: number,
   electronWebSocketUrl = '',
+  webSocketCompression = false,
 ): Promise<Dynamic> => {
   Assert.object(session)
   Assert.string(measureId)
@@ -21,7 +22,7 @@ export const getCombinedMeasure = async (
   if (!measure.create) {
     throw new Error(`measure.create not available for ${measureId}`)
   }
-  const measureArgs = measure.create({ ...session, electronWebSocketUrl, connectionId, pid })
+  const measureArgs = measure.create({ ...session, electronWebSocketUrl, connectionId, pid, webSocketCompression })
   const combinedMeasure = MemoryLeakFinder.combine(measureArgs)
   return combinedMeasure
 }

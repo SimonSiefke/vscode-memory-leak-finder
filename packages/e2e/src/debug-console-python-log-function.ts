@@ -57,11 +57,9 @@ export const run = async ({ DebugConsole }: TestContext): Promise<void> => {
     hasSuggest: true,
   })
 
-  // @ts-ignore
   await DebugConsole.expand({
     label: '<function add',
   })
-  // @ts-ignore
   await DebugConsole.expand({
     label: 'Variable special variables',
   })

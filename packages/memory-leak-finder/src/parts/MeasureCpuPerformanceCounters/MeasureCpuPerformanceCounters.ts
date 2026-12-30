@@ -1,107 +1,25 @@
-import type { Dynamic } from '../Types/Types.ts'
-import {
-  formatCpuPerformanceCountersSummary,
-  parsePerfStatOutput,
-  toCpuPerformanceCounterRows,
-} from '../CpuPerformanceCounters/CpuPerformanceCounters.ts'
+import { createLinuxSpecificMeasure } from '../CreateLinuxSpecificMeasure/CreateLinuxSpecificMeasure.ts'
 import * as GetElectronWindowProcessId from '../GetElectronWindowProcessId/GetElectronWindowProcessId.ts'
+import { getPerformanceSamples } from '../GetPerformanceSamples/GetPerformanceSamples.ts'
 import * as MeasureId from '../MeasureId/MeasureId.ts'
-import * as PerfStat from '../PerfStat/PerfStat.ts'
+import type { Dynamic } from '../Types/Types.ts'
 
-interface CpuPerformanceCountersState {
-  readonly electronWebSocketUrl: string
-  readonly launchPid: number
-  readonly targetId: string
-  perfSession?: PerfStat.PerfStatSession
-}
-
-export const id = MeasureId.CpuPerformanceCounters
-
-export const targets: readonly Dynamic[] = []
-
-export const create = ({
+// perf stat runs in the linux-specific-measures worker; resolving the window process
+// needs the DevTools connection, so that part stays in this process.
+const getStartArgs = async ({
   electronWebSocketUrl = '',
-  pid,
   targetId = '',
-}: {
-  electronWebSocketUrl?: string
-  pid: number
-  targetId?: string
-}) => {
-  return [
-    {
-      electronWebSocketUrl,
-      launchPid: pid,
-      targetId,
-    },
-  ]
+  webSocketCompression = false,
+}: Dynamic): Promise<readonly Dynamic[]> => {
+  return [await GetElectronWindowProcessId.getElectronWindowProcessId(electronWebSocketUrl, targetId, webSocketCompression)]
 }
 
-const getPerfPid = async (state: CpuPerformanceCountersState): Promise<number> => {
-  const windowPid = await GetElectronWindowProcessId.getElectronWindowProcessId(state.electronWebSocketUrl, state.targetId)
-  return windowPid ?? state.launchPid
-}
+const measure = createLinuxSpecificMeasure(MeasureId.CpuPerformanceCounters, 'CpuPerformanceCounters', { getStartArgs })
 
-export const start = async (state: CpuPerformanceCountersState) => {
-  const pid = await getPerfPid(state)
-  const perfSession = await PerfStat.startPerfStat(pid)
-  state.perfSession = perfSession
-  return {
-    command: ['perf', ...perfSession.args],
-    perfPid: perfSession.process.pid,
-    pid,
-  }
-}
+export const { id, targets, create, start, stop, releaseResources, isLeak, summary } = measure
 
-export const stop = async (state: CpuPerformanceCountersState) => {
-  if (!state.perfSession) {
-    throw new Error('perf stat was not started')
-  }
-  const result = await PerfStat.stopPerfStat(state.perfSession)
-  const counters = parsePerfStatOutput(result.stderr)
-  return {
-    code: result.code,
-    command: ['perf', ...state.perfSession.args],
-    perfPid: state.perfSession.process.pid,
-    pid: state.perfSession.pid,
-    rawOutput: result.stderr,
-    signal: result.signal,
-    ...counters,
-  }
-}
-
-export const releaseResources = async (state: CpuPerformanceCountersState) => {
-  if (state.perfSession && state.perfSession.process.exitCode === null && !state.perfSession.process.killed) {
-    await PerfStat.stopPerfStat(state.perfSession)
-  }
-}
-
-const getPerformanceSamples = (context: Dynamic): readonly Dynamic[] => {
-  if (!Array.isArray(context?.testRunResults)) {
-    return []
-  }
-  return context.testRunResults
-    .map((result: Dynamic) => result?.performanceScenario)
-    .filter((result: Dynamic) => result && typeof result.latencyMs === 'number')
-}
-
-export const compare = (_before: Dynamic, after: Dynamic, context?: Dynamic) => {
-  const metrics = toCpuPerformanceCounterRows(after)
-  return {
-    isLeak: false,
-    metrics,
-    performanceSamples: getPerformanceSamples(context),
-    raw: {
-      after,
-      before: _before,
-    },
-  }
-}
-
-export const isLeak = () => {
-  return false
-}
-
-export const summary = ({ metrics }: Dynamic) => {
-  return formatCpuPerformanceCountersSummary(metrics)
+export const compare: typeof measure.compare = async (before, after, context, state) => {
+  const result = await measure.compare(before, after, context, state)
+  // The summary from the worker is looked up by the identity of the result
+  return Object.assign(result, { performanceSamples: getPerformanceSamples(context) })
 }

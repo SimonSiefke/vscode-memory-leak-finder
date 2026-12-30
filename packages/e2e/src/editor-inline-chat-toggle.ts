@@ -27,9 +27,7 @@ export const setup = async ({ Editor, Electron, Extensions, SideBar, Workspace }
 }
 
 export const run = async ({ Editor }: TestContext): Promise<void> => {
-  // @ts-ignore
   await Editor.showInlineChat()
-  // @ts-ignore
   await Editor.hideInlineChat()
 }
 

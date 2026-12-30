@@ -8,5 +8,5 @@ export const runTest = async (pageObject: any, file: string, forceRun: boolean, 
     return { skipped: true, wasOriginallySkipped }
   }
   const stageResult = await TestStage.run(module, pageObject)
-  return { ...stageResult, skipped: false, wasOriginallySkipped }
+  return { skipped: false, wasOriginallySkipped, stageResult }
 }
