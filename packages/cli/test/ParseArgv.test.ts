@@ -822,3 +822,11 @@ test('parseArgv - workers accepts an optional count', () => {
 test('parseArgv - rejects a misspelled option', () => {
   expect(() => ParseArgv.parseArgv('linux', 'x64', ['--mesure', 'heap-usage'])).toThrow('Unknown option --mesure. Did you mean --measure?')
 })
+
+test('parseArgv - tracked everything enables tracking transform', () => {
+  for (const measure of ['tracked-everything', 'trackedEverything']) {
+    const options = ParseArgv.parseArgv('linux', 'x64', ['--measure', measure])
+    expect(options.measure).toBe(measure)
+    expect(options.trackFunctions).toBe(true)
+  }
+})

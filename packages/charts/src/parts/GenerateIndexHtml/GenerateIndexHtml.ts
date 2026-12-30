@@ -45,6 +45,11 @@ export const getChartAlt = (file: string, measure?: string): string => {
 
 const getMiddleHtml = (dirents: string[], measure?: string) => {
   let html = '<ul class="Charts">\n'
+  for (const directory of ['memory-city', 'tracked-everything']) {
+    if (dirents.includes(directory)) {
+      html += `        <li class="Chart"><a href="./${directory}/index.html">Open ${directory.replaceAll('-', ' ')}</a></li>\n`
+    }
+  }
   for (const dirent of dirents) {
     if (!dirent.endsWith('.svg')) {
       continue

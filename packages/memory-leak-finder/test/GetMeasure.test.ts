@@ -192,3 +192,16 @@ test.each([
 ] as const)('getMeasure resolves %s to %s', (id, exportName) => {
   expect(GetMeasure.getMeasure({ Measures }, id)).toBe(Measures[exportName])
 })
+
+test('getMeasure resolves tracked everything public measure id', () => {
+  const measure = {
+    id: 'trackedEverything',
+  }
+  const MemoryLeakFinder = {
+    Measures: {
+      MeasureTrackedEverything: measure,
+    },
+  }
+  expect(GetMeasure.getMeasure(MemoryLeakFinder, 'tracked-everything')).toBe(measure)
+  expect(GetMeasure.getMeasure(MemoryLeakFinder, 'trackedEverything')).toBe(measure)
+})

@@ -38,6 +38,11 @@ export const run = async (platform: string, arch: string, rawArgv: readonly stri
   }
   const options = ParseArgv.parseArgv(platform, arch, argv, env)
   Stdout.setColorEnabled(options.color)
+  if (options.measure === 'tracked-everything' || options.measure === 'trackedEverything') {
+    console.warn(
+      'Warning: tracked-everything exhaustively instruments source-observable creations and substantially changes runtime performance and memory use.',
+    )
+  }
 
   // Parse isGithubActions once at startup
   const isGithubActions = Boolean(env.GITHUB_ACTIONS)

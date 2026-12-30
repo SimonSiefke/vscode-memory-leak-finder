@@ -441,6 +441,8 @@ const parseTrackFunctions = (argv: readonly string[]): boolean => {
     measure === 'activeIntervalCount' ||
     measure === 'active-timeout-count' ||
     measure === 'activeTimeoutCount' ||
+    measure === 'tracked-everything' ||
+    measure === 'trackedEverything' ||
     measure === 'tracked-timeouts' ||
     measure === 'trackedTimeouts'
   )
