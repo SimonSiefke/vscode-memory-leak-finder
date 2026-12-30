@@ -65,7 +65,8 @@ export const create = ({ expect, page, VError, ideVersion, electronApp, platform
         const preview = page.locator('.image-carousel-editor')
         await expect(preview).toBeVisible()
         await page.waitForIdle()
-        const image = preview.locator('.main-image')
+        // Newer VS Code versions render the current image in .image-viewer instead of .main-image.
+        const image = preview.locator('.main-image, .image-viewer img').first()
         await expect(image).toBeVisible()
         await page.waitForIdle()
         // TODO
