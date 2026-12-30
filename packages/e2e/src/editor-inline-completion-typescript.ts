@@ -12,7 +12,6 @@ export const setup = async ({ Editor, Extensions, SideBar, Workspace }: TestCont
       name: 'test.ts',
     },
   ])
-  // @ts-ignore
   await Extensions.add({
     expectedName: 'inline-completion-provider-typescript',
     path: '.vscode-extensions-source/inline-completion-provider-typescript',
@@ -24,7 +23,6 @@ export const setup = async ({ Editor, Extensions, SideBar, Workspace }: TestCont
   await Extensions.search(`@id:e2e-tests.inline-completion-provider-typescript`)
   await Extensions.first.shouldHaveActivationTime()
   await SideBar.hide()
-  // @ts-ignore
   await Editor.waitforTextFileReady('test.ts')
   await Editor.deleteCharactersLeft({ count: 1 })
   await Editor.deleteAll()
@@ -34,7 +32,6 @@ export const setup = async ({ Editor, Extensions, SideBar, Workspace }: TestCont
 export const run = async ({ Editor }: TestContext): Promise<void> => {
   await Editor.shouldHaveText('')
   await Editor.type('func')
-  // @ts-ignore
   await Editor.acceptInlineCompletion()
   await Editor.shouldHaveText(`function add(a:number, b:number): number {
   return a+b
