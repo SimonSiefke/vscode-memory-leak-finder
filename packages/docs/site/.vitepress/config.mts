@@ -14,6 +14,7 @@ export default defineConfig({
       { text: 'Leak categories', link: '/guide/leak-categories' },
       { text: 'Measures', link: '/measures/' },
       { text: 'Reports', link: '/reports' },
+      { text: 'Blog', link: 'https://simonsiefke.github.io/vscode-memory-leak-finder/blog/' },
       { text: 'GitHub', link: 'https://github.com/SimonSiefke/vscode-memory-leak-finder' },
     ],
     sidebar: {

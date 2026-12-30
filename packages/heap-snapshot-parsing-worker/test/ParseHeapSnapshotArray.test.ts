@@ -172,3 +172,20 @@ test('parseHeapSnapshotArray - handles incorrect number of elements', () => {
     }
   }).toThrow('Incorrect number of nodes in heapsnapshot, expected 3, but got 2')
 })
+
+test('parseHeapSnapshotArray - same result for every chunk size', () => {
+  const numbers = [0, 1, 10, 4_294_967_295, 2_147_483_648, 0, 7, 123_456, 99]
+  for (const text of [`${numbers.join(',')}]`, `${numbers.join('\n,')}\n]`, `${numbers.join(', ')} ]`, `-${numbers.join(',-')}]`]) {
+    const data = new TextEncoder().encode(text)
+    for (let chunkSize = 1; chunkSize <= data.length; chunkSize++) {
+      const array = new Uint32Array(numbers.length)
+      let state = { arrayIndex: 0, currentNumber: 0, done: false, hasDigits: false }
+      for (let i = 0; i < data.length; i += chunkSize) {
+        state = parseHeapSnapshotArray(data.subarray(i, i + chunkSize), array, state.arrayIndex, state.currentNumber, state.hasDigits)
+      }
+      expect(state.done).toBe(true)
+      expect(state.arrayIndex).toBe(numbers.length)
+      expect([...array]).toEqual(numbers)
+    }
+  }
+})

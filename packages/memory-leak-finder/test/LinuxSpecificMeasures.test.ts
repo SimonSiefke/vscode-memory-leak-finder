@@ -6,10 +6,12 @@ import * as MeasureLinuxProcessMemory from '../src/parts/MeasureLinuxProcessMemo
 const cases = [
   ['cpu-performance-counters', 'cpuPerformanceCounters', 'MeasureCpuPerformanceCounters'],
   ['cpu-performance-counters-from-start', 'cpuPerformanceCountersFromStart', 'MeasureCpuPerformanceCountersFromStart'],
+  ['linux-allocinfo', 'linuxAllocinfo', 'MeasureLinuxAllocinfo'],
   ['linux-allocation-stacks', 'linuxAllocationStacks', 'MeasureLinuxAllocationStacks'],
   ['linux-cgroup-memory', 'linuxCgroupMemory', 'MeasureLinuxCgroupMemory'],
   ['linux-process-io', 'linuxProcessIo', 'MeasureLinuxProcessIo'],
   ['linux-process-limits', 'linuxProcessLimits', 'MeasureLinuxProcessLimits'],
+  ['linux-kmemleak', 'linuxKmemleak', 'MeasureLinuxKmemleak'],
   ['linux-process-memory', 'linuxProcessMemory', 'MeasureLinuxProcessMemory'],
   ['linux-slab-memory', 'linuxSlabMemory', 'MeasureLinuxSlabMemory'],
   ['peak-memory-high-water', 'peakMemoryHighWater', 'MeasurePeakMemoryHighWater'],

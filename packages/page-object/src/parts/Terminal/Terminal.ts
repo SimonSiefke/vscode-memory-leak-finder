@@ -420,5 +420,43 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
       }
       await page.waitForIdle()
     },
+    async rename(name: string) {
+      try {
+        const quickPick = QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError })
+        await quickPick.executeCommand('Terminal: Rename...', { stayVisible: 'dont-care' })
+        await quickPick.submitInput(name)
+        await expect(page.locator('.part.panel .single-terminal-tab')).toHaveText(new RegExp(name))
+      } catch (error) {
+        throw new VError(error, `Failed to rename terminal`)
+      }
+    },
+    async unsplit() {
+      try {
+        await QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError }).executeCommand('Terminal: Unsplit Terminal')
+        await expect(page.locator('.part.panel .terminal-group .terminal')).toHaveCount(2)
+        await expect(page.locator('.tabs-list .terminal-tabs-entry')).toHaveCount(2)
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to unsplit terminal`)
+      }
+    },
+    async createInEditorArea() {
+      try {
+        await QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError }).executeCommand(
+          'Terminal: Create New Terminal in Editor Area',
+        )
+        await expect(page.locator('.part.editor .terminal-editor .xterm-screen')).toBeVisible()
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to create terminal in editor area`)
+      }
+    },
+    async shouldHaveEditorTerminalCount(count: number) {
+      try {
+        await expect(page.locator('.part.editor .terminal-editor .xterm')).toHaveCount(count)
+      } catch (error) {
+        throw new VError(error, `Expected ${count} terminal editors`)
+      }
+    },
   }
 }

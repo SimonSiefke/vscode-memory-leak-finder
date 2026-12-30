@@ -50,6 +50,9 @@ export const getMeasureRpc = async (
     const electronRpc = await DebuggerCreateIpcConnection.createConnection(electronWebSocketUrl, { webSocketCompression })
     return electronRpc
   }
+  // Without target discovery, Chrome does not report crashed targets and the
+  // pending command of a crashed target never settles.
+  await DevtoolsProtocolTarget.setDiscoverTargets(browserRpc, { discover: true })
   await DevtoolsProtocolTarget.setAutoAttach(sessionRpc, {
     autoAttach: true,
     flatten: true,

@@ -12,6 +12,7 @@ const reportGroups = [
   ['extension-host', 'Extension Host'],
   ['general', 'General'],
   ['node', 'Node'],
+  ['bun', 'Bun'],
   ['shared-process', 'Shared Process'],
   ['pty-host', 'PTY Host'],
   ['integrated-browser', 'Integrated Browser'],

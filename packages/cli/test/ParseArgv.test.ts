@@ -1,6 +1,7 @@
 import { expect, test } from '@jest/globals'
 import { join } from 'node:path'
 import * as ParseArgv from '../src/parts/ParseArgv/ParseArgv.ts'
+import * as TestRunMode from '../src/parts/TestRunMode/TestRunMode.ts'
 import { root } from '../src/parts/Root/Root.ts'
 
 test('parseArgv - empty', () => {
@@ -571,8 +572,9 @@ test('parseArgv - inspect-extensions-port flag not present', () => {
 
 test('parseArgv - inspect ports with invalid number', () => {
   const argv = ['--inspect-ptyhost-port', 'invalid']
-  const options = ParseArgv.parseArgv('linux', 'x64', argv)
-  expect(options.inspectPtyHostPort).toBe(1)
+  expect(() => ParseArgv.parseArgv('linux', 'x64', argv)).toThrow(
+    '--inspect-ptyhost-port must be an integer between 0 and 65535, but got "invalid"',
+  )
 })
 
 test('parseArgv - multiple inspect flags and ports', () => {
@@ -795,4 +797,28 @@ test('parseArgv - websocket compression can be enabled', () => {
   expect(ParseArgv.parseArgv('linux', 'x64', ['--enable-websocket-compression'])).toMatchObject({
     webSocketCompression: true,
   })
+})
+
+test('parseArgv - ide and run mode accept a separate value', () => {
+  expect(ParseArgv.parseArgv('linux', 'x64', ['--ide', 'cursor', '--run-mode', 'vm'])).toMatchObject({
+    ide: 'cursor',
+    runMode: TestRunMode.Vm,
+  })
+})
+
+test('parseArgv - equals syntax works for every option with a value', () => {
+  expect(ParseArgv.parseArgv('linux', 'x64', ['--runs=5', '--only=editor-open.ts', '--measure=heap-usage'])).toMatchObject({
+    filter: 'editor-open.ts',
+    measure: 'heap-usage',
+    runs: 5,
+  })
+})
+
+test('parseArgv - workers accepts an optional count', () => {
+  expect(ParseArgv.parseArgv('linux', 'x64', ['--workers']).workers).toBe(true)
+  expect(ParseArgv.parseArgv('linux', 'x64', ['--workers', '1']).workers).toBe(true)
+})
+
+test('parseArgv - rejects a misspelled option', () => {
+  expect(() => ParseArgv.parseArgv('linux', 'x64', ['--mesure', 'heap-usage'])).toThrow('Unknown option --mesure. Did you mean --measure?')
 })

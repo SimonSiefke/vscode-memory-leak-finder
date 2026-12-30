@@ -1,9 +1,11 @@
 import * as CpuPerformanceCounters from '../MeasureCpuPerformanceCounters/MeasureCpuPerformanceCounters.ts'
 import * as CpuPerformanceCountersFromStart from '../MeasureCpuPerformanceCountersFromStart/MeasureCpuPerformanceCountersFromStart.ts'
+import * as LinuxAllocinfo from '../MeasureLinuxAllocinfo/MeasureLinuxAllocinfo.ts'
 import * as LinuxAllocationStacks from '../MeasureLinuxAllocationStacks/MeasureLinuxAllocationStacks.ts'
 import * as LinuxCgroupMemory from '../MeasureLinuxCgroupMemory/MeasureLinuxCgroupMemory.ts'
 import * as LinuxProcessIo from '../MeasureLinuxProcessIo/MeasureLinuxProcessIo.ts'
 import * as LinuxProcessLimits from '../MeasureLinuxProcessLimits/MeasureLinuxProcessLimits.ts'
+import * as LinuxKmemleak from '../MeasureLinuxKmemleak/MeasureLinuxKmemleak.ts'
 import * as LinuxProcessMemory from '../MeasureLinuxProcessMemory/MeasureLinuxProcessMemory.ts'
 import * as LinuxSlabMemory from '../MeasureLinuxSlabMemory/MeasureLinuxSlabMemory.ts'
 import * as PeakMemoryHighWater from '../MeasurePeakMemoryHighWater/MeasurePeakMemoryHighWater.ts'
@@ -23,10 +25,12 @@ export interface LinuxSpecificMeasure {
 const measures: Readonly<Record<string, LinuxSpecificMeasure>> = {
   CpuPerformanceCounters,
   CpuPerformanceCountersFromStart,
+  LinuxAllocinfo,
   LinuxAllocationStacks,
   LinuxCgroupMemory,
   LinuxProcessIo,
   LinuxProcessLimits,
+  LinuxKmemleak,
   LinuxProcessMemory,
   LinuxSlabMemory,
   PeakMemoryHighWater,

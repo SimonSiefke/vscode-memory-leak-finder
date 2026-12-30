@@ -20,7 +20,7 @@ A typical command selects a scenario, measure, and number of cycles:
 node packages/cli/bin/test.js --cwd packages/e2e --only <scenario> --measure <measure-id> --runs 5
 ```
 
-Use `--help` for current CLI options and available scenario names. A measure can change collection behavior and runtime substantially; begin with a small run count while checking the output. Add `--check-leaks` only for measures that implement a leak assertion. The command writes result JSON beneath `.vscode-memory-leak-finder-results`.
+Use `--help` for current CLI options. Scenario names are the file names in `packages/e2e/src`. A measure can change collection behavior and runtime substantially; begin with a small run count while checking the output. Add `--check-leaks` only for measures that implement a leak assertion. The command writes result JSON beneath `.vscode-memory-leak-finder-results`.
 
 ## Generate charts
 

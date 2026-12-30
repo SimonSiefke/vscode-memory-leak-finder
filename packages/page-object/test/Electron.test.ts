@@ -45,6 +45,7 @@ const createFakeElectronContext = (initialWidth: number) => {
   let bounds = { height: 800, width: initialWidth, x: 0, y: 0 }
   const window = {
     getBounds: () => bounds,
+    id: 42,
     isDestroyed: () => false,
     isVisible: () => true,
     setBounds: (newBounds: typeof bounds) => {
@@ -52,14 +53,15 @@ const createFakeElectronContext = (initialWidth: number) => {
       widths.push(newBounds.width)
     },
   }
+  // Omit setTimeout so the test catches any dependence on Electron’s main-process timers.
   const context = Vm.createContext({
     _____electron: {
       BrowserWindow: {
+        fromId: (id: number) => (id === window.id ? window : null),
         getAllWindows: () => [window],
         getFocusedWindow: () => window,
       },
     },
-    setTimeout,
   })
   const evaluate = jest.fn(async (expression: string) => Vm.runInContext(expression, context))
   return { evaluate, widths }
@@ -135,4 +137,25 @@ test('resizeWindowWidth rejects invalid widths', async () => {
     'Failed to resize window to width 0: TypeError: Window width must be a positive integer',
   )
   expect(evaluate).not.toHaveBeenCalled()
+})
+
+test('resizeWindowWidth times out when Electron stops replying', async () => {
+  jest.useFakeTimers()
+  try {
+    const { evaluate, widths } = createFakeElectronContext(605)
+    const { promise, resolve } = Promise.withResolvers<void>()
+    const { electron } = createElectronPageObject(evaluate)
+    const result = electron.resizeWindowWidth({ stepDelay: 1, width: 600 })
+    const assertion = expect(result).rejects.toThrow('Window resize did not finish within 10000ms')
+    // Let the first step finish, then stall the second setBounds call.
+    await jest.advanceTimersByTimeAsync(0)
+    evaluate.mockReturnValueOnce(promise)
+    await jest.advanceTimersByTimeAsync(10_000)
+    await assertion
+    resolve()
+    await jest.runAllTimersAsync()
+    expect(widths).toEqual([604])
+  } finally {
+    jest.useRealTimers()
+  }
 })

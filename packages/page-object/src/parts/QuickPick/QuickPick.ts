@@ -312,5 +312,26 @@ export const create = ({ expect, ideVersion, page, platform, VError }: CreatePar
       await expect(quickPickInput).toBeFocused({ timeout: 3000 })
       return quickPickInput
     },
+    async showPicker(command: string, item: string) {
+      try {
+        await this.executeCommand(command, { stayVisible: 'dont-care' })
+        const option = page.locator('.quick-input-widget .monaco-list-row .label-name', { hasExactText: item })
+        await expect(option.first()).toBeVisible()
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to show quick pick for command "${command}"`)
+      }
+    },
+    async submitInput(value: string) {
+      try {
+        const input = await this.waitForInputVisible()
+        await input.fill(value)
+        await page.waitForIdle()
+        await input.press('Enter')
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to submit quick input "${value}"`)
+      }
+    },
   }
 }
