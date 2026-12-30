@@ -24,3 +24,9 @@ tags: [Node.js]
 
 The first paragraph. The title is added by the theme, so start headings at `##`.
 ```
+
+Posts of the same day are sorted by the optional `rank` field, lowest first.
+
+## Figures
+
+The components in `site/.vitepress/theme/figures` can be used in every post without an import, for example `<Bars>`, `<Lines>` and `<Timeline>`. Colors are defined in `figures.css` for both themes.

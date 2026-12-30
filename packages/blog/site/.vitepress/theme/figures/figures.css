@@ -1,0 +1,549 @@
+/* Checked for color vision deficiencies and contrast against both page backgrounds. */
+:root {
+  --leak: #cf5a17;
+  --ok: #257de0;
+  --quiet: #a9a79e;
+}
+.dark {
+  --leak: #e76624;
+  --ok: #338ced;
+  --quiet: #626b64;
+}
+.Fig {
+  margin: 2.25rem 0 !important;
+  padding-block: 1.25rem;
+  border-block: 1px solid var(--line);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.Fig p,
+.Fig ul,
+.Fig ol {
+  margin: 0;
+  padding: 0;
+}
+.Fig ul,
+.Fig ol {
+  list-style: none;
+}
+.Fig li + li {
+  margin-top: 0;
+}
+.Fig.Fig > * + * {
+  margin-top: 1rem;
+}
+.FigTitle {
+  font-weight: 650;
+}
+.Fig figcaption {
+  color: var(--text-muted);
+}
+.Fig summary {
+  width: fit-content;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.Fig details table {
+  max-height: 20rem;
+  margin-top: 0.75rem;
+  overflow: auto;
+}
+.Fig .Result {
+  font-variant-numeric: tabular-nums;
+}
+
+.Legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  min-height: 1.5em;
+  color: var(--text-muted);
+}
+.Key::before {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.45rem;
+  border-radius: 2px;
+  background: var(--quiet);
+  content: '';
+}
+.Key.leak::before {
+  background: var(--leak);
+}
+.Key.ok::before {
+  background: var(--ok);
+}
+.Key b {
+  margin-left: 0.4rem;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.Choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.Choice button {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+.Choice button:hover {
+  color: var(--text);
+}
+.Choice button[aria-pressed='true'] {
+  border-color: var(--text);
+  color: var(--text);
+}
+.Sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem 1.5rem;
+}
+.Sliders output {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.Sliders input {
+  display: block;
+  width: 100%;
+  height: 1.75rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.Bars li {
+  display: grid;
+  grid-template-columns: 14rem 1fr;
+  gap: 0 1rem;
+  align-items: center;
+  padding-block: 0.3rem;
+}
+.BarTrack {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.Bar {
+  flex: none;
+  min-width: 2px;
+  height: 1.125rem;
+  border-radius: 0 4px 4px 0;
+  background: var(--quiet);
+}
+.Bar.leak {
+  background: var(--leak);
+}
+.Bar.ok {
+  background: var(--ok);
+}
+.BarValue {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.Columns {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 13rem;
+}
+.Column {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+}
+.ColumnBar {
+  width: 100%;
+  max-width: 24px;
+  border-radius: 4px 4px 0 0;
+  background: var(--ok);
+}
+.ColumnTick {
+  width: 100%;
+  height: 1.75rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--line);
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  text-align: center;
+  white-space: nowrap;
+}
+.Column:hover::after {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  z-index: 1;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--bg);
+  content: attr(data-tip);
+  transform: translate(-50%, 2rem);
+  white-space: nowrap;
+}
+
+.Plot {
+  position: relative;
+  height: 14rem;
+  margin-right: 6px;
+  touch-action: pan-y;
+}
+.Plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.Plot line,
+.Plot polyline {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+.Plot .Grid {
+  stroke: var(--line);
+}
+.Plot .Axis {
+  stroke: var(--quiet);
+}
+.Plot .Line {
+  stroke: var(--ok);
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+.Plot .Line.leak {
+  stroke: var(--leak);
+}
+.PlotMax {
+  position: absolute;
+  top: 0.15rem;
+  left: 0;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+.Dot {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--ok);
+}
+.Dot.leak {
+  background: var(--leak);
+}
+.PlotAxis {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+.Fig.Fig > .PlotAxis {
+  margin-top: 0.4rem;
+}
+
+.Lanes {
+  display: grid;
+  gap: 0.75rem;
+}
+.LaneName {
+  color: var(--text-muted);
+}
+.LaneTrack {
+  position: relative;
+  height: 1.75rem;
+  background: var(--bg-raised);
+}
+.Span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  overflow: visible;
+  padding-left: 1.1rem;
+  border-radius: 3px;
+  background: var(--quiet);
+  color: #111;
+  font-size: 0.8125rem;
+  line-height: 1.75rem;
+  white-space: nowrap;
+}
+.dark .Span.work {
+  color: #fff;
+}
+.Span.leak {
+  background: var(--leak);
+  color: #111;
+}
+.Span.ok {
+  background: var(--ok);
+  color: #fff;
+}
+.dark .Span.ok {
+  color: #111;
+}
+.Marker {
+  position: absolute;
+  top: 0.2rem;
+  z-index: 1;
+  width: 1.35rem;
+  height: 1.35rem;
+  margin-left: -0.675rem;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--bg);
+  font-size: 0.75rem;
+  font-weight: 650;
+  line-height: 1.35rem;
+  text-align: center;
+}
+.Fig .Steps {
+  padding-left: 1.4rem;
+  list-style: decimal;
+}
+
+.Path li {
+  position: relative;
+}
+.PathVia {
+  display: block;
+  margin-left: 1rem;
+  padding: 0.3rem 0 0.3rem 1rem;
+  border-left: 2px solid var(--leak);
+  color: var(--text-muted);
+  font: 0.8125rem/1.5 var(--mono);
+}
+.PathNode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 4px;
+  background: var(--bg-raised);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.Path .leak .PathNode {
+  box-shadow: inset 0 0 0 1.5px var(--leak);
+}
+.PathNode code {
+  padding: 0 !important;
+}
+.PathNode span {
+  color: var(--text-muted);
+}
+
+.Causes button {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem 1rem;
+  width: 100%;
+  padding: 0.6rem 0.5rem;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.Causes button:hover,
+.Causes button[aria-pressed='true'] {
+  background: var(--bg-raised);
+}
+.CauseCount {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.Squares {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 2px;
+}
+.Squares i,
+.Cells i {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 2px;
+  background: var(--ok);
+}
+.Causes button[aria-pressed='true'] i,
+.Cells i.leak {
+  background: var(--leak);
+}
+.Fixes {
+  height: 13rem;
+  overflow-y: auto;
+  font-size: 0.875rem;
+}
+.Fixes a {
+  display: inline-block;
+  min-width: 4.5rem;
+}
+
+.Pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+.Pair code {
+  overflow-wrap: anywhere;
+}
+.Cells {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 3px;
+  min-height: 3.5rem;
+  margin-block: 0.6rem;
+}
+.State {
+  margin-top: 0.6rem !important;
+  padding: 0.6rem 0.8rem !important;
+  border-radius: 4px;
+  background: var(--bg-raised);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.State.leak {
+  box-shadow: inset 0 0 0 2px var(--leak);
+}
+.State.ok {
+  box-shadow: inset 0 0 0 2px var(--ok);
+}
+
+.Chain {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 0.75rem;
+  min-height: 7rem;
+  align-content: flex-start;
+}
+.Chain li {
+  display: flex;
+  align-items: center;
+}
+.ChainNode {
+  padding: 0.35rem 0.7rem;
+  border-radius: 4px;
+  background: var(--bg-raised);
+  box-shadow: inset 0 0 0 1.5px var(--leak);
+  white-space: nowrap;
+}
+.Chain .live .ChainNode {
+  box-shadow: inset 0 0 0 2px var(--ok);
+}
+.Chain .gone {
+  margin-left: 0.5rem;
+}
+.Chain .gone .ChainNode {
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+.ChainLink {
+  padding: 0 0.4rem;
+  border-bottom: 2px solid var(--leak);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.VirtualList {
+  position: relative;
+  height: 252px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+}
+.VirtualRows {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+}
+.VirtualRow {
+  display: flex;
+  flex: none;
+  justify-content: space-between;
+  height: 36px;
+  padding-inline: 0.8rem;
+  border-bottom: 1px solid var(--line);
+  line-height: 35px;
+}
+.VirtualRow span:last-child {
+  color: var(--text-muted);
+}
+
+.BufferRow p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.Buffer {
+  display: flex;
+  gap: 2px;
+  height: 1.5rem;
+  margin-top: 0.35rem;
+}
+.Buffer.empty {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.Buffer i {
+  background: var(--ok);
+}
+.Buffer i.leak {
+  background: var(--leak);
+}
+
+.Lookup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  font: 0.875rem/1.5 var(--mono);
+}
+.LookupKey,
+.LookupEntry {
+  padding: 0.5rem 0.8rem;
+  border-radius: 4px;
+  background: var(--bg-raised);
+}
+.LookupEntry.leak {
+  box-shadow: inset 0 0 0 2px var(--leak);
+}
+.LookupEntry.gone {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.HeapGraph {
+  display: block;
+  width: 100%;
+  height: 26rem;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.HeapGraph:active {
+  cursor: grabbing;
+}
+
+@media (max-width: 36rem) {
+  .Bars li {
+    grid-template-columns: 1fr;
+  }
+  .HeapGraph {
+    height: 20rem;
+  }
+}
