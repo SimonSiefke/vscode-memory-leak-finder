@@ -3,7 +3,7 @@
   "version": "0.0.0-dev",
   "license": "MIT",
   "type": "module",
-  "main": "src/main.js",
+  "main": "src/main.ts",
   "bin": {
     "video-recording-worker": "bin/video-recording-worker.js"
   },
@@ -12,9 +12,10 @@
     "test:watch": "node --unhandled-rejections=warn --experimental-vm-modules ../../node_modules/jest/bin/jest.js --watch"
   },
   "dependencies": {
-    "@lvce-editor/assert": "^1.9.0",
-    "@lvce-editor/rpc": "^6.19.3",
-    "@lvce-editor/verror": "^1.7.0"
+    "@lvce-editor/assert": "^1.12.0",
+    "@lvce-editor/rpc": "^6.30.0",
+    "@lvce-editor/verror": "^1.7.0",
+    "ws": "^8.23.4"
   },
   "devDependencies": {}
 }

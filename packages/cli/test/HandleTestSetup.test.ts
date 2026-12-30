@@ -19,7 +19,7 @@ jest.unstable_mockModule('../src/parts/Stdout/Stdout.ts', () => {
 jest.unstable_mockModule('../src/parts/StdoutWorker/StdoutWorker.ts', () => {
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string) => {
+    invoke: async (method: string) => {
       if (method === 'Stdout.getHandleTestSetupMessage') {
         return '\n\u{1B}[0m\u{1B}[7m\u{1B}[33m SETUP \u{1B}[39m\u{1B}[27m\u{1B}[0m\n'
       }
@@ -60,7 +60,7 @@ test('handleTestSetup - should not write anything when in GitHub Actions', async
   jest.unstable_mockModule('../src/parts/StdoutWorker/StdoutWorker.ts', () => {
     const mockRpc = MockRpc.create({
       commandMap: {},
-      invoke: (method: string) => {
+      invoke: async (method: string) => {
         if (method === 'Stdout.getHandleTestSetupMessage') {
           return '\n\u{1B}[0m\u{1B}[7m\u{1B}[33m SETUP \u{1B}[39m\u{1B}[27m\u{1B}[0m\n'
         }

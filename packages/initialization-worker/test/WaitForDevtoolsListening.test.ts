@@ -14,15 +14,93 @@ const getError = async (fn: any): Promise<any> => {
     await fn()
     throw new NoErrorThrownError()
   } catch (error) {
-    // @ts-ignore
     return error
   }
 }
 
-test('waitForDevtoolsListening - error - electron app not found', async () => {
-  // @ts-ignore
+const crashReportWarning =
+  '(electron) Sending uncompressed crash reports is deprecated and will be removed in a future version of Electron. Set { compress: true } to opt-in to the new behavior. Crash reports will be uploaded gzipped, which most crash reporting servers support.\n'
+
+const compileCacheWarning =
+  'The packaged Node.js compile cache for main is not active (status: disabled, configured: /test/resources/app/node-compile-cache/main, active: none).\n'
+
+test('waitForDevtoolsListening - ignores the packaged compile cache warning', async () => {
   const stream = new EventEmitter()
-  // @ts-ignore
+  const webSocketUrl = 'ws://127.0.0.1:43293/devtools/browser/test'
+  const result = WaitForDevtoolsListening.waitForDevtoolsListening(stream)
+
+  setImmediate(() => {
+    stream.emit('data', compileCacheWarning)
+    setImmediate(() => {
+      stream.emit('data', `DevTools listening on ${webSocketUrl}\n`)
+    })
+  })
+
+  await expect(result).resolves.toBe(webSocketUrl)
+  expect(stream.eventNames()).toEqual([])
+})
+
+test('waitForDevtoolsListening - reports launch errors after the packaged compile cache warning', async () => {
+  const stream = new EventEmitter()
+  const result = WaitForDevtoolsListening.waitForDevtoolsListening(stream)
+
+  setImmediate(() => {
+    stream.emit('data', compileCacheWarning)
+    setImmediate(() => {
+      stream.emit('data', 'Error launching app\nUnable to find Electron app at /test/not-found\n')
+    })
+  })
+
+  await expect(result).rejects.toThrow('Error launching app: Unable to find Electron app at /test/not-found')
+  expect(stream.eventNames()).toEqual([])
+})
+
+test('waitForDevtoolsListening - reports errors sharing a chunk with the packaged compile cache warning', async () => {
+  const stream = new EventEmitter()
+  const result = WaitForDevtoolsListening.waitForDevtoolsListening(stream)
+
+  setImmediate(() => {
+    stream.emit('data', `${compileCacheWarning}Error launching app\nUnable to find Electron app at /test/not-found\n`)
+  })
+
+  await expect(result).rejects.toThrow('Unable to find Electron app at /test/not-found')
+  expect(stream.eventNames()).toEqual([])
+})
+
+test('waitForDevtoolsListening - ignores the uncompressed crash report deprecation warning', async () => {
+  const stream = new EventEmitter()
+  const webSocketUrl = 'ws://127.0.0.1:43293/devtools/browser/01f4838d-0a5e-43dd-8404-f8a1ba2e4ace'
+  const result = WaitForDevtoolsListening.waitForDevtoolsListening(stream)
+
+  setImmediate(() => {
+    stream.emit('data', crashReportWarning)
+    setImmediate(() => {
+      stream.emit('data', `DevTools listening on ${webSocketUrl}\n`)
+    })
+  })
+
+  await expect(result).resolves.toBe(webSocketUrl)
+  expect(stream.eventNames()).toEqual([])
+})
+
+test('waitForDevtoolsListening - reports launch errors after the uncompressed crash report warning', async () => {
+  const stream = new EventEmitter()
+  const result = WaitForDevtoolsListening.waitForDevtoolsListening(stream)
+
+  setImmediate(() => {
+    stream.emit('data', crashReportWarning)
+    setImmediate(() => {
+      stream.emit('data', 'Error launching app\nUnable to find Electron app at /test/not-found\n')
+    })
+  })
+
+  await expect(result).rejects.toThrow('Error launching app: Unable to find Electron app at /test/not-found')
+  expect(stream.eventNames()).toEqual([])
+})
+
+test('waitForDevtoolsListening - error - electron app not found', async () => {
+  const stream = new EventEmitter()
+  // @ts-expect-error
   stream.setEncoding = () => {}
 
   setTimeout(() => {
@@ -45,9 +123,8 @@ Require stack:
 })
 
 test('waitForDevtoolsListening - error - main not found', async () => {
-  // @ts-ignore
   const stream = new EventEmitter()
-  // @ts-ignore
+  // @ts-expect-error
   stream.setEncoding = () => {}
 
   setTimeout(() => {
@@ -67,9 +144,8 @@ test('waitForDevtoolsListening - error - main not found', async () => {
 })
 
 test('waitForDevtoolsListening - error - invalid package json', async () => {
-  // @ts-ignore
   const stream = new EventEmitter()
-  // @ts-ignore
+  // @ts-expect-error
   stream.setEncoding = () => {}
 
   setTimeout(() => {
@@ -89,9 +165,8 @@ test('waitForDevtoolsListening - error - invalid package json', async () => {
 })
 
 test('waitForDevtoolsListening - error - es modules not supported', async () => {
-  // @ts-ignore
   const stream = new EventEmitter()
-  // @ts-ignore
+  // @ts-expect-error
   stream.setEncoding = () => {}
 
   setTimeout(() => {
@@ -122,9 +197,8 @@ test('waitForDevtoolsListening - error - es modules not supported', async () => 
 })
 
 test('waitForDevtoolsListening - error - syntax error in main', async () => {
-  // @ts-ignore
   const stream = new EventEmitter()
-  // @ts-ignore
+  // @ts-expect-error
   stream.setEncoding = () => {}
 
   setTimeout(() => {
@@ -165,7 +239,6 @@ test('waitForDevtoolsListening - error - syntax error in main', async () => {
     at Object.<anonymous> (/test/e2e/node_modules/electron/dist/resources/default_app.asar/main.js:233:9)
     at Module._compile (node:internal/modules/cjs/loader:1137:14)
 `)
-  // @ts-ignore
   expect(error.codeFrame).toBe(
     `
 const { app, BrowserWindow } = require('electron'
@@ -175,9 +248,8 @@ const { app, BrowserWindow } = require('electron'
 })
 
 test('waitForDevtoolsListening - error - reference error in main', async () => {
-  // @ts-ignore
   const stream = new EventEmitter()
-  // @ts-ignore
+  // @ts-expect-error
   stream.setEncoding = () => {}
 
   setTimeout(() => {
@@ -215,9 +287,8 @@ test('waitForDevtoolsListening - error - reference error in main', async () => {
 })
 
 test('waitForDevtoolsListening - dbus error', async () => {
-  // @ts-ignore
   const stream = new EventEmitter()
-  // @ts-ignore
+  // @ts-expect-error
   stream.setEncoding = () => {}
 
   setTimeout(() => {
@@ -241,9 +312,8 @@ test('waitForDevtoolsListening - dbus error', async () => {
 })
 
 test('waitForDevtoolsListening - gpu process error', async () => {
-  // @ts-ignore
   const stream = new EventEmitter()
-  // @ts-ignore
+  // @ts-expect-error
   stream.setEncoding = () => {}
 
   setTimeout(() => {
@@ -258,9 +328,8 @@ test('waitForDevtoolsListening - gpu process error', async () => {
 })
 
 test('waitForDevtoolsListening - gpu memory buffer support error', async () => {
-  // @ts-ignore
   const stream = new EventEmitter()
-  // @ts-ignore
+  // @ts-expect-error
   stream.setEncoding = () => {}
 
   setTimeout(() => {
@@ -275,9 +344,8 @@ test('waitForDevtoolsListening - gpu memory buffer support error', async () => {
 })
 
 test('waitForDevtoolsListening - gpu memory buffer support error', async () => {
-  // @ts-ignore
   const stream = new EventEmitter()
-  // @ts-ignore
+  // @ts-expect-error
   stream.setEncoding = () => {}
 
   setTimeout(() => {
