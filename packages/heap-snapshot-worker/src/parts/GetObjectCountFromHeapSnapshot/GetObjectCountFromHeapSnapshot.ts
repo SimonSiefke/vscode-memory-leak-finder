@@ -3,7 +3,6 @@ import { getThingCountFromHeapSnapshotInternal } from '../GetObjectCountFromHeap
 import { prepareHeapSnapshot } from '../PrepareHeapSnapshot/PrepareHeapSnapshot.ts'
 
 export const getObjectCountFromHeapSnapshot = async (path: string, objectName: string): Promise<number> => {
-  // @ts-ignore minimal typing for migration
   const snapshot: any = await prepareHeapSnapshot(path, {
     parseStrings: true,
   })
