@@ -1,8 +1,10 @@
 import * as DevtoolsCommandType from '../DevtoolsCommandType/DevtoolsCommandType.js'
 import { DevtoolsProtocolError } from '../DevtoolsProtocolError/DevtoolsProtocolError.js'
 
+/** @typedef {import('../DevtoolsRpc/DevtoolsRpc.js').DevtoolsRpc} DevtoolsRpc */
+
 /**
- *
+ * @param {DevtoolsRpc} rpc
  * @param {{autoAttach:boolean, waitForDebuggerOnStart:boolean, flatten?:boolean}} options
  */
 export const setAutoAttach = async (rpc, options) => {
@@ -13,7 +15,7 @@ export const setAutoAttach = async (rpc, options) => {
 }
 
 /**
- *
+ * @param {DevtoolsRpc} rpc
  */
 export const attachToBrowserTarget = async (rpc) => {
   const rawResult = await rpc.invoke(DevtoolsCommandType.TargetAttachToBrowserTarget)
@@ -23,7 +25,7 @@ export const attachToBrowserTarget = async (rpc) => {
 }
 
 /**
- *
+ * @param {DevtoolsRpc} rpc
  * @param {{discover:true}} options
  */
 export const setDiscoverTargets = async (rpc, options) => {
@@ -33,6 +35,9 @@ export const setDiscoverTargets = async (rpc, options) => {
   }
 }
 
+/**
+ * @param {DevtoolsRpc} rpc
+ */
 export const getTargets = async (rpc) => {
   const rawResult = await rpc.invoke(DevtoolsCommandType.TargetGetTargets)
   if ('error' in rawResult) {
@@ -42,9 +47,8 @@ export const getTargets = async (rpc) => {
 }
 
 /**
- *
+ * @param {DevtoolsRpc} rpc
  * @param {{targetId:string, flatten?:boolean}} options
- * @returns
  */
 export const attachToTarget = async (rpc, options) => {
   const rawResult = await rpc.invoke(DevtoolsCommandType.TargetAttachToTarget, options)

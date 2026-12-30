@@ -1,5 +1,6 @@
 import { expect, test, jest } from '@jest/globals'
 import { MockRpc } from '@lvce-editor/rpc'
+import type { Rpc } from '@lvce-editor/rpc'
 import * as FileSystemWorker from '../src/parts/FileSystemWorker/FileSystemWorker.ts'
 import { getFilesHash } from '../src/parts/GetFilesHash/GetFilesHash.ts'
 
@@ -8,8 +9,8 @@ test('getFilesHash returns hash of file contents', async () => {
   const fileContents = ['content1', 'content2']
 
   let callCount = 0
-  const mockInvoke = jest.fn()
-  mockInvoke.mockImplementation(() => {
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockImplementation(async () => {
     callCount++
     if (callCount === 1) {
       return fileContents[0]
@@ -35,8 +36,8 @@ test('getFilesHash returns hash of file contents', async () => {
 test('getFilesHash throws VError when readFileContent fails', async () => {
   const absolutePaths = ['/path/to/file.txt']
 
-  const mockInvoke = jest.fn()
-  mockInvoke.mockImplementation(() => {
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockImplementation(async () => {
     throw new Error('File not found')
   })
 
@@ -54,8 +55,8 @@ test('getFilesHash throws VError when getHash fails', async () => {
   const absolutePaths = ['/path/to/file.txt']
   const fileContent = 'content'
 
-  const mockInvoke = jest.fn()
-  mockInvoke.mockReturnValue(fileContent)
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockResolvedValue(fileContent)
 
   const mockRpc = MockRpc.create({
     commandMap: {},

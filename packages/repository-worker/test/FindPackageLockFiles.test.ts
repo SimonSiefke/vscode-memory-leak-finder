@@ -1,11 +1,12 @@
 import { test, expect, jest } from '@jest/globals'
 import { MockRpc } from '@lvce-editor/rpc'
+import type { Rpc } from '@lvce-editor/rpc'
 import * as FileSystemWorker from '../src/parts/FileSystemWorker/FileSystemWorker.ts'
 import { findPackageLockFiles } from '../src/parts/FindPackageLockFiles/FindPackageLockFiles.ts'
 
 test('findPackageLockFiles - returns empty array when no package-lock.json files found', async () => {
-  const mockInvoke = jest.fn()
-  mockInvoke.mockReturnValue([])
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockResolvedValue([])
 
   const mockRpc = MockRpc.create({
     commandMap: {},
@@ -23,8 +24,8 @@ test('findPackageLockFiles - returns empty array when no package-lock.json files
 })
 
 test('findPackageLockFiles - includes package-lock.json files inside .vscode', async () => {
-  const mockInvoke = jest.fn()
-  mockInvoke.mockReturnValue(['.vscode/extensions/vscode-selfhost-test-provider/package-lock.json'])
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockResolvedValue(['.vscode/extensions/vscode-selfhost-test-provider/package-lock.json'])
 
   const mockRpc = MockRpc.create({
     commandMap: {},
@@ -39,8 +40,8 @@ test('findPackageLockFiles - includes package-lock.json files inside .vscode', a
 
 test.skip('findPackageLockFiles - returns file URIs when package-lock.json files found', async () => {
   const mockPaths = ['package-lock.json', 'subdir/package-lock.json']
-  const mockInvoke = jest.fn()
-  mockInvoke.mockReturnValue(mockPaths)
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockResolvedValue(mockPaths)
 
   const mockRpc = MockRpc.create({
     commandMap: {},
@@ -56,8 +57,8 @@ test.skip('findPackageLockFiles - returns file URIs when package-lock.json files
 
 test.skip('findPackageLockFiles - excludes node_modules package-lock.json files', async () => {
   const mockPaths = ['package-lock.json', 'subdir/package-lock.json']
-  const mockInvoke = jest.fn()
-  mockInvoke.mockReturnValue(mockPaths)
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockResolvedValue(mockPaths)
 
   const mockRpc = MockRpc.create({
     commandMap: {},
@@ -73,8 +74,8 @@ test.skip('findPackageLockFiles - excludes node_modules package-lock.json files'
 })
 
 test('findPackageLockFiles - throws VError when findFiles fails', async () => {
-  const mockInvoke = jest.fn()
-  mockInvoke.mockImplementation(() => {
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockImplementation(async () => {
     throw new Error('Permission denied')
   })
 

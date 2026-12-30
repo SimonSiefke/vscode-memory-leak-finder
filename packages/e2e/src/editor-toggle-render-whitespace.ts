@@ -15,7 +15,7 @@ export const setup = async ({ Editor, SettingsEditor, Workspace }: TestContext):
   await SettingsEditor.open()
   await SettingsEditor.search({
     resultCount: 1,
-    value: 'editor.renderWhitespace',
+    value: '@id:editor.renderWhitespace',
   })
 }
 
@@ -24,14 +24,12 @@ export const run = async ({ Editor, SettingsEditor }: TestContext): Promise<void
     name: 'editor.renderWhitespace',
     value: 'all',
   })
-  // @ts-ignore
   await Editor.shouldHaveVisibleWhitespace('file.txt')
 
   await SettingsEditor.select({
     name: 'editor.renderWhitespace',
     value: 'none',
   })
-  // @ts-ignore
   await Editor.shouldNotHaveVisibleWhitespace('file.txt')
 }
 

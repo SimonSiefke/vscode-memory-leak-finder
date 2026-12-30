@@ -46,7 +46,8 @@ test('installDependencies - successfully installs dependencies', async () => {
   let callCount = 0
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, command: string, args: string[]) => {
+    invoke: async (method: string, ...params: readonly unknown[]) => {
+      const [command, args] = params as [string, string[]]
       if (method === 'exec.exec') {
         callCount++
         if (command === 'bash' && args[0] === '-c' && args[1].includes('NVM_DIR')) {
@@ -94,7 +95,8 @@ test('installDependencies - throws error when npm path not found', async () => {
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, command: string, args: string[]) => {
+    invoke: async (method: string, ...params: readonly unknown[]) => {
+      const [command, args] = params as [string, string[]]
       if (method === 'exec.exec' && command === 'bash' && args[0] === '-c' && args[1].includes('NVM_DIR')) {
         return {
           exitCode: 1,
@@ -132,7 +134,8 @@ test('installDependencies - throws error when npm path is empty', async () => {
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, command: string, args: string[]) => {
+    invoke: async (method: string, ...params: readonly unknown[]) => {
+      const [command, args] = params as [string, string[]]
       if (method === 'exec.exec' && command === 'bash' && args[0] === '-c' && args[1].includes('NVM_DIR')) {
         return {
           exitCode: 0,
@@ -171,7 +174,8 @@ test('installDependencies - throws error when npm ci fails', async () => {
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, command: string, args: string[]) => {
+    invoke: async (method: string, ...params: readonly unknown[]) => {
+      const [command, args] = params as [string, string[]]
       if (method === 'exec.exec') {
         if (command === 'bash' && args[0] === '-c' && args[1].includes('NVM_DIR')) {
           return {
@@ -218,7 +222,8 @@ test('installDependencies - uses npm from .config/nvm when .nvm not found', asyn
   let callCount = 0
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, command: string, args: string[]) => {
+    invoke: async (method: string, ...params: readonly unknown[]) => {
+      const [command, args] = params as [string, string[]]
       if (method === 'exec.exec') {
         callCount++
         if (command === 'bash' && args[0] === '-c' && args[1].includes('NVM_DIR')) {
