@@ -37,7 +37,8 @@ export const evaluateInUtilityContext = async (options: any, locator: any): Prom
     })
     return result
   } catch (error) {
-    if (error && String(error.message || error).includes('test is not defined')) {
+    const message = error && typeof error === 'object' && 'message' in error ? error.message : undefined
+    if (error && String(message || error).includes('test is not defined')) {
       const utilityScript = await UtilityScript.getUtilityScript()
       await DevtoolsProtocolRuntime.evaluate(rpc, {
         expression: utilityScript,

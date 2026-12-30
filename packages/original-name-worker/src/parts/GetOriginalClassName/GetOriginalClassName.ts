@@ -1,27 +1,21 @@
 import type { NodePath } from '@babel/traverse'
-import type * as t from '@babel/types'
 import { fallbackScan } from '../FallbackScan/FallbackScan.ts'
 import { getEnclosingNames } from '../GetEnclosingNames/GetEnclosingNames.ts'
 import { traverseAst } from '../GetTraverse/GetTraverse.ts'
 import { isLocationInside } from '../IsLocationInside/IsLocationInside.ts'
-import { parseAst } from '../ParseAst/ParseAst.ts'
+import type { ParsedFile } from '../ParsedFile/ParsedFile.ts'
+import { parseFile } from '../ParsedFile/ParsedFile.ts'
 
 const LOCATION_UNKNOWN: string = 'unknown'
 
-export const getOriginalClassName = (
-  sourceContent: string,
+export const getOriginalClassNameFromParsedFile = (
+  parsedFile: ParsedFile,
   originalLine: number,
   originalColumn: number,
   originalFileName: string,
 ): string => {
-  if (!sourceContent) {
-    return LOCATION_UNKNOWN + ' in ' + originalFileName
-  }
-
-  let ast: t.File
-  try {
-    ast = parseAst(sourceContent)
-  } catch {
+  const { ast, code: sourceContent } = parsedFile
+  if (!sourceContent || !ast) {
     return LOCATION_UNKNOWN + ' in ' + originalFileName
   }
 
@@ -44,6 +38,9 @@ export const getOriginalClassName = (
         } else {
           bestPath = path
         }
+      } else {
+        // AST nodes nest by range, so nothing below a node that does not contain the location can contain it.
+        path.skip()
       }
     },
   })
@@ -59,4 +56,13 @@ export const getOriginalClassName = (
   }
   const fallback: string = fallbackScan(sourceContent, originalLine)
   return fallback
+}
+
+export const getOriginalClassName = (
+  sourceContent: string,
+  originalLine: number,
+  originalColumn: number,
+  originalFileName: string,
+): string => {
+  return getOriginalClassNameFromParsedFile(parseFile(sourceContent), originalLine, originalColumn, originalFileName)
 }
