@@ -38,6 +38,7 @@ export interface PrepareBothOptions {
   readonly isFirstConnection: boolean
   readonly measureId: string
   readonly openDevtools: boolean
+  readonly webSocketCompression: boolean
   readonly platform: string
   readonly preparedVscodePath: string
   readonly proxyTestFolderName: string
@@ -75,6 +76,7 @@ export const prepareBoth = async (options: PrepareBothOptions): Promise<PrepareB
     isFirstConnection,
     measureId,
     openDevtools,
+    webSocketCompression,
     platform,
     preparedVscodePath,
     proxyTestFolderName,
@@ -111,6 +113,7 @@ export const prepareBoth = async (options: PrepareBothOptions): Promise<PrepareB
     isFirstConnection,
     measureId,
     openDevtools,
+    webSocketCompression,
     platform,
     preparedVscodePath,
     proxyTestFolderName,

@@ -12,7 +12,8 @@ test('installNodeVersion - successfully installs and uses node version', async (
   let callCount = 0
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, command: string, args: string[]) => {
+    invoke: async (method: string, ...params: readonly unknown[]) => {
+      const [command, args] = params as [string, string[]]
       if (method === 'exec.exec' && command === 'bash') {
         callCount++
         const commandStr = args[1]
@@ -68,7 +69,8 @@ test('installNodeVersion - skips install when version already installed', async 
   let installCalled = false
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, command: string, args: string[]) => {
+    invoke: async (method: string, ...params: readonly unknown[]) => {
+      const [command, args] = params as [string, string[]]
       if (method === 'exec.exec' && command === 'bash') {
         callCount++
         const commandStr = args[1]
@@ -123,7 +125,8 @@ test('installNodeVersion - throws error when nvm is not available', async () => 
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, command: string, args: string[]) => {
+    invoke: async (method: string, ...params: readonly unknown[]) => {
+      const [command] = params as [string]
       if (method === 'exec.exec' && command === 'bash') {
         return {
           exitCode: 1,
@@ -150,7 +153,8 @@ test('installNodeVersion - throws error when install fails', async () => {
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, command: string, args: string[]) => {
+    invoke: async (method: string, ...params: readonly unknown[]) => {
+      const [command, args] = params as [string, string[]]
       if (method === 'exec.exec' && command === 'bash') {
         const commandStr = args[1]
         if (commandStr.includes('versions/node/v')) {
@@ -217,7 +221,8 @@ test('installNodeVersion - uses correct version in install command', async () =>
   let capturedVersion: string | undefined
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, command: string, args: string[]) => {
+    invoke: async (method: string, ...params: readonly unknown[]) => {
+      const [command, args] = params as [string, string[]]
       if (method === 'exec.exec' && command === 'bash') {
         const commandStr = args[1]
         if (commandStr.includes('versions/node/v')) {

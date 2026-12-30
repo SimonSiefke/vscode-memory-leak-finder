@@ -17,7 +17,8 @@ test('cloneRepository - executes git commands in sequence', async () => {
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, command: string, args: string[], options: any) => {
+    invoke: async (method: string, ...params: readonly unknown[]) => {
+      const [command, args, options] = params as [string, string[], any]
       if (method === 'exec.exec') {
         execCalls.push({ args, command, cwd: options?.cwd })
         return {
@@ -59,7 +60,7 @@ test('cloneRepository - creates directory if it does not exist', async () => {
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string) => {
+    invoke: async (method: string) => {
       if (method === 'exec.exec') {
         return {
           exitCode: 0,
@@ -93,7 +94,8 @@ test('cloneRepository - throws VError when git init fails', async () => {
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, command: string) => {
+    invoke: async (method: string, ...params: readonly unknown[]) => {
+      const [command] = params as [string]
       if (method === 'exec.exec' && command === 'git') {
         throw new Error('git init failed')
       }
@@ -121,7 +123,8 @@ test('cloneRepository - throws VError when git fetch fails', async () => {
   let callCount = 0
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, command: string, args: string[]) => {
+    invoke: async (method: string, ...params: readonly unknown[]) => {
+      const [command] = params as [string]
       if (method === 'exec.exec' && command === 'git') {
         callCount++
         if (callCount === 3) {
@@ -157,7 +160,8 @@ test('cloneRepository - handles different repo URLs', async () => {
   let capturedRepoUrl: string | undefined
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, command: string, args: string[]) => {
+    invoke: async (method: string, ...params: readonly unknown[]) => {
+      const [command, args] = params as [string, string[]]
       if (method === 'exec.exec' && command === 'git' && args[0] === 'remote' && args[1] === 'add') {
         capturedRepoUrl = args[3]
         return {
@@ -199,7 +203,8 @@ test('cloneRepository - handles different commit hashes', async () => {
   let capturedCommit: string | undefined
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, command: string, args: string[]) => {
+    invoke: async (method: string, ...params: readonly unknown[]) => {
+      const [command, args] = params as [string, string[]]
       if (method === 'exec.exec' && command === 'git' && args[0] === 'fetch') {
         capturedCommit = args.at(-1)
         return {

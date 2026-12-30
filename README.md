@@ -10,12 +10,20 @@ documentation index.
 See the [`large-benchmark` package documentation](packages/large-benchmark/README.md)
 for workflow usage, benchmark coverage, requirements, and local examples.
 
+## Find leaks with an AI agent
+
+```sh
+npx skills add SimonSiefke/vscode-memory-leak-finder
+```
+
+Then ask your agent to find and fix memory leaks in a repository. See [`skills`](skills/README.md).
+
 ## Quickstart
 
 ```sh
 git clone git@github.com:SimonSiefke/vscode-memory-leak-finder.git &&
 cd vscode-memory-leak-finder &&
-npm ci &&
+npm run install:ci &&
 npm run e2e
 ```
 
@@ -30,6 +38,17 @@ npm run e2e:electron -- --only window-open-close --measure named-function-count3
 See [Electron e2e documentation](packages/electron-e2e/README.md) for cache behavior,
 process verification, results, and adding scenarios.
 
+## Node.js and Bun e2e tests
+
+Look for memory leaks in Node.js core APIs such as `http`, `http2`, `net` and `fs`, with any Node.js binary, and in Bun:
+
+```sh
+npm run e2e:node -- --only '^http2-matrix'
+npm run e2e:bun -- --only '^bun-serve-matrix'
+```
+
+See [Node.js and Bun e2e documentation](packages/node-e2e/README.md). These scenarios run on demand and are not part of CI.
+
 ## Edit telemetry snapshots
 
 See [edit telemetry snapshot coverage](packages/docs/site/scenarios/edit-telemetry-document-snapshots.md)
@@ -38,7 +57,15 @@ collected while the edited document remains open.
 
 ## Language-server processes
 
-On Linux, `--inspect-process` can measure a Node child of the VS Code instance under test, including its JSON language server:
+On Linux, `--inspect-process` can measure a Node child of the VS Code instance under test. The HTML completion scenario verifies that the HTML language server provides the `span` completion and then measures its heap. The Linux PR job runs this command:
+
+```sh
+node packages/cli/bin/test.js --only html-completion --run-skipped-tests-anyway --enable-extensions --inspect-process htmlServerMain --measure named-function-count3 --check-leaks --measure-after --runs 2 --workers 1
+```
+
+HTML results are written under `.vscode-memory-leak-finder-results/process/htmlServerMain/`. If a long checkout path prevents VS Code from opening its Linux IPC socket, set `XDG_RUNTIME_DIR` to a short, private directory before running the command.
+
+For the JSON language server, run:
 
 ```sh
 node packages/cli/bin/test.js --only json-hover --run-skipped-tests-anyway --inspect-process jsonServerMain --measure named-function-count3 --check-leaks --measure-after --runs 37
@@ -69,6 +96,16 @@ node packages/build/src/mergeArtifacts.ts
 <!--  -->
 
 ## Measures
+
+### AbortSignalListenerCount
+
+Counts registered `abort` listeners across live AbortSignals in the inspected JavaScript context. A single
+long-lived signal can retain callbacks from completed operations while `abort-signal-count` stays constant.
+The measure uses the inspector in Chromium and Node.js and releases the queried objects after each sample.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after --measure abort-signal-listener-count --only base
+```
 
 ### DuplicateCode
 
@@ -191,6 +228,14 @@ npm run build-charts
 
 The generated process and allocator charts are written to `.vscode-charts/chromium-memory-dump-processes` and `.vscode-charts/chromium-memory-dump-allocators`.
 
+To catch transient peaks between the two endpoints, set `CHROMIUM_MEMORY_DUMP_PERIODIC_INTERVAL_MS` to an integer from 250 to 60000. Chromium then also records light MemoryInfra dumps at that interval. The two detailed dumps are still the only comparison endpoints, and light allocators are never compared with detailed ones. When both detailed dumps exist, the result gains a `periodic` object with `requestedIntervalMs`, `sampleCount`, `medianIntervalMs`, `outsideEndpointWindowCount` (light dumps before the first or after the last detailed dump, which are excluded), the per-sample total private footprint of the process tree, and, per process, sampled `privateFootprintBytes` (`first`, `last`, `min`, `max`) and `peakResidentSetBytes` (`max`, `resettable`).
+
+```sh
+CHROMIUM_MEMORY_DUMP_PERIODIC_INTERVAL_MS=500 node packages/cli/bin/test.js --cwd packages/e2e --measure-after --measure chromium-memory-dump --only base
+```
+
+Sampled private footprint can miss spikes shorter than the interval. Chromium resets the kernel peak RSS after each dump, so `peakResidentSetBytes.max` is a true per-process high-water mark for the window only when `resettable` is `true`; otherwise it is the peak since the process started. Peak RSS values belong to different instants and must not be added across processes or to private footprint. Each light dump of a typical VS Code window adds about 1 MiB to the trace, and the trace is still limited to 256 MiB. Choose an interval that gives roughly 100 samples or fewer for the scenario. Without the variable, the trace configuration and the result are unchanged.
+
 ### StringsWithLocations
 
 Reports positive growth in live string objects, grouped by string text and the closest available retaining source location. `count` is the added object count (`afterCount - beforeCount`); results sort by descending `count`, with stable tie ordering. Equal text at different locations remains separate, and multiple references to one string do not inflate the count.
@@ -231,6 +276,20 @@ node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after -
 npm run build-charts
 ```
 
+### EventEmitterListenerGrowth
+
+Use `event-emitter-listener-growth` on a Node.js target to find events that accumulate listeners on the same
+emitter. Each row gives the emitter class, an ID local to the measurement, event name, before and after counts,
+growth and observed registration sites. For example, to inspect the extension host, run
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --inspect-extensions --measure event-emitter-listener-growth --check-leaks --measure-after --only base
+```
+
+Only emitters alive at the baseline and final sample are compared. The measure temporarily wraps Node's
+`on`, `addListener` and `prependListener` to collect stack locations. Listener counts come from the emitter itself.
+This measure applies to Node's EventEmitter, including streams. VS Code's own Emitter uses a different implementation.
+
 ### ArrayBufferBytes
 
 Measures the native backing-store bytes retained by live `ArrayBuffer` objects. The result includes before, after, and delta byte and backing-store counts.
@@ -238,6 +297,21 @@ Measures the native backing-store bytes retained by live `ArrayBuffer` objects. 
 ```sh
 node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after --measure array-buffer-bytes --only base
 ```
+
+### SmallViewsPinningBuffers
+
+Finds large backing stores kept alive by small typed arrays, DataViews or Node Buffers. For example, a 32-byte subarray may retain an 8 MiB buffer. A 32-byte copy can release the original once all other references are gone.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after --measure small-views-pinning-buffers --only '^editor-open.ts'
+```
+
+This diagnostic works on browser, Node and worker targets. Each capture takes a heap snapshot before obtaining inspector handles. It follows strong edges to the views, checks which backing stores remain reachable when view-to-buffer edges are omitted, then reads view offsets and lengths from the live objects. When a renderer declines to resolve a view directly, the collector tries its owning data property and verifies the exact snapshot ID. A missing or replaced view leaves the range unknown. Overlapping byte ranges count once.
+
+The report shows a representative owner path per store. `pinnedBytes` sums uncovered bytes only where the views cover at most one eighth of the store and no independent retaining path was found. `delta` compares that estimate before and after the scenario. Intended reuse or later access through `.buffer` can make those bytes useful, so the measure always reports `isLeak: false`.
+
+- `independent` means the buffer remains reachable through another strong path. `shared` identifies shared storage and `possiblePool` flags pool-sized Node Buffers conservatively. All three are excluded from the estimate.
+- Only native `system / JSArrayBufferData` nodes of at least 64 KiB with visible V8 buffer edges are eligible. The largest 256 stores are examined and `omittedStores` reports the rest. The collector reads at most 4,096 views per capture. A group that exceeds the budget, disappears or changes size during inspection has `unknown` coverage and is excluded.
 
 ### PerformanceMarkCounts
 
@@ -293,6 +367,38 @@ Bytes are the union of the retained sizes of dead variable values, with overlapp
 
 The context classification is adapted from [Chrome DevTools ContextAnalyzer](https://github.com/ChromeDevTools/devtools-frontend/blob/main/front_end/entrypoints/heap_snapshot_worker/ContextAnalyzer.ts), under its BSD license.
 
+### AccessibilityNodeCount
+
+Counts the nodes in the renderer's accessibility tree using `Accessibility.getFullAXTree`. Nodes marked as ignored are included, because Blink still creates and retains an accessibility object for them. A growing count points at leaked or duplicated UI, such as views, widgets or list rows that stay in the DOM.
+
+The `Accessibility` domain is enabled before the first reading and disabled after the last one. Enabling it makes Blink build and maintain the accessibility tree, so both readings are taken under the same conditions. Only the main frame is counted: iframes such as webviews are not included. Each reading transfers the whole tree, about 200 KB for an idle workbench.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure accessibility-node-count
+```
+
+Linux CI collects this measure and publishes `accessibility-node-count.svg` on the main GitHub Pages charts page.
+
+### AdoptedStyleSheetCount
+
+Sums `adoptedStyleSheets.length` over `document` and every `ShadowRoot` in the renderer. `document.styleSheets` (CssStyleSheetCount) does not include adopted sheets, so constructed `CSSStyleSheet`s that keep being adopted and are never removed only show up here. Shadow roots are found with `Runtime.queryObjects`, so closed and detached roots that JavaScript still references are included. A root that nothing in JavaScript references can lose its V8 wrapper to garbage collection and is then not counted. The `adoptedStyleSheets` getters are read from `Document.prototype` and `ShadowRoot.prototype`, so getters overridden on instances or subclasses are not invoked. Temporary inspector references are released after each reading.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure adopted-style-sheet-count
+```
+
+Linux CI collects this measure and publishes `adopted-style-sheet-count.svg` on the main GitHub Pages charts page.
+
+### AnimationCount
+
+Counts live Web Animations in the renderer with `document.getAnimations()`: CSS animations, CSS transitions and `element.animate()` animations, including those targeting elements inside shadow trees. Infinite or never-cancelled animations keep their target elements and keyframe effects alive, so a growing count points at animations that are started but never stopped. Reports 0 when the page has no `document` or the API is unavailable.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure animation-count
+```
+
+Linux CI collects this measure and publishes `animation-count.svg` on the main GitHub Pages charts page.
+
 ### ArrayCount
 
 Measures the total number of arrays.
@@ -309,6 +415,26 @@ Measures the total number of elements in all arrays.
 node packages/cli/bin/test.js --cwd packages/e2e  --check-leaks --measure-after --measure array-element-count --only base
 ```
 
+### AudioContextCount
+
+Counts live `AudioContext` and `OfflineAudioContext` instances whose `state` is not `closed`, by querying objects that inherit from `BaseAudioContext.prototype`. An audio context keeps its audio rendering thread and operating-system audio resources until `close()` is called, so an open context that outlives its UI is a costly leak even when the JavaScript object is small. A running `AudioContext` stays alive even after the last JavaScript reference is dropped, so only `close()` ends it. Closed contexts are not counted: they have already released those resources, and any remaining JavaScript references show up in the general heap measures. The state is read with the native `BaseAudioContext.prototype` getter, so application-defined getters never run. Prototype objects are skipped, and the measure reports `0` when `BaseAudioContext` is not available. Temporary inspector references are released after each reading.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure audio-context-count
+```
+
+Linux CI collects this measure and publishes `audio-context-count.svg` on the main GitHub Pages charts page.
+
+### BroadcastChannelCount
+
+Counts live `BroadcastChannel` instances in the inspected browser, Node or worker realm. An unclosed `BroadcastChannel` stays registered with its channel and keeps its listeners alive, so a growing count usually means a missing `close()`. Prototype objects and non-instances are skipped, and temporary inspector references are released after each reading.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure broadcast-channel-count
+```
+
+Linux CI collects this measure and publishes `broadcast-channel-count.svg` on the main GitHub Pages charts page.
+
 ### ClassCount
 
 Measures the total number of classes.
@@ -324,6 +450,16 @@ Measures V8 compiled-code bytes from before and after heap snapshots. Results in
 ```sh
 node packages/cli/bin/test.js --cwd packages/e2e --measure-after --measure compiled-code-size --only base
 ```
+
+### CompositorLayerCount
+
+Counts Chromium compositor layers of the page that draw content, using the DevTools `LayerTree` domain. Each reading re-enables `LayerTree` and takes the latest `layerTreeDidChange` event. Only visible layers with `drawsContent` are counted, because those are the layers that get GPU backing stores; structural layers such as clips and scroll containers are ignored. Leaked `will-change` or transformed elements, videos and canvases keep their layers alive and cost GPU memory that does not show in the JavaScript heap. When no event arrives within a few seconds (for example with software compositing), the last seen value or 0 is reported.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure compositor-layer-count
+```
+
+Linux CI collects this measure and publishes `compositor-layer-count.svg` on the main GitHub Pages charts page.
 
 ### ConcatenatedErrorStringCount
 
@@ -359,6 +495,16 @@ CI also runs this measure on `ubuntu-24.04-arm`, once per scenario with a fresh 
 `npm run build-charts` generates a separate **instruction-count/index.html** report inside `.vscode-charts`, linked from the main charts page. Its chart ranks all measured tests by instructions, highest first, and its table links to each test's detailed instruction/cycle chart. Unavailable counters are excluded from the ranking and shown as unavailable instead of zero.
 
 The counts cover user-space CPU work in the inspected process during the scenario, excluding application startup. They are informational (`isLeak: false`): cumulative instruction counts naturally increase as work executes. Background activity, scenario duration, architecture, and `--runs` affect the totals, so compare results collected with the same settings.
+
+### Linux kernel allocation profiling
+
+`--measure linux-allocinfo` compares system-wide kernel memory by source file, line, optional module and function. It requires [kernel allocation profiling](https://docs.kernel.org/mm/allocation-profiling.html) with `CONFIG_MEM_ALLOC_PROFILING`, `vm.mem_profiling=1` and read access to `/proc/allocinfo`. The measure checks the setting at each snapshot and leaves it unchanged.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --measure-after --measure linux-allocinfo --only base --workers 1
+```
+
+The report ranks changed sites by byte delta and includes before and after byte and call counts. For sites marked `accurate: false`, use the deltas because the absolute counters are unreliable. Growth of at least 64 KiB at any one site flags a suspected leak. Kernel caches and unrelated workloads can cause growth. Repeat the measurement on a quiet system to check whether growth persists.
 
 ### Linux allocation stacks (BCC)
 
@@ -469,6 +615,14 @@ Measures the event listeners.
 node packages/cli/bin/test.js --cwd packages/e2e  --check-leaks --measure-after --measure event-listeners --only base
 ```
 
+### Event latency
+
+Measures slow (16 ms or more) trusted input events in the workbench, split into input delay, handler time and time to next paint. See [the event-latency measure](packages/docs/site/measures/event-latency.md) for coverage, result fields, and limitations.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after --measure event-latency --only ^performance-type.ts --run-skipped-tests-anyway
+```
+
 ### Event loop delay
 
 See [the event-loop-delay measure](packages/docs/site/measures/event-loop-delay.md) for coverage, result fields, and limitations.
@@ -485,6 +639,16 @@ Measures the total number of live `FinalizationRegistry` instances.
 ```sh
 node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after --measure finalization-registry-count --only base
 ```
+
+### FontFaceCount
+
+Counts live `FontFace` instances in the inspected renderer or worker with `Runtime.queryObjects`, whether or not they were added to `document.fonts`. `document.fonts.size` alone misses faces that were created but never added, or that were removed from the set while still being referenced. Reports 0 when `FontFace` is not available in the realm. Temporary inspector references are released after each reading.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure font-face-count
+```
+
+Linux CI collects this measure and publishes `font-face-count.svg` on the main GitHub Pages charts page.
 
 ### FunctionCount
 
@@ -529,6 +693,20 @@ Measures heap usage.
 node packages/cli/bin/test.js --cwd packages/e2e  --check-leaks --measure-after --measure heap-usage --only base
 ```
 
+Besides the formatted `usedBefore`, `usedAfter`, `totalBefore` and `totalAfter` values, the result has a `bytes` object. It holds numeric `before`, `after` and `delta` values for `usedSize`, `totalSize`, `embedderHeapUsedSize` (the Blink/Oilpan heap in renderers), `backingStorageSize` (ArrayBuffer and external string storage) and `unusedCommittedBytes` (`totalSize - usedSize`). A value is `null` when the runtime does not report it. `isLeak` still compares the formatted strings, so check `bytes.usedSize.delta` for the numeric change.
+
+On Node.js targets, for example with `--inspect-extensions`, `node.before` and `node.after` hold selected `v8.getHeapStatistics()` fields, including `number_of_detached_contexts` and `malloced_memory`, plus per-space `v8.getHeapSpaceStatistics()` sizes. `peak_malloced_memory` is a lifetime peak of the process, not a peak for the measured interval. `node` is `null` for renderer targets and whenever these statistics are unavailable.
+
+### IdleCallbackCount
+
+Wraps `requestIdleCallback` and `cancelIdleCallback` in the renderer during a test and reports how many idle callbacks were requested, completed and cancelled, plus how many are still pending. Before reading, the measure waits for one idle period so callbacks that are only waiting for the next idle period can run. A callback that keeps rescheduling itself and is never cancelled stays pending and is reported as a leak. The original functions are restored after each run.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure idle-callback-count --only base
+```
+
+Linux CI collects this measure and publishes `idle-callback-count.svg` on the main GitHub Pages charts page.
+
 ### InstanceCounts
 
 Measures the number of instances of each class.
@@ -568,6 +746,14 @@ Measures the total number of MediaQueryLists.
 
 ```sh
 node packages/cli/bin/test.js --cwd packages/e2e  --check-leaks --measure-after --measure media-query-list-count --only base
+```
+
+### Module loading
+
+See [the module-loading measure](packages/docs/site/measures/module-loading.md) for coverage, result fields, and limitations.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after --measure-node --measure module-loading --only base
 ```
 
 ### Module resolution lookups
@@ -635,6 +821,16 @@ Measures the total number of Regex instances.
 ```sh
 node packages/cli/bin/test.js --cwd packages/e2e  --check-leaks --measure-after --measure regex-count --only base
 ```
+
+### RequireCacheCount
+
+Counts the entries in Node's CommonJS module cache (`Module._cache`, the same object as `require.cache`) of a Node.js target such as the main process or the extension host. The cache is reached through `process.getBuiltinModule('module')`, falling back to `process.mainModule` and the inspector command line API `require`; the measure reports 0 when none of them is available. Growth across runs means modules are being loaded or re-registered repeatedly, for example by cache-busting re-requires. Only the CommonJS cache is covered, not the ESM loader cache.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after --measure require-cache-count --measure-node --only base
+```
+
+Linux CI collects this measure for the Electron main process (`--measure-node`) and publishes `node/require-cache-count.svg` on the GitHub Pages Node charts page.
 
 ### ResizeObserverCount
 
@@ -733,6 +929,16 @@ Measures the total number of WeakSets.
 ```sh
 node packages/cli/bin/test.js --cwd packages/e2e  --check-leaks --measure-after --measure weak-set-count --only base
 ```
+
+### WebSocketCount
+
+Measures the number of live `WebSocket` instances that are not closed (`readyState` other than `CLOSED`) in the inspected page, Node.js process, or worker. Sockets that are still connecting, open, or closing count; closed sockets do not, because a closed socket no longer holds a connection, and a retained closed object shows up in the instance-count measures instead. The native `readyState` getter is used, so application-defined getters never run; prototypes and other non-socket objects are skipped. Targets without a global `WebSocket` (Node.js before 22) report `0`. Temporary inspector references are released after each reading. A rising count after repeated scenarios points to sockets that are opened but never closed.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after --measure web-socket-count --only base
+```
+
+Linux CI collects this measure and publishes `web-socket-count.svg` on the main GitHub Pages charts page.
 
 ### WindowCount
 
@@ -945,6 +1151,18 @@ It seems there is memory leak when opening and closing a notebook. But just look
 
 This project is based on the [jest cli](https://github.com/jestjs/jest), [playwright](https://github.com/microsoft/playwright/) and [fuite](https://github.com/nolanlawson/fuite).
 
+### Linux kernel memory leak detector
+
+`--measure linux-kmemleak` requires a Linux test kernel with [kmemleak](https://docs.kernel.org/dev-tools/kmemleak.html) enabled (`CONFIG_DEBUG_KMEMLEAK`), debugfs mounted and read/write access to `/sys/kernel/debug/kmemleak`. Use a quiet test VM with one worker. Scans are system-wide and can be expensive.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --measure-after --measure linux-kmemleak --only base --workers 1
+```
+
+Each snapshot requests two scans about five seconds apart to allow for object age and checksum checks. The measure leaves existing reports and automatic scan settings intact. It flags newly reported unreferenced objects and lists their sizes, tasks and allocation stacks. Object addresses and hex dumps are omitted. Missing access or failed scans fail the measurement.
+
+Treat findings as leads. Reports may reflect unrelated activity or delayed detection of older allocations. Reachable objects can escape detection, and some kernels require more consecutive scans.
+
 ### Linux slab memory
 
 `--measure linux-slab-memory` snapshots `/proc/slabinfo` before and after the scenario. This Linux-only measure reports system-wide kernel slab caches, including active object counts, active bytes, and reserved object capacity. It retains both raw snapshots and reports added and removed caches. Reading this file commonly requires elevated privileges; permission errors fail the measurement rather than reporting zero usage.
@@ -967,6 +1185,22 @@ At least 64 KiB PSS growth in any process signals a suspected leak. Caching, all
 
 Reading smaps requires procfs access to the application processes. An unreadable descendant is recorded as a snapshot error and suppresses automatic leak classification; the summary marks the result incomplete. Failure to read the root process fails the measure. Kernel slab memory is outside this measure's scope.
 
+### Linux process I/O
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --measure-after --measure linux-process-io --only ^base.ts
+```
+
+This Linux-only measure reads `/proc/<pid>/io` for the root application and its current descendants before and after the scenario, and reports per-process deltas of syscall-level bytes (`rchar`/`wchar`, including pipes and sockets) and storage-level bytes (`readBytes`/`writeBytes`). The two layers describe the same I/O and must not be added together. Processes are matched by PID plus start time; tree totals cover processes running in both snapshots, and any started, exited, or unreadable process marks the result incomplete. The kernel adds the counters of a reaped child to its parent, so short-lived commands show up in their parent's delta (for example the terminal shell). The main process's syscall bytes can include the harness's DevTools traffic. The measure is a diagnostic (`isLeak: false`); see the [guide](packages/docs/site/measures/linux-process-io.md) for field semantics.
+
+### Linux process limits
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --measure-after --measure linux-process-limits --only explorer-expand-and-collapse
+```
+
+This Linux-only measure tracks resources that can be exhausted without resident-memory growth: threads, inotify watches and instances, and virtual address space. See the [measure guide](packages/docs/site/measures/linux-process-limits.md) for fields and limitations. It always reports `isLeak: false`.
+
 ### Linux cgroup memory
 
 `--measure linux-cgroup-memory` reads cgroup v2 `memory.current`, `memory.stat`, and optional `memory.swap.current`. It measures charged memory across the application's cgroup and descendant cgroups, including anonymous memory, file cache, and accounted kernel memory. Fields in `memory.stat` retain their kernel-defined units: some are bytes and others are event counts, and overlapping categories must not be summed.
@@ -981,6 +1215,14 @@ LINUX_CGROUP_PATH=/sys/fs/cgroup/my-delegated-group/vscode \
 When this variable is set, the Electron launcher joins that cgroup before executing the application, so descendants inherit membership and startup allocations are charged there. The harness itself stays outside. The caller owns the directory's lifecycle and must ensure it is empty before reuse. The measure verifies application membership and cgroup identity; missing counters or permissions fail explicitly. This requires the normal local Electron launcher, not an externally launched browser.
 
 Results retain before/after counters and their deltas. At least 64 KiB growth in `memory.current` signals a suspected leak; repeat warmed-up scenarios to distinguish retention from cache population. Accounting is not an individual-allocation trace or complete GPU-memory census. Shared-memory charging follows cgroup ownership rather than PSS, swap is separate, and kernel counters are read sequentially rather than atomically.
+
+### Peak memory high-water
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --measure-after --measure peak-memory-high-water --only base
+```
+
+This Linux-only measure resets each application process's kernel RSS high-water mark at start and reads it at stop, so short spikes between the boundaries are not missed. With `LINUX_CGROUP_PATH` it also reports the cgroup `memory.peak` since start. See [the peak-memory-high-water measure](packages/docs/site/measures/peak-memory-high-water.md) for result fields and limitations.
 
 ## Forced layout count
 
@@ -1006,15 +1248,18 @@ Use [`--measure trackedAllocationBytes`](packages/docs/site/measures/tracked-all
 
 ## Agents window e2e tests
 
-Run the native VS Code Agents window suite with a build that supports `--agents`:
+Run the native VS Code Agents window suite with the default VS Code build.
 
 ```sh
-npm run e2e:agents -- --vscode-path /path/to/vscode/scripts/code.sh
+npm run e2e:agents
 ```
 
+Use `--vscode-path /path/to/vscode/scripts/code.sh` to test a local build that supports `--agents`.
 On Linux without a desktop display, prefix the command with `xvfb-run -a`.
 Use `--only agents-window-send-message` to select a scenario, or `--runs 5`
-to repeat it. The suite covers startup with only one Agents window, new chat
+to repeat it. Whole-suite runs skip regressions pinned to a different build.
+See the [Agents scenarios README](packages/agents-e2e/README.md) for the pinned commands.
+The suite covers startup with only one Agents window, new chat
 and draft input, sending a message and a follow-up, reopening a saved chat,
 and deleting active and inactive chats. Each completed chat is deleted so
 repeated memory measurements do not accumulate conversation history.

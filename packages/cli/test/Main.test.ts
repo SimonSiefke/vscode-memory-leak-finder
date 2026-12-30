@@ -11,6 +11,7 @@ jest.unstable_mockModule('../src/parts/StdoutWorker/StdoutWorker.ts', () => ({
   cleanup: mockCleanup,
 }))
 
+const { CliArgumentError } = await import('../src/parts/CliArgumentError/CliArgumentError.ts')
 const Main = await import('../src/parts/Main/Main.ts')
 
 beforeEach(() => {
@@ -34,4 +35,19 @@ test('main cleans up stdout worker when cli fails', async () => {
 
   await expect(Main.main()).rejects.toThrow('failed to run cli')
   expect(mockCleanup).toHaveBeenCalledTimes(1)
+})
+
+test('main reports a wrong command line without a stack trace', async () => {
+  const previousExitCode = process.exitCode
+  const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {})
+  mockRun.mockRejectedValue(new CliArgumentError('Unknown option --foo.'))
+  try {
+    await Main.main()
+    expect(consoleError.mock.calls).toEqual([['Error: Unknown option --foo.']])
+    expect(process.exitCode).toBe(1)
+    expect(mockCleanup).toHaveBeenCalledTimes(1)
+  } finally {
+    process.exitCode = previousExitCode
+    consoleError.mockRestore()
+  }
 })

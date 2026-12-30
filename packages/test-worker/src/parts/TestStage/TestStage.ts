@@ -20,5 +20,11 @@ export const run = async (module, context) => {
   if (!module.run) {
     throw new Error(`test case is missing a run function`)
   }
-  await module.run(context)
+  const result = await module.run(context)
+  // Only pass generated identifiers back to the coordinator. Other return
+  // values can contain non-serializable objects and stay local to the test.
+  if (Array.isArray(result?.retiredResources)) {
+    return result.retiredResources.filter((id: unknown) => typeof id === 'string' && id.length > 0)
+  }
+  return undefined
 }

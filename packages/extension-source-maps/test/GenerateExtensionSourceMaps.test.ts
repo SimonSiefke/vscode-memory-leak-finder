@@ -47,7 +47,8 @@ test.skip('generateExtensionSourceMaps - clones repository when it does not exis
   let cloneCalled = false
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, command: string, args: string[]) => {
+    invoke: async (method: string, ...params: readonly unknown[]) => {
+      const [command] = params as [string]
       if (method === 'exec.exec' && command === 'git') {
         return {
           exitCode: 0,
@@ -127,7 +128,8 @@ test.skip('generateExtensionSourceMaps - finds commit and checks out', async () 
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, command: string, args: string[]) => {
+    invoke: async (method: string, ...params: readonly unknown[]) => {
+      const [command, args] = params as [string, string[]]
       if (method === 'exec.exec' && command === 'git') {
         if (args[0] === 'checkout') {
           checkoutCalled = true
@@ -213,7 +215,8 @@ test.skip('generateExtensionSourceMaps - throws error when checkout fails', asyn
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, command: string, args: string[]) => {
+    invoke: async (method: string, ...params: readonly unknown[]) => {
+      const [command, args] = params as [string, string[]]
       if (method === 'exec.exec' && command === 'git' && args[0] === 'checkout') {
         return {
           exitCode: 1,
@@ -278,7 +281,8 @@ test.skip('generateExtensionSourceMaps - executes full workflow', async () => {
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, command: string, args: string[]) => {
+    invoke: async (method: string, ...params: readonly unknown[]) => {
+      const [command] = params as [string]
       if (method === 'exec.exec' && command === 'git') {
         return {
           exitCode: 0,
@@ -383,7 +387,8 @@ test.skip('generateExtensionSourceMaps - logs messages correctly', async () => {
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, command: string, args: string[]) => {
+    invoke: async (method: string, ...params: readonly unknown[]) => {
+      const [command] = params as [string]
       if (method === 'exec.exec' && command === 'git') {
         return {
           exitCode: 0,

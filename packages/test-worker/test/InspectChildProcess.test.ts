@@ -17,7 +17,7 @@ const getPort = async (ports: number[]): Promise<number> => {
       if (!address || typeof address === 'string') throw new Error('Expected a TCP address')
       return address.port
     } catch (error) {
-      if (error.code !== 'EADDRINUSE') throw error
+      if (!(error && typeof error === 'object' && 'code' in error && error.code === 'EADDRINUSE')) throw error
     } finally {
       if (server.listening) await new Promise<void>((resolve) => server.close(() => resolve()))
     }

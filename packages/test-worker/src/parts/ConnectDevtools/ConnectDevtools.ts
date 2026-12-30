@@ -26,15 +26,19 @@ export const connectDevtools = async (
   inspectExtensions: boolean,
   inspectPtyHost: boolean,
   enableExtensions: boolean,
-  trackFunctions: boolean,
+  _inspectPtyHostPort: number,
+  _inspectSharedProcessPort: number,
+  _inspectExtensionsPort: number,
+  _trackFunctions: boolean,
+  webSocketCompression: boolean,
 ) => {
   Assert.number(connectionId)
   Assert.string(devtoolsWebSocketUrl)
   // TODO must create separate electron object id since it is a separate connection
 
   const [electronRpc, browserRpc] = await Promise.all([
-    DebuggerCreateIpcConnection.createConnection(electronWebSocketUrl),
-    DebuggerCreateIpcConnection.createConnection(devtoolsWebSocketUrl),
+    DebuggerCreateIpcConnection.createConnection(electronWebSocketUrl, webSocketCompression),
+    DebuggerCreateIpcConnection.createConnection(devtoolsWebSocketUrl, webSocketCompression),
   ])
   const { sessionId, sessionRpc, targetId } = await waitForSession(browserRpc, attachedToPageTimeout)
 
