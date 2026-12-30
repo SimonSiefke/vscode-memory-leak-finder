@@ -18,7 +18,8 @@ test('findCommitForVersion - finds commit from exact tag', async () => {
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, command: string, args: string[]) => {
+    invoke: async (method: string, ...params: readonly unknown[]) => {
+      const [command, args] = params as [string, string[]]
       invocationCount++
       if (method === 'exec.exec' && command === 'git') {
         if (args[0] === 'tag' && args[1] === '-l') {
@@ -66,7 +67,8 @@ test('findCommitForVersion - finds commit from tag that includes version', async
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, command: string, args: string[]) => {
+    invoke: async (method: string, ...params: readonly unknown[]) => {
+      const [command, args] = params as [string, string[]]
       invocationCount++
       if (method === 'exec.exec' && command === 'git') {
         if (args[0] === 'tag' && args[1] === '-l') {
@@ -113,7 +115,8 @@ test('findCommitForVersion - finds commit from git log grep', async () => {
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, command: string, args: string[]) => {
+    invoke: async (method: string, ...params: readonly unknown[]) => {
+      const [command, args] = params as [string, string[]]
       invocationCount++
       if (method === 'exec.exec' && command === 'git') {
         if (args[0] === 'tag' && args[1] === '-l') {
@@ -165,7 +168,8 @@ test('findCommitForVersion - finds commit from package.json version', async () =
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, command: string, args: string[]) => {
+    invoke: async (method: string, ...params: readonly unknown[]) => {
+      const [command, args] = params as [string, string[]]
       invocationCount++
       if (method === 'exec.exec' && command === 'git') {
         if (args[0] === 'tag' && args[1] === '-l') {
@@ -217,7 +221,8 @@ test('findCommitForVersion - throws error when commit cannot be found', async ()
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, command: string, args: string[]) => {
+    invoke: async (method: string, ...params: readonly unknown[]) => {
+      const [command, args] = params as [string, string[]]
       if (method === 'exec.exec' && command === 'git') {
         if (args[0] === 'tag' && args[1] === '-l') {
           return {
@@ -258,7 +263,8 @@ test('findCommitForVersion - throws VError when git command fails', async () => 
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, command: string) => {
+    invoke: async (method: string, ...params: readonly unknown[]) => {
+      const [command] = params as [string]
       if (method === 'exec.exec' && command === 'git') {
         throw new Error('git command failed')
       }
@@ -291,7 +297,8 @@ test('findCommitForVersion - handles package.json with different version', async
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, command: string, args: string[]) => {
+    invoke: async (method: string, ...params: readonly unknown[]) => {
+      const [command, args] = params as [string, string[]]
       if (method === 'exec.exec' && command === 'git') {
         if (args[0] === 'tag' && args[1] === '-l') {
           return {

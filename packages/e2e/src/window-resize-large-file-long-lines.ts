@@ -3,6 +3,7 @@ import type { TestContext } from '../types.ts'
 const InitialWindowWidth = 1000
 const TargetWindowWidth = 600
 const ResizeStepDelay = 16
+const ResizeStepSize = 10
 const LineCount = 1000
 const LineLength = 2000
 const FileName = 'large-file-with-long-lines.txt'
@@ -30,6 +31,7 @@ export const run = async ({ Electron }: TestContext): Promise<void> => {
   await Electron.setWindowWidth(InitialWindowWidth)
   await Electron.resizeWindowWidth({
     stepDelay: ResizeStepDelay,
+    stepSize: ResizeStepSize,
     width: TargetWindowWidth,
   })
 }

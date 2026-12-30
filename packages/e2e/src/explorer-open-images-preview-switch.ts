@@ -29,7 +29,6 @@ export const setup = async ({ Editor, Explorer, ImagesPreview, Workspace }: Test
   await Explorer.focus()
   await Explorer.shouldHaveItem('folder')
   await Explorer.focus()
-  // @ts-ignore
   await ImagesPreview.open('folder')
   await ImagesPreview.shouldHaveImage('file.svg')
 }

@@ -9,7 +9,7 @@ import * as StdoutWorker from '../src/parts/StdoutWorker/StdoutWorker.ts'
 test('handleStdinDataRunningMode - show watch mode details', async () => {
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string) => {
+    invoke: async (method: string) => {
       if (method === 'Stdout.getInterruptedMessage') {
         return 'interrupted-message'
       }
@@ -37,7 +37,7 @@ test('handleStdinDataRunningMode - show watch mode details', async () => {
 test('handleStdinDataRunningMode - quit', async () => {
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string) => {
+    invoke: async (method: string) => {
       if (method === 'Stdout.getInterruptedMessage') {
         return 'interrupted-message'
       }

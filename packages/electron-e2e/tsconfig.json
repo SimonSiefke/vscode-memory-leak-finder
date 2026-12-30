@@ -1,0 +1,8 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "${configDir}/..",
+    "composite": false
+  },
+  "include": ["src", "scenarios", "test"]
+}

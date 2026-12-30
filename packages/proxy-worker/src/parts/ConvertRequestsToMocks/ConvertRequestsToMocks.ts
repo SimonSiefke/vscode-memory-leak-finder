@@ -44,13 +44,15 @@ interface RecordedRequest {
   body?: unknown
   headers: Record<string, string | string[]>
   method: string
-  response?: {
-    statusCode: number
-    statusMessage?: string
-    headers: Record<string, string | string[]>
-    body: any
-    wasCompressed?: boolean
-  }
+  response?:
+    | {
+        statusCode: number
+        statusMessage?: string
+        headers: Record<string, string | string[]>
+        body: any
+        wasCompressed?: boolean
+      }
+    | undefined
   responseType?: string
   timestamp: number
   url: string
