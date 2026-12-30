@@ -16,6 +16,7 @@ setInterval(()=>{
   ])
   await Editor.closeAll()
   await Explorer.focus()
+  await Explorer.refresh()
   await Explorer.shouldHaveItem('index.js')
   await RunAndDebug.removeAllBreakpoints()
   await Editor.open('index.js')
@@ -27,9 +28,7 @@ setInterval(()=>{
 }
 
 export const run = async ({ RunAndDebug }: TestContext): Promise<void> => {
-  // @ts-ignore
   await RunAndDebug.setValue({ newVariableValue: '5', variableName: 'x', variableValue: '1' })
-  // @ts-ignore
   await RunAndDebug.setValue({ newVariableValue: '1', variableName: 'x', variableValue: '5' })
 }
 
