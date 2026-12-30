@@ -55,6 +55,18 @@ select:focus-visible {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.SiteLinks {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+.SiteLinks a {
+  font-size: 14px;
+  color: #59636e;
+  text-decoration: none;
+}
+.SiteLinks a:hover {
+  color: #0969da;
+}
 .SiteMenu {
   position: relative;
   flex-shrink: 0;

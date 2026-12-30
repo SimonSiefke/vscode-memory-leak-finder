@@ -873,6 +873,14 @@ See [the synchronous-dom-read-count-with-stack-traces measure](packages/docs/sit
 node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after --measure synchronous-dom-read-count-with-stack-traces --only base
 ```
 
+### Startup phase durations
+
+See [the startup-phase-durations measure](packages/docs/site/measures/startup-phase-durations.md) for coverage, result fields, and limitations.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after --measure startup-phase-durations --only base
+```
+
 ### Synchronous file system
 
 See [the synchronous-file-system measure](packages/docs/site/measures/synchronous-file-system.md) for coverage, result fields, and limitations.

@@ -1,4 +1,5 @@
 import { VError } from '@lvce-editor/verror'
+import { setTimeout } from 'node:timers/promises'
 import * as AdjustVscodeProductJson from '../AdjustVscodeProductJson/AdjustVscodeProductJson.ts'
 import * as Assert from '../Assert/Assert.ts'
 import * as CollectSourceMapUrls from '../CollectSourceMapUrls/CollectSourceMapUrls.ts'
@@ -13,7 +14,8 @@ import * as RemoveUnusedFiles from '../RemoveUnusedFiles/RemoveUnusedFiles.ts'
 import * as VscodeTestCachePath from '../VscodeTestCachePath/VscodeTestCachePath.ts'
 
 const automaticallyDownloadSourceMaps = false
-const maxDownloadRetries = 3
+// The CDN can reset every connection for several seconds, so the delays need to outlast that.
+const retryDelays = [1000, 3000, 9000, 27_000]
 const transientDownloadErrorCodes = new Set([ErrorCodes.ECONNRESET, 'ETIMEDOUT', 'EAI_AGAIN', 'ECONNREFUSED', 'EPIPE'])
 const transientDownloadErrorMessages = ['Failed to get VS Code archive location']
 
@@ -134,13 +136,13 @@ const downloadAndUnzipVSCodeWithRetries = async (options: DownloadVSCodeOptions)
     } catch (error) {
       const attempts = attempt + 1
       const failure = reportedError === undefined ? error : new AggregateError([error, reportedError], 'VS Code download failed')
-      if (!isTransientDownloadError(failure) || attempt >= maxDownloadRetries) {
+      if (!isTransientDownloadError(failure) || attempt >= retryDelays.length) {
         throw new Error(
           `VS Code ${options.version} download for ${options.platform}/${options.arch} failed after ${attempts} attempt(s): ${getErrorDetails(failure)}`,
           { cause: failure },
         )
       }
-      await new Promise((resolve) => setTimeout(resolve, 100 * 2 ** attempt))
+      await setTimeout(retryDelays[attempt])
     }
   }
 }

@@ -50,7 +50,7 @@ export const performAction = async (locator: any, fnName: string, options: any):
   const startTime = Time.getTimeStamp()
   const endTime = startTime + maxTimeout
   let currentTime = startTime
-  const fn = ElementAction[fnName]
+  const fn = (ElementAction as Record<string, any>)[fnName]
   if (!fn) {
     throw new Error(`action ${fnName} not found`)
   }
@@ -67,11 +67,11 @@ export const performAction = async (locator: any, fnName: string, options: any):
 }
 
 export const performKeyBoardAction = (fnName: string, options: any): void => {
-  const fn = KeyBoardActions[fnName]
+  const fn = (KeyBoardActions as Record<string, any>)[fnName]
   fn(options)
 }
 
-export const checkSingleElementCondition = async (locator, fnName, options) => {
+export const checkSingleElementCondition = async (locator: any, fnName: any, options: any) => {
   Assert.object(locator)
   Assert.string(fnName)
   Assert.object(options)
@@ -96,7 +96,7 @@ export const checkSingleElementCondition = async (locator, fnName, options) => {
   throw new AssertionError(message)
 }
 
-export const checkHidden = async (locator, options) => {
+export const checkHidden = async (locator: any, options: any) => {
   Assert.object(locator)
   Assert.object(options)
   const startTime = Time.getTimeStamp()
@@ -121,7 +121,7 @@ export const checkHidden = async (locator, options) => {
   throw new AssertionError(message)
 }
 
-export const checkTitle = async (expectedTitle) => {
+export const checkTitle = async (expectedTitle: any) => {
   Assert.string(expectedTitle)
   const startTime = Time.getTimeStamp()
   const endTime = startTime + maxTimeout
@@ -141,7 +141,7 @@ export const checkTitle = async (expectedTitle) => {
   throw new AssertionError(message)
 }
 
-export const checkMultiElementCondition = async (locator, fnName, options) => {
+export const checkMultiElementCondition = async (locator: any, fnName: any, options: any) => {
   const startTime = Time.getTimeStamp()
   const timeout = options.timeout || maxTimeout
   const endTime = startTime + timeout
@@ -161,7 +161,7 @@ export const checkMultiElementCondition = async (locator, fnName, options) => {
   throw new AssertionError(message)
 }
 
-export const pressKeyExponential = async ({ key, timeout = maxTimeout, waitFor }) => {
+export const pressKeyExponential = async ({ key, timeout = maxTimeout, waitFor }: any) => {
   Assert.string(key)
   Assert.object(waitFor)
   const locator = waitFor
@@ -186,7 +186,7 @@ export const pressKeyExponential = async ({ key, timeout = maxTimeout, waitFor }
   throw new AssertionError(message)
 }
 
-export const typeAndWaitFor = async ({ locator, text, timeout = maxTimeout, waitFor }) => {
+export const typeAndWaitFor = async ({ locator, text, timeout = maxTimeout, waitFor }: any) => {
   Assert.object(locator)
   Assert.string(text)
   Assert.object(waitFor)
@@ -219,7 +219,7 @@ export const typeAndWaitFor = async ({ locator, text, timeout = maxTimeout, wait
   throw new AssertionError(message)
 }
 
-export const clickExponential = async ({ button = '', locator, timeout = maxTimeout, waitFor, waitForHidden }) => {
+export const clickExponential = async ({ button = '', locator, timeout = maxTimeout, waitFor, waitForHidden }: any) => {
   const exponentialFactor = 2
   const startTime = Time.getTimeStamp()
   const endTime = startTime + timeout
@@ -227,7 +227,7 @@ export const clickExponential = async ({ button = '', locator, timeout = maxTime
   const toBeHidden = SingleElementConditionMap.getFunction('toBeHidden')
   const toBeVisible = SingleElementConditionMap.getFunction('toBeVisible')
   let current = 1
-  const clickOptions = {
+  const clickOptions: any = {
     bubbles: true,
     button,
   }
@@ -260,7 +260,7 @@ export const clickExponential = async ({ button = '', locator, timeout = maxTime
   throw new AssertionError(message)
 }
 
-export const pressKey = async (key) => {
+export const pressKey = async (key: any) => {
   Assert.string(key)
   const keyboardEventOptions = GetKeyboardEventOptions.getKeyboardEventOptions(key)
   KeyBoardActions.press(keyboardEventOptions)
@@ -273,7 +273,7 @@ export const pressKey = async (key) => {
   }
 }
 
-export const type = (text) => {
+export const type = (text: any) => {
   Assert.string(text)
   const fn = ElementAction.type
   fn(document.activeElement, { text })
@@ -305,7 +305,7 @@ const insertTextWithRange = (element: HTMLElement, value: string): void => {
   element.textContent = `${element.textContent || ''}${value}`
 }
 
-export const contentEditableInsert = ({ value }) => {
+export const contentEditableInsert = ({ value }: any) => {
   const element = document.activeElement
   const before = IsHtmlElement.isHtmlElement(element) && element.isContentEditable ? element.textContent : undefined
   // TODO find non-deprecated alternative
@@ -320,7 +320,7 @@ export const contentEditableInsert = ({ value }) => {
   element.dispatchEvent(new InputEvent('input', { bubbles: true, data: value, inputType: 'insertText' }))
 }
 
-export const boundingBox = (locator) => {
+export const boundingBox = (locator: any) => {
   const element = QuerySelector.querySelector(locator.selector)
   if (!element) {
     throw new Error(`element not found ${locator.selector}`)
@@ -346,7 +346,7 @@ const getTextFromSheet = (style: HTMLStyleElement) => {
   return all.join('\n')
 }
 
-export const getTextContent = async (locator, { allowHidden = false } = {}) => {
+export const getTextContent = async (locator: any, { allowHidden = false } = {}) => {
   Assert.object(locator)
   const element = QuerySelector.querySelector(locator.selector)
   if (!element) {
@@ -371,7 +371,7 @@ export const getTextContent = async (locator, { allowHidden = false } = {}) => {
   return text
 }
 
-export const getAttribute = async (locator, attributeName) => {
+export const getAttribute = async (locator: any, attributeName: any) => {
   Assert.object(locator)
   const element = QuerySelector.querySelector(locator.selector)
   if (!element) {
@@ -385,7 +385,7 @@ export const getAttribute = async (locator, attributeName) => {
   return attributeValue
 }
 
-export const isVisible = async (locator) => {
+export const isVisible = async (locator: any) => {
   Assert.object(locator)
   const element = QuerySelector.querySelector(locator.selector)
   if (!element) {
@@ -395,7 +395,7 @@ export const isVisible = async (locator) => {
   return toBeVisible(element, {} as any)
 }
 
-export const count = (locator) => {
+export const count = (locator: any) => {
   Assert.object(locator)
   const elements = QuerySelector.querySelectorAll(locator.selector)
   const count = elements.length
@@ -408,7 +408,7 @@ const mouseState = {
   y: 0,
 }
 
-const pointerLikeEvent = (element, pointerEventType, mouseEventType, x, y, button = 0) => {
+const pointerLikeEvent = (element: any, pointerEventType: any, mouseEventType: any, x: any, y: any, button: number = 0) => {
   const buttons = 0
   const bubbles = true
   actuallyDispatchEvent(element, pointerEventType, {
@@ -440,7 +440,7 @@ export const mouseDown = async (button = 0) => {
   pointerLikeEvent(element, DomEventType.PointerDown, DomEventType.MouseDown, x, y, button)
 }
 
-export const mouseMove = async (x, y) => {
+export const mouseMove = async (x: any, y: any) => {
   Assert.number(x)
   Assert.number(y)
   if (x < 0) {
