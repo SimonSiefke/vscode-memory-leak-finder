@@ -15,7 +15,8 @@
     "Other"
   ],
   "activationEvents": [
-    "workspaceContains:*.md"
+    "workspaceContains:*.md",
+    "onLanguage:markdown"
   ],
   "main": "./src/extension.js",
   "scripts": {}

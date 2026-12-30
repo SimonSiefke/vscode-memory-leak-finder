@@ -10,7 +10,8 @@ export const setup = async ({ Editor }: TestContext): Promise<void> => {
 
 export const run = async ({ Editor, SimpleBrowser }: TestContext): Promise<void> => {
   await SimpleBrowser.showLoadError({
-    url: 'abc',
+    // A bare word like "abc" is now treated as a web search; .invalid never resolves.
+    url: 'http://abc.invalid/',
   })
   await SimpleBrowser.shouldHaveLoadError({
     text: 'Name not resolved',
