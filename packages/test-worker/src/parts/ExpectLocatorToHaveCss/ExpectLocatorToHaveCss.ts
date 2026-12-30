@@ -5,7 +5,7 @@ export const toHaveCss = (locator, key, value, options = {}) => {
     value = value.trim()
   }
   if (value instanceof RegExp) {
-    // @ts-ignore
+    // @ts-expect-error
     options.isRegex = true
     value = value.toString()
   }

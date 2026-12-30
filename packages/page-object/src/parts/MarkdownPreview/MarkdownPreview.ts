@@ -58,6 +58,24 @@ export const create = ({ expect, page, VError, electronApp, ideVersion, platform
         throw new VError(error, `Failed to check that markdown preview has code block with language ${language}`)
       }
     },
+    async shouldShowHeading(id: string, index = 0) {
+      // Switching the previewed document reloads the preview's inner frame, which
+      // destroys the execution context of a frame found before the reload.
+      // Look the frame up again until it shows the expected heading.
+      const maxAttempts = 5
+      for (let attempt = 1; ; attempt++) {
+        try {
+          const subFrame = await this.shouldBeVisible(index)
+          await this.shouldHaveHeading(subFrame, id)
+          return subFrame
+        } catch (error) {
+          if (attempt >= maxAttempts) {
+            throw error
+          }
+          await page.waitForIdle()
+        }
+      }
+    },
     async shouldHaveHeading(subFrame: any, id: string) {
       try {
         await subFrame.waitForIdle()

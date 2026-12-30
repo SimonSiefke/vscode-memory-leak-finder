@@ -39,6 +39,11 @@ test('getIntegratedBrowserMeasureRpc - selects new http page target', async () =
           },
         }
       }
+      if (method === 'Target.setDiscoverTargets') {
+        return {
+          result: {},
+        }
+      }
       throw new Error(`unexpected method ${method}`)
     },
     invokeWithSession(sessionId: string, method: string, params: unknown) {
@@ -69,6 +74,7 @@ test('getIntegratedBrowserMeasureRpc - selects new http page target', async () =
         targetId: 'react-target',
       },
     ],
+    ['Target.setDiscoverTargets', { discover: true }],
     [
       'react-session',
       'Target.setAutoAttach',
