@@ -4,7 +4,6 @@ export const skip = 1
 
 export const setup = async ({ Editor, SideBar, Workspace }: TestContext): Promise<void> => {
   await SideBar.hide()
-  // @ts-ignore
   await SideBar.hideSecondary()
   await Workspace.setFiles([
     {
@@ -97,18 +96,15 @@ export const run = async ({ Editor }: TestContext): Promise<void> => {
   await Editor.shouldHaveText('c1', 'c1.txt')
 
   await Editor.focusTopEditorGroup()
-  // @ts-ignore
   await Editor.newEditorGroupRight()
   await Editor.open('a2.txt')
   await Editor.shouldHaveText('a2', 'a2.txt')
 
-  // @ts-ignore
   await Editor.newEditorGroupBottom()
   await Editor.open('a4.txt')
   await Editor.shouldHaveText('a4', 'a4.txt')
 
   await Editor.focusLeftEditorGroup()
-  // @ts-ignore
   await Editor.newEditorGroupBottom()
   await Editor.open('a3.txt')
   await Editor.shouldHaveText('a3', 'a3.txt')
@@ -116,52 +112,43 @@ export const run = async ({ Editor }: TestContext): Promise<void> => {
   await Editor.focusTopEditorGroup()
   await Editor.focusRightEditorGroup()
   await Editor.focusRightEditorGroup()
-  // @ts-ignore
   await Editor.newEditorGroupRight()
   await Editor.open('b2.txt')
   await Editor.shouldHaveText('b2', 'b2.txt')
 
-  // @ts-ignore
   await Editor.newEditorGroupBottom()
   await Editor.open('b4.txt')
   await Editor.shouldHaveText('b4', 'b4.txt')
 
   await Editor.focusLeftEditorGroup()
-  // @ts-ignore
   await Editor.newEditorGroupBottom()
   await Editor.open('b3.txt')
   await Editor.shouldHaveText('b3', 'b3.txt')
 
   await Editor.focusBottomEditorGroup()
-  // @ts-ignore
   await Editor.newEditorGroupRight()
   await Editor.open('d2.txt')
   await Editor.shouldHaveText('d2', 'd2.txt')
 
-  // @ts-ignore
   await Editor.newEditorGroupBottom()
   await Editor.open('d4.txt')
   await Editor.shouldHaveText('d4', 'd4.txt')
 
   await Editor.focusLeftEditorGroup()
-  // @ts-ignore
   await Editor.newEditorGroupBottom()
   await Editor.open('d3.txt')
   await Editor.shouldHaveText('d3', 'd3.txt')
 
   await Editor.focusLeftEditorGroup()
-  // @ts-ignore
   await Editor.newEditorGroupRight()
   await Editor.open('c2.txt')
   await Editor.shouldHaveText('c2', 'c2.txt')
 
-  // @ts-ignore
   await Editor.newEditorGroupBottom()
   await Editor.open('c4.txt')
   await Editor.shouldHaveText('c4', 'c4.txt')
 
   await Editor.focusLeftEditorGroup()
-  // @ts-ignore
   await Editor.newEditorGroupBottom()
   await Editor.open('c3.txt')
   await Editor.shouldHaveText('c3', 'c3.txt')
