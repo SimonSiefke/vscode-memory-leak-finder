@@ -67,15 +67,11 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
       try {
         const markersPanel = getMarkersPanel()
         await expect(markersPanel).toBeVisible()
-        const problemsTab = page.locator('.part.panel [role="tab"]', {
-          hasText: 'Problems',
-        })
+        // "Move To" is in the context menu of the panel's Problems tab, not in "Views and More Actions...".
+        const problemsTab = page.locator('.panel .composite-bar .action-item:has(.action-label[aria-label^="Problems"])')
         await expect(problemsTab).toBeVisible()
-        await page.waitForIdle()
-        await problemsTab.click({
-          button: 'right',
-        })
         const contextMenu = ContextMenu.create({ electronApp, expect, ideVersion, page, platform, VError })
+        await contextMenu.open(problemsTab)
         await contextMenu.openSubMenu('Move To', false)
         const primarySideBar = page.locator('.monaco-submenu .action-menu-item:has(.action-label[aria-label="Primary Side Bar"])')
         await expect(primarySideBar).toBeVisible()

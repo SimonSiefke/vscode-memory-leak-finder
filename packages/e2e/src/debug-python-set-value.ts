@@ -38,14 +38,12 @@ if __name__ == '__main__':
 }
 
 export const run = async ({ RunAndDebug }: TestContext): Promise<void> => {
-  // @ts-ignore
   await RunAndDebug.setValue({
     newVariableValue: '11',
     scopeName: 'Scope Locals',
     variableName: `a`,
     variableValue: '1',
   })
-  // @ts-ignore
   await RunAndDebug.setValue({
     newVariableValue: '1',
     scopeName: 'Scope Locals',
