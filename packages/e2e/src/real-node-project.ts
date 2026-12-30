@@ -85,7 +85,6 @@ export const run = async ({
   // Show Run and Debug view
   await ActivityBar.showRunAndDebug()
 
-  // @ts-ignore
   await Task.run('npm: dev - my-vite-app', false)
 
   // TODO wait on port instead
