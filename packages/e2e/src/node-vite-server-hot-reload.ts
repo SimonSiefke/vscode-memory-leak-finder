@@ -188,7 +188,8 @@ const assertResponseContains = async (
 }
 
 const assertPhase = async (ExternalRuntime: TestContext['ExternalRuntime'], phase: number): Promise<void> => {
-  await assertResponseContains(ExternalRuntime, '/src/main.tsx', "createRoot(document.getElementById('root')!)")
+  // Vite serves transformed code: quotes can change and the TypeScript non-null assertion is removed.
+  await assertResponseContains(ExternalRuntime, '/src/main.tsx', 'createRoot(document.getElementById(')
   await assertResponseContains(ExternalRuntime, '/src/App.tsx', getPhaseLabel(phase))
   await assertResponseContains(ExternalRuntime, '/src/generated/metrics.ts', getChecksum(phase))
   await assertResponseContains(ExternalRuntime, '/src/generated/components/index.ts', `vite-phase-${phase}-segment-${componentCount - 1}`)
@@ -252,6 +253,8 @@ export const setup = async ({ Editor, Explorer, ExternalRuntime, Workspace }: Te
 
 export const run = async ({ ExternalRuntime, Workspace }: TestContext): Promise<void> => {
   const [firstPhase, ...otherPhases] = phases
+  // A previous run left the files at the last phase.
+  await updatePhase(Workspace, firstPhase)
   await assertPhase(ExternalRuntime, firstPhase)
 
   for (const phase of otherPhases) {

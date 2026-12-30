@@ -5,7 +5,7 @@ import { ExpectError } from '../ExpectError/ExpectError.ts'
  * @param {string} expectedTitle
  */
 export const toHaveTitle = async (expectedTitle) => {
-  // @ts-ignore
+  // @ts-expect-error
   const title = await EvaluateInUtilityContext.evaluateInUtilityContext({
     expression: `document.title`,
   })

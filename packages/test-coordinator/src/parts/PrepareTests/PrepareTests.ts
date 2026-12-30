@@ -14,6 +14,7 @@ export interface PrepareTestsOptions {
   readonly downloadUserDataZipFileUrl: string
   readonly enableExtensions: boolean
   readonly enableProxy: boolean
+  readonly launchAgentWindow?: boolean | undefined
   readonly headlessMode: boolean
   readonly ide: string
   readonly ideVersion: string
@@ -27,6 +28,7 @@ export interface PrepareTestsOptions {
   readonly inspectSharedProcessPort: number
   readonly measureId: string
   readonly openDevtools: boolean
+  readonly webSocketCompression: boolean
   readonly pageObjectPath: string
   readonly platform: string
   readonly preparedVscodePath: string
@@ -54,6 +56,7 @@ export const prepareTests = async (options: PrepareTestsOptions) => {
     downloadUserDataZipFileUrl,
     enableExtensions,
     enableProxy,
+    launchAgentWindow,
     headlessMode,
     ide,
     insidersCommit,
@@ -65,6 +68,7 @@ export const prepareTests = async (options: PrepareTestsOptions) => {
     inspectSharedProcessPort,
     measureId,
     openDevtools,
+    webSocketCompression,
     platform,
     preparedVscodePath,
     proxyTestFolderName,
@@ -91,6 +95,7 @@ export const prepareTests = async (options: PrepareTestsOptions) => {
       downloadUserDataZipFileUrl,
       enableExtensions,
       enableProxy,
+      launchAgentWindow,
       headlessMode,
       ide,
       insidersCommit,
@@ -103,6 +108,7 @@ export const prepareTests = async (options: PrepareTestsOptions) => {
       isFirstConnection,
       measureId,
       openDevtools,
+      webSocketCompression,
       platform,
       preparedVscodePath,
       proxyTestFolderName,
