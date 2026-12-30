@@ -1,7 +1,7 @@
-import * as PrepareHeapSnapshot from '../ParseFromFile/ParseFromFile.ts'
+import { parseFromFileInWorker } from '../ParseFromFileInWorker/ParseFromFileInWorker.ts'
 import { parseFromJson } from '../ParseFromJson/ParseFromJson.ts'
 
 export const commandMap = {
-  'HeapSnapshot.parse': PrepareHeapSnapshot.parseFromFile,
+  'HeapSnapshot.parse': parseFromFileInWorker,
   'HeapSnapshot.parseFromJson': parseFromJson,
 }

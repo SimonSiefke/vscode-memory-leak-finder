@@ -36,12 +36,40 @@ export const create = ({ expect, page, VError }: CreateParams) => {
           .first()
         await expect(contextMenuItem).toBeVisible()
         await page.waitForIdle()
-        await contextMenuItem.click({ force: true })
+        // the menu ignores clicks while it is still opening, so retry until it closes
+        await contextMenuItem.clickExponential({
+          waitForHidden: contextMenu,
+        })
         await page.waitForIdle()
         await expect(contextMenu).toBeHidden({ timeout: 10_000 })
         await expect(item).toBeHidden()
       } catch (error) {
         throw new VError(error, `Failed to hide status bar item "${id}"`)
+      }
+    },
+    item(id: string) {
+      const selector = this.getSelector(id)
+      const item = page.locator(selector).first()
+      return {
+        async click() {
+          try {
+            // The command runs from the label link, not from the outer item.
+            const label = item.locator('.statusbar-item-label')
+            await expect(label).toBeVisible()
+            await label.click()
+            await page.waitForIdle()
+          } catch (error) {
+            throw new VError(error, `Failed to click status bar item "${id}"`)
+          }
+        },
+        async shouldHaveText(text: string) {
+          try {
+            await expect(item).toBeVisible()
+            await expect(item).toHaveText(text)
+          } catch (error) {
+            throw new VError(error, `Failed to verify that status bar item "${id}" has text "${text}"`)
+          }
+        },
       }
     },
     async selectItem(id: string) {
@@ -90,11 +118,26 @@ export const create = ({ expect, page, VError }: CreateParams) => {
           })
           .first()
         await page.waitForIdle()
-        await contextMenuItem.click({ force: true })
+        // the menu ignores clicks while it is still opening, so retry until it closes
+        await contextMenuItem.clickExponential({
+          waitForHidden: contextMenu,
+        })
         await expect(contextMenu).toBeHidden()
         await expect(item).toBeVisible()
       } catch (error) {
         throw new VError(error, `Failed to show status bar item`)
+      }
+    },
+    async shouldHaveItem(id: string, visible: boolean) {
+      try {
+        const item = page.locator(this.getSelector(id))
+        if (visible) {
+          await expect(item).toBeVisible()
+        } else {
+          await expect(item).toBeHidden()
+        }
+      } catch (error) {
+        throw new VError(error, `Expected status bar item "${id}" visible to be ${visible}`)
       }
     },
   }

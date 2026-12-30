@@ -17,7 +17,7 @@ beforeEach(() => {
 
 test('measures FinalizationRegistry growth in browser, Node, and worker targets', async () => {
   const session = {}
-  const args = MeasureFinalizationRegistryCount.create(session as any) as [any]
+  const args = MeasureFinalizationRegistryCount.create(session as any)
   const before = await MeasureFinalizationRegistryCount.start(...args)
   const after = await MeasureFinalizationRegistryCount.stop(...args)
   const comparison = MeasureFinalizationRegistryCount.compare(before, after)

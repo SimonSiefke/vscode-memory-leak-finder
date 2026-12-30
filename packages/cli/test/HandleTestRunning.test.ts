@@ -20,7 +20,7 @@ jest.unstable_mockModule('../src/parts/Stdout/Stdout.ts', () => {
 jest.unstable_mockModule('../src/parts/StdoutWorker/StdoutWorker.ts', () => {
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, ...args: any[]) => {
+    invoke: async (method: string, ...args: readonly any[]) => {
       if (method === 'Stdout.getHandleTestRunningMessage') {
         const isFirst = args[3]
         if (isFirst) {
