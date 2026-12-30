@@ -2,7 +2,7 @@ import parser from '@babel/parser'
 import { test, expect } from '@jest/globals'
 import { getFunctionLocations } from '../src/parts/GetFunctionLocations/GetFunctionLocations.js'
 
-// @ts-ignore
+// @ts-expect-error
 const parser2 = (parser.default || parser) as typeof import('@babel/parser')
 
 test('GetFunctionLocations - should collect function declarations', () => {

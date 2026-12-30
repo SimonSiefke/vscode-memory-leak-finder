@@ -21,7 +21,6 @@ export const setup = async ({ Editor, Explorer, Workspace }: TestContext): Promi
 export const run = async ({ Editor, Workbench }: TestContext): Promise<void> => {
   await Workbench.shouldBeVisible()
   await Editor.shouldHaveText(fileContent)
-  // @ts-ignore
   await Workbench.reload()
   await Workbench.shouldBeVisible()
   await Editor.shouldHaveText(fileContent)
