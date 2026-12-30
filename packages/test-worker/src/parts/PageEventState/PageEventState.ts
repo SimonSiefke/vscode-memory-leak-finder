@@ -13,18 +13,6 @@ const state = {
   events: [] as any[],
 }
 
-const addEvent = (event) => {
-  state.events.push(event)
-  for (const callback of state.callbacks) {
-    for (const event of state.events) {
-      if (event.frameId === callback.frameId && event.name === callback.name) {
-        callback.resolve()
-        // TODO remove callback
-      }
-    }
-  }
-}
-
 export const waitForEvent = async ({ frameId, name, timeout = TimeoutConstants.PageEvent }) => {
   try {
     for (const event of state.events) {

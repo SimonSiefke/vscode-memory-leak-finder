@@ -1,19 +1,15 @@
 import { join, normalize, resolve } from 'node:path'
+import { CliArgumentError } from '../CliArgumentError/CliArgumentError.ts'
+import * as CliFlags from '../CliFlags/CliFlags.ts'
 import * as Ide from '../Ide/Ide.ts'
 import * as IsWindows from '../IsWindows/IsWindows.ts'
+import { normalizeArgv } from '../NormalizeArgv/NormalizeArgv.ts'
 import { root } from '../Root/Root.ts'
 import * as TestRunMode from '../TestRunMode/TestRunMode.ts'
 import * as VsCodeVersion from '../VsCodeVersion/VsCodeVersion.ts'
 
 const parseArgvNumber = (argv: readonly string[], name: string): number => {
-  const index = argv.lastIndexOf(name)
-  const next = index + 1
-  const value = argv[next]
-  const parsed = Number.parseInt(value)
-  if (!isNaN(parsed) && isFinite(parsed)) {
-    return parsed
-  }
-  return 1
+  return Number.parseInt(argv[argv.lastIndexOf(name) + 1])
 }
 
 const parseArgvString = (argv: readonly string[], name: string): string => {
@@ -147,25 +143,13 @@ const parseRuns = (argv: readonly string[]): number => {
 }
 
 const parseShard = (argv: readonly string[]): { readonly shardCount: number; readonly shardIndex: number } | undefined => {
-  let found = false
-  let value: string | undefined
-  for (let index = 0; index < argv.length; index++) {
-    const argument = argv[index]
-    if (argument === '--shard') {
-      found = true
-      value = argv[index + 1]
-    } else if (argument.startsWith('--shard=')) {
-      found = true
-      value = argument.slice('--shard='.length)
-    }
-  }
-  if (!found) {
+  if (!argv.includes('--shard')) {
     return undefined
   }
-  value ||= ''
+  const value = parseArgvString(argv, '--shard')
   const match = /^(\d+)\/(\d+)$/.exec(value)
   if (!match) {
-    throw new Error('--shard must use the format <index>/<count>, for example --shard=1/2')
+    throw new CliArgumentError('--shard must use the format <index>/<count>, for example --shard=1/2')
   }
   const shardIndex = Number.parseInt(match[1])
   const shardCount = Number.parseInt(match[2])
@@ -176,7 +160,7 @@ const parseShard = (argv: readonly string[]): { readonly shardCount: number; rea
     shardCount < 1 ||
     shardIndex > shardCount
   ) {
-    throw new Error('--shard index and count must be positive integers, and index must not exceed count')
+    throw new CliArgumentError('--shard index and count must be positive integers, and index must not exceed count')
   }
   return {
     shardCount,
@@ -269,18 +253,20 @@ const parseRestartBetween = (argv: readonly string[]): boolean => {
 }
 
 const parseRunMode = (argv: readonly string[]): number => {
-  if (argv.includes('--run-mode=vm')) {
-    return TestRunMode.Vm
+  const runMode = argv.includes('--run-mode') ? parseArgvString(argv, '--run-mode') : 'auto'
+  switch (runMode) {
+    case 'import':
+      return TestRunMode.Import
+    case 'vm':
+      return TestRunMode.Vm
+    default:
+      return TestRunMode.Auto
   }
-  if (argv.includes('--run-mode=import')) {
-    return TestRunMode.Import
-  }
-  return TestRunMode.Auto
 }
 
 const parseIde = (argv: readonly string[]): string => {
-  if (argv.includes('--ide=cursor')) {
-    return Ide.Cursor
+  if (argv.includes('--ide')) {
+    return parseArgvString(argv, '--ide')
   }
   return Ide.VsCode
 }
@@ -437,6 +423,8 @@ const parseTrackFunctions = (argv: readonly string[]): boolean => {
   return (
     argv.includes('--track-functions') ||
     measure === 'tracked-functions' ||
+    measure === 'trackedAllocationBytes' ||
+    measure === 'tracked-allocation-bytes' ||
     measure === 'tracked-allocations' ||
     measure === 'trackedAllocations' ||
     measure === 'tracked-allocations-from-start' ||
@@ -449,6 +437,10 @@ const parseTrackFunctions = (argv: readonly string[]): boolean => {
     measure === 'trackedAllocationPerformance' ||
     measure === 'tracked-allocation-timeline' ||
     measure === 'trackedAllocationTimeline' ||
+    measure === 'active-interval-count' ||
+    measure === 'activeIntervalCount' ||
+    measure === 'active-timeout-count' ||
+    measure === 'activeTimeoutCount' ||
     measure === 'tracked-timeouts' ||
     measure === 'trackedTimeouts'
   )
@@ -458,11 +450,20 @@ const parseOpenDevtools = (argv: readonly string[]): boolean => {
   return argv.includes('--open-devtools')
 }
 
+/**
+ * CDP connections to VS Code are local, so compressing every message (including
+ * heap snapshot chunks) only costs CPU on both ends. Off unless asked for.
+ */
+const parseWebSocketCompression = (argv: readonly string[]): boolean => {
+  return argv.includes('--enable-websocket-compression')
+}
+
 const parseResolveExtensionSourceMaps = (argv: readonly string[]): boolean => {
   return argv.includes('--resolve-extension-source-maps')
 }
 
-export const parseArgv = (processPlatform: string, arch: string, argv: readonly string[], env: NodeJS.ProcessEnv = process.env) => {
+export const parseArgv = (processPlatform: string, arch: string, rawArgv: readonly string[], env: NodeJS.ProcessEnv = process.env) => {
+  const argv = normalizeArgv(rawArgv, CliFlags.cliFlags)
   const platform = parsePlatform(processPlatform, argv)
   const pageObjectPath = parsePageObjectPath(argv)
   const parsedVersion = parseVscodeVersion(VsCodeVersion.vscodeVersion, argv)
@@ -485,10 +486,14 @@ export const parseArgv = (processPlatform: string, arch: string, argv: readonly 
   const measure = parseMeasure(argv)
   const memoryCity = measure === 'memory-city' || measure === 'memoryCity'
   const enableExtensions = parseEnableExtensions(argv) || memoryCity
+  const launchAgentWindow = argv.includes('--launch-agent-window')
   const enableProxy = parseEnableProxy(argv)
   const filter = parseFilter(argv)
   const headless = parseHeadless(argv)
   const ide = parseIde(argv)
+  if (launchAgentWindow && ide !== Ide.VsCode) {
+    throw new CliArgumentError('--launch-agent-window is only supported for VS Code')
+  }
   const ideVersion = ''
   const insidersCommit = parseInsidersCommit(parsedVersion, argv)
   const inspectExtensions = parseInspectExtensions(argv) || memoryCity
@@ -502,13 +507,13 @@ export const parseArgv = (processPlatform: string, arch: string, argv: readonly 
   const measureAfter = parseMeasureAfter(argv)
   const measureNode = parseMeasureNode(argv)
   if (checkLeaks && isWebsitesE2e(cwd) && !inspectIntegratedBrowser) {
-    throw new Error('websites-e2e test measures can only be run with --inspect-integrated-browser')
+    throw new CliArgumentError('websites-e2e test measures can only be run with --inspect-integrated-browser')
   }
   if (isIpcMessageCountMeasure(measure) && !measureNode) {
-    throw new Error('--measure ipc-message-count requires --measure-node')
+    throw new CliArgumentError('--measure ipc-message-count requires --measure-node')
   }
   if (inspectIntegratedBrowser && (measureNode || inspectSharedProcess || inspectExtensions || inspectPtyHost || inspectProcess)) {
-    throw new Error(
+    throw new CliArgumentError(
       '--inspect-integrated-browser cannot be combined with --measure-node, --inspect-shared-process, --inspect-extensions, --inspect-ptyhost, or --inspect-process',
     )
   }
@@ -521,7 +526,7 @@ export const parseArgv = (processPlatform: string, arch: string, argv: readonly 
   const shard = parseShard(argv)
   const startupRuns = parseStartupRuns(argv)
   if (startupRuns > 1 && !isFromStartMeasure(measure)) {
-    throw new Error('--startup-runs can only be used with a from-start measure')
+    throw new CliArgumentError('--startup-runs can only be used with a from-start measure')
   }
   const runSkippedTestsAnyway = parseRunSkippedTestsAnyway(argv)
   const showSkippedFailedTestDuration = parseShowSkippedFailedTestDuration(argv, env)
@@ -534,6 +539,7 @@ export const parseArgv = (processPlatform: string, arch: string, argv: readonly 
   const timeouts = parseTimeouts(argv)
   const trackFunctions = parseTrackFunctions(argv)
   const openDevtools = parseOpenDevtools(argv)
+  const webSocketCompression = parseWebSocketCompression(argv)
   const resolveExtensionSourceMaps = parseResolveExtensionSourceMaps(argv)
   const useProxyMock = parseUseProxyMock(argv)
   const updateUrl = parseUpdateUrl(argv)
@@ -563,6 +569,7 @@ export const parseArgv = (processPlatform: string, arch: string, argv: readonly 
     downloadUserDataZipFileUrl,
     enableExtensions,
     enableProxy,
+    launchAgentWindow,
     filter,
     headless,
     ide,
@@ -582,6 +589,7 @@ export const parseArgv = (processPlatform: string, arch: string, argv: readonly 
     measureAfter,
     measureNode,
     openDevtools,
+    webSocketCompression,
     pageObjectPath,
     platform,
     processRootStrategy,

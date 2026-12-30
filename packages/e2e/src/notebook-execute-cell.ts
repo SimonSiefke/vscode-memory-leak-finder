@@ -40,19 +40,15 @@ export const setup = async ({ Editor, Explorer, Extensions, Notebook, SideBar, W
   await Explorer.focus()
   await Explorer.refresh()
   await Explorer.shouldHaveItem('test.ipynb')
-  // @ts-ignore
   await Notebook.createVenv()
   await Explorer.refresh()
   await Explorer.shouldHaveItem('.venv')
   await SideBar.hide()
   await Editor.open('test.ipynb')
-  // @ts-ignore
   await Notebook.executeCell({ expectedOutput: 'Hello, World!\n', index: 0, kernelSource: 'Python Environments...' })
 }
 
 export const run = async ({ Notebook }: TestContext): Promise<void> => {
-  // @ts-ignore
   await Notebook.clearAllOutputs()
-  // @ts-ignore
   await Notebook.executeCell({ expectedOutput: 'Hello, World!\n', index: 0 })
 }
