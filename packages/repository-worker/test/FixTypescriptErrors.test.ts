@@ -1,13 +1,13 @@
 import { expect, jest, test } from '@jest/globals'
 import { MockRpc } from '@lvce-editor/rpc'
+import type { Rpc } from '@lvce-editor/rpc'
 import * as FileSystemWorker from '../src/parts/FileSystemWorker/FileSystemWorker.ts'
 
 test.skip('fixTypescriptErrors - adds ts-ignore operations and applies them', async () => {
   const { fixTypescriptErrors } = await import('../src/parts/FixTypescriptErrors/FixTypescriptErrors.ts')
 
-  const mockInvoke = jest.fn()
-  // @ts-ignore
-  mockInvoke.mockImplementation((method: string, ...params: any[]) => {
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockImplementation(async (method: string, ...params: any[]) => {
     switch (method) {
       case 'FileSystem.applyFileOperations': {
         const ops = params[0]

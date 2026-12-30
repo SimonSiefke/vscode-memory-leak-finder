@@ -38,7 +38,7 @@ test('handleStdinDataWaitingMode - enter', async () => {
   const key = AnsiKeys.Enter
 
   const mockRpc = MockRpc.create({
-    invoke(method: any) {
+    async invoke(method: any) {
       if (method === 'Stdout.getEraseLine') {
         return '[erase-line]'
       }
@@ -104,7 +104,7 @@ test('handleStdinDataWaitingMode - ctrl + backspace', async () => {
   }
   const key = AnsiKeys.ControlBackspace
   const mockRpc = MockRpc.create({
-    invoke(method: any) {
+    async invoke(method: any) {
       if (method === 'Stdout.getEraseLine') {
         return '\u{1B}[2K'
       }
@@ -186,7 +186,7 @@ test('handleStdinDataWaitingMode - watch mode', async () => {
   const key = CliKeys.WatchMode
 
   const mockRpc = MockRpc.create({
-    invoke(method: any) {
+    async invoke(method: any) {
       if (method === 'Stdout.getClear') {
         return '[ansi-clear]'
       }
@@ -207,7 +207,7 @@ test('handleStdinDataWaitingMode - filter mode', async () => {
   const key = CliKeys.FilterMode
 
   const mockRpc = MockRpc.create({
-    invoke(method: any) {
+    async invoke(method: any) {
       if (method === 'Stdout.getClear') {
         return '[ansi-clear]'
       }
