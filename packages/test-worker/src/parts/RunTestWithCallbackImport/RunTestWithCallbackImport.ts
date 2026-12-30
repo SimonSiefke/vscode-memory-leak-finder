@@ -7,6 +7,6 @@ export const runTest = async (pageObject, file, forceRun) => {
   if (module.skip && !forceRun) {
     return { skipped: true, wasOriginallySkipped }
   }
-  await TestStage.run(module, pageObject)
-  return { skipped: false, wasOriginallySkipped }
+  const retiredResources = await TestStage.run(module, pageObject)
+  return { skipped: false, wasOriginallySkipped, retiredResources }
 }
