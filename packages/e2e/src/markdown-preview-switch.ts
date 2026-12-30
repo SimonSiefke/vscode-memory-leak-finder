@@ -37,13 +37,9 @@ export const setup = async ({
 
 export const run = async ({ Editor, MarkdownPreview }: TestContext): Promise<void> => {
   await Editor.open('other.md')
-  const subFrame2 = await MarkdownPreview.shouldBeVisible()
-
-  await MarkdownPreview.shouldHaveHeading(subFrame2, 'abc')
+  await MarkdownPreview.shouldShowHeading('abc')
   await Editor.open('index.md')
-  const subFrame = await MarkdownPreview.shouldBeVisible()
-
-  await MarkdownPreview.shouldHaveHeading(subFrame, 'hello-world')
+  await MarkdownPreview.shouldShowHeading('hello-world')
 }
 
 export const teardown = async ({ Editor }: TestContext): Promise<void> => {

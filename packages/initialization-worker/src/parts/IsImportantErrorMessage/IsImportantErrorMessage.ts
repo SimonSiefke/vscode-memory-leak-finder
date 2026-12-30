@@ -1,11 +1,20 @@
 const RE_LIB_GIO_PROXY_ERROR = /Failed to load module: .*libgiolibproxy.so/
 const RE_LIB_PROXY_NOT_FOUND = /not found \(required by .*libproxy.so/
 
+const RE_INACTIVE_COMPILE_CACHE = /^The packaged Node\.js compile cache for \S+ is not active \(status: [^\r\n]+\)\.$/
+
 export const isImportantErrorMessage = (data: string): boolean => {
+  const lines = data.trim().split(/\r?\n/)
+  if (lines.every((line) => RE_INACTIVE_COMPILE_CACHE.test(line))) {
+    return false
+  }
   if (data.includes('libva error')) {
     return false
   }
   if (data.includes('The `punycode` module is deprecated')) {
+    return false
+  }
+  if (data.includes('(electron) Sending uncompressed crash reports is deprecated')) {
     return false
   }
   if (data.includes('fs.Stats constructor is deprecated')) {
