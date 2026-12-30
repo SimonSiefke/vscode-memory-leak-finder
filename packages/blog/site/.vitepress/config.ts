@@ -11,9 +11,11 @@ export default defineConfig({
   // Published to GitHub Pages together with the charts and the documentation.
   outDir: '../../../.vscode-charts/blog',
   cleanUrls: true,
+  // The blog is always light.
+  appearance: false,
   head: [['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}favicon.svg` }]],
   markdown: {
-    theme: { light: 'github-light', dark: 'github-dark' },
+    theme: 'github-light',
   },
   sitemap: { hostname: siteUrl },
   transformHead({ pageData }) {
