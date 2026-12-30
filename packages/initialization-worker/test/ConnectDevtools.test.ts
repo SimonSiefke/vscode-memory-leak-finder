@@ -47,14 +47,14 @@ beforeEach(() => {
 test.each(['objectUrlCount', 'objecturlcount', 'object-url-count'])(
   'installs %s tracking before the renderer resumes',
   async (measureId) => {
-    await connectDevtools('ws://devtools', 1000, measureId)
+    await connectDevtools('ws://devtools', 1000, measureId, false)
 
     expect(calls).toEqual(['evaluate', 'resume'])
   },
 )
 
 test('does not install object URL tracking for other measures', async () => {
-  await connectDevtools('ws://devtools', 1000, 'array-count')
+  await connectDevtools('ws://devtools', 1000, 'array-count', false)
 
   expect(evaluate).not.toHaveBeenCalled()
   expect(calls).toEqual(['resume'])

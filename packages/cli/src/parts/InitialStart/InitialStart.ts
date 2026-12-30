@@ -77,6 +77,7 @@ export const initialStart = async (options: ReturnType<typeof ParseArgv.parseArg
     measureAfter: options.measureAfter,
     measureNode: options.measureNode,
     openDevtools: options.openDevtools,
+    webSocketCompression: options.webSocketCompression,
     platform: options.platform,
     processRootStrategy: options.processRootStrategy,
     recordVideo: options.recordVideo,

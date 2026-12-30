@@ -19,12 +19,12 @@ const doStart = async (connectionId: number): Promise<unknown> => {
   return result
 }
 
-export const start = async (connectionId: number, electronTargetId: string): Promise<unknown> => {
+export const start = async (connectionId: number, electronTargetId?: string): Promise<unknown> => {
   const state = MemoryLeakFinderState.get(connectionId)
   if (!state) {
     throw new Error('no measure found')
   }
-  const crashInfo = WaitForCrash.waitForCrash(electronTargetId, state.rpc)
+  const crashInfo = WaitForCrash.waitForCrash(electronTargetId || state.rpc.targetId || '', state.rpc)
   const resultPromise = doStart(connectionId)
   let intermediateResult
   try {

@@ -149,8 +149,14 @@ const createMockServer = async ({ port }: { port: number }): Promise<MockServer>
 }
 
 const createDeferredMockServer = async ({ port }: { port: number }): Promise<DeferredMockServer> => {
-  const response = Promise.withResolvers<void>()
+  // Re-armed after each finishResponse, so that every test run sees a pending page load.
+  let response = Promise.withResolvers<void>()
   const server = createServer(async (req, res) => {
+    if (req.url === '/favicon.ico') {
+      res.statusCode = 404
+      res.end()
+      return
+    }
     if (req.url === '/page-b') {
       res.statusCode = 200
       res.setHeader('Content-Type', 'text/html')
@@ -168,7 +174,9 @@ const createDeferredMockServer = async ({ port }: { port: number }): Promise<Def
   await promise
   return {
     finishResponse() {
-      response.resolve()
+      const current = response
+      response = Promise.withResolvers<void>()
+      current.resolve()
     },
     async [Symbol.asyncDispose]() {
       const { promise, resolve } = Promise.withResolvers<void>()
@@ -421,6 +429,19 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         }
       } catch (error) {
         throw new VError(error, `Failed to navigate simple browser back`)
+      }
+    },
+    async cancelAuthPrompt() {
+      try {
+        const dialog = this.getAuthPrompt()
+        await expect(dialog).toBeVisible()
+        const cancelButton = dialog.locator('.dialog-buttons [role="button"]', { hasText: 'Cancel' })
+        await expect(cancelButton).toBeVisible()
+        await cancelButton.click()
+        await expect(dialog).toBeHidden()
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to cancel integrated browser sign-in prompt`)
       }
     },
     async clickLink({ href }: { href: string }) {
@@ -845,7 +866,8 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
       })
     },
     getBrowserFindWidget() {
-      return page.locator('.browser-find-widget-wrapper .find-widget')
+      // Newer VS Code versions use the simple find widget (.simple-find-part) in the browser toolbar.
+      return page.locator('.browser-find-widget-wrapper .find-widget, .browser-find-widget-wrapper .simple-find-part')
     },
     async getBrowserNavigationButton({ names }: { names: readonly string[] }) {
       for (const name of names) {
@@ -936,6 +958,10 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
       await this.waitForContentFrameModern({ urlPattern })
       throw new Error('Simple Browser WebContentsView does not expose a Playwright frame in this IDE version')
     },
+    getAuthPrompt() {
+      // The sign-in prompt is a custom workbench dialog; shouldHaveAuthPrompt verifies its message.
+      return page.locator('.monaco-dialog-box')
+    },
     getElectron() {
       return Electron.create({ electronApp, expect, ideVersion, page, platform, VError })
     },
@@ -991,6 +1017,11 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
       return contextLabel.isVisible().catch(() => false)
     },
     async isSimpleBrowserTabLoading(): Promise<boolean> {
+      // Newer VS Code versions title the tab "Browser" and show loading as an animated SVG tab icon.
+      const animatedTabIcon = page.locator('.part.editor .tab .monaco-icon-label-iconpath[style*="animateTransform"]').first()
+      if (await animatedTabIcon.isVisible().catch(() => false)) {
+        return true
+      }
       const tab = this.getSimpleBrowserTab()
       if (!(await tab.isVisible().catch(() => false))) {
         return false
@@ -1231,7 +1262,10 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         await page.waitForIdle()
         const urlInput = this.getBrowserUrlInput()
         await expect(urlInput).toBeVisible()
-        const moreActions = page.locator('.part.editor [aria-label="More Actions..."], .part.editor [aria-label^="More Actions"]').last()
+        const allMoreActions = page.locator('.part.editor [aria-label^="More Actions"]')
+        await expect(allMoreActions.first()).toBeVisible()
+        // The locator API has no last(); the browser toolbar's button comes after the editor group's.
+        const moreActions = allMoreActions.nth((await allMoreActions.count()) - 1)
         await expect(moreActions).toBeVisible()
         await moreActions.focus()
         await expect(moreActions).toBeFocused()
@@ -1252,6 +1286,26 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Failed to reload simple browser`)
       }
     },
+    async shouldHaveAuthPrompt({ origin }: { origin: string }) {
+      try {
+        const dialog = this.getAuthPrompt()
+        await expect(dialog).toBeVisible()
+        await expect(dialog).toHaveCount(1)
+        const message = dialog.locator('.dialog-message-text')
+        await expect(message).toHaveText(`Sign in to ${origin}`)
+        const username = dialog.locator('.dialog-message-input input[placeholder="Username"]')
+        await expect(username).toBeVisible()
+        await expect(username).toHaveAttribute('type', 'text')
+        const password = dialog.locator('.dialog-message-input input[placeholder="Password"]')
+        await expect(password).toBeVisible()
+        await expect(password).toHaveAttribute('type', 'password')
+        const logInButton = dialog.locator('.dialog-buttons [role="button"]', { hasText: 'Log In' })
+        await expect(logInButton).toBeVisible()
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to verify integrated browser sign-in prompt for ${origin}`)
+      }
+    },
     async shouldHaveElementScreenshotInChat() {
       try {
         await page.waitForIdle()
@@ -1270,7 +1324,8 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         await page.waitForIdle()
         const findWidget = this.getBrowserFindWidget()
         await expect(findWidget).toBeVisible()
-        const findInput = findWidget.locator('.monaco-findInput textarea[aria-label="Find"]')
+        // The find input is a textarea in the editor find widget and an input in the simple find widget.
+        const findInput = findWidget.locator('.monaco-findInput [aria-label="Find"]')
         await expect(findInput).toBeVisible()
         await expect(findInput).toBeFocused()
         await page.waitForIdle()
@@ -1283,10 +1338,11 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         await page.waitForIdle()
         const errorTitle = page.locator('.browser-error-title')
         await expect(errorTitle).toBeVisible()
-        await expect(errorTitle).toContainText(new RegExp(escapeRegExp(title), 'i'))
+        await expect(errorTitle).toHaveText(new RegExp(escapeRegExp(title)))
         const errorDetail = page.locator('.browser-error-detail')
         await expect(errorDetail).toBeVisible()
-        await expect(errorDetail).toContainText(new RegExp(escapeRegExp(text), 'i'))
+        // Newer VS Code versions show the Chromium error code, e.g. "ERR_NAME_NOT_RESOLVED (-105)" for "Name not resolved".
+        await expect(errorDetail).toHaveText(new RegExp(escapeRegExp(text).replaceAll(' ', '[ _]')))
         await page.waitForIdle()
       } catch (error) {
         throw new VError(error, `Failed to verify simple browser load error ${title}: ${text}`)
@@ -1364,6 +1420,14 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         await page.waitForIdle()
       } catch (error) {
         throw new VError(error, `Failed to verify simple browser text ${text}`)
+      }
+    },
+    async shouldNotHaveAuthPrompt() {
+      try {
+        await expect(this.getAuthPrompt()).toHaveCount(0)
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to verify integrated browser sign-in prompt is closed`)
       }
     },
     async shouldNotHaveTabLoadingSpinner() {
@@ -1450,6 +1514,24 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         url,
         waitForContentFrame: true,
       })
+    },
+    async submitAuthPrompt({ password, username }: { password: string; username: string }) {
+      try {
+        const dialog = this.getAuthPrompt()
+        await expect(dialog).toBeVisible()
+        const usernameInput = dialog.locator('.dialog-message-input input[placeholder="Username"]')
+        await usernameInput.fill(username)
+        await expect(usernameInput).toHaveValue(username)
+        const passwordInput = dialog.locator('.dialog-message-input input[placeholder="Password"]')
+        await passwordInput.fill(password)
+        await expect(passwordInput).toHaveValue(password)
+        const logInButton = dialog.locator('.dialog-buttons [role="button"]', { hasText: 'Log In' })
+        await logInButton.click()
+        await expect(dialog).toBeHidden()
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to submit integrated browser sign-in prompt`)
+      }
     },
     async tryClickFirstVisible(locators: readonly any[]): Promise<boolean> {
       for (const locator of locators) {

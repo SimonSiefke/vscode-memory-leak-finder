@@ -4,6 +4,7 @@ const title = `Agents send message test ${Date.now()}`
 
 export const setup = async ({ AgentsWindow }: TestContext): Promise<void> => {
   await AgentsWindow.newChat()
+  await AgentsWindow.selectNoWorkspace()
 }
 
 export const run = async ({ AgentsWindow }: TestContext): Promise<void> => {

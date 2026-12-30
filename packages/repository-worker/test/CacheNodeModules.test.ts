@@ -1,5 +1,6 @@
 import { expect, test, jest } from '@jest/globals'
 import { MockRpc } from '@lvce-editor/rpc'
+import type { Rpc } from '@lvce-editor/rpc'
 import { VError } from '@lvce-editor/verror'
 import { moveNodeModulesToCache } from '../src/parts/CacheNodeModules/CacheNodeModules.ts'
 import * as FileSystemWorker from '../src/parts/FileSystemWorker/FileSystemWorker.ts'
@@ -7,8 +8,8 @@ import * as FileSystemWorker from '../src/parts/FileSystemWorker/FileSystemWorke
 test.skip('addNodeModulesToCache - successfully caches node_modules', async () => {
   const mockNodeModulesPaths = ['node_modules', 'packages/a/node_modules', 'packages/b/node_modules']
 
-  const mockInvoke = jest.fn()
-  mockInvoke.mockImplementation((method) => {
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockImplementation(async (method) => {
     if (method === 'FileSystem.findFiles') {
       return mockNodeModulesPaths
     }
@@ -39,8 +40,8 @@ test.skip('addNodeModulesToCache - filters out nested node_modules and .git dire
     'packages/c/node_modules',
   ]
 
-  const mockInvoke = jest.fn()
-  mockInvoke.mockImplementation((method) => {
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockImplementation(async (method) => {
     if (method === 'FileSystem.findFiles') {
       return allNodeModulesPaths
     }
@@ -62,8 +63,8 @@ test.skip('addNodeModulesToCache - filters out nested node_modules and .git dire
 })
 
 test('addNodeModulesToCache - handles empty node_modules list', async () => {
-  const mockInvoke = jest.fn()
-  mockInvoke.mockImplementation((method) => {
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockImplementation(async (method) => {
     if (method === 'FileSystem.findFiles') {
       return []
     }
@@ -85,8 +86,8 @@ test('addNodeModulesToCache - handles empty node_modules list', async () => {
 })
 
 test('addNodeModulesToCache - throws VError when findFiles fails', async () => {
-  const mockInvoke = jest.fn()
-  mockInvoke.mockImplementation((method) => {
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockImplementation(async (method) => {
     if (method === 'FileSystem.findFiles') {
       throw new Error('Permission denied')
     }
@@ -105,8 +106,8 @@ test('addNodeModulesToCache - throws VError when findFiles fails', async () => {
 })
 
 test('addNodeModulesToCache - throws VError when getCacheFileOperations fails', async () => {
-  const mockInvoke = jest.fn()
-  mockInvoke.mockImplementation((method) => {
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockImplementation(async (method) => {
     if (method === 'FileSystem.findFiles') {
       return ['node_modules']
     }
@@ -128,8 +129,8 @@ test('addNodeModulesToCache - throws VError when getCacheFileOperations fails', 
 })
 
 test('addNodeModulesToCache - throws VError when applyFileOperations fails', async () => {
-  const mockInvoke = jest.fn()
-  mockInvoke.mockImplementation((method) => {
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockImplementation(async (method) => {
     if (method === 'FileSystem.findFiles') {
       return ['node_modules']
     }
@@ -160,8 +161,8 @@ test.skip('addNodeModulesToCache - handles complex nested directory structure', 
     'apps/app2/node_modules',
   ]
 
-  const mockInvoke = jest.fn()
-  mockInvoke.mockImplementation((method) => {
+  const mockInvoke = jest.fn<Rpc['invoke']>()
+  mockInvoke.mockImplementation(async (method) => {
     if (method === 'FileSystem.findFiles') {
       return complexNodeModulesPaths
     }

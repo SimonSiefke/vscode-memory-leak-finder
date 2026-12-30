@@ -1,5 +1,49 @@
 # Agents window regression scenarios
 
+Run `npm run e2e:agents` from the repository root. Whole-suite runs skip the
+Inbox canvas subscriptions and terminal lifecycle scenarios unless the selected
+version matches their pins. The native canvas editor, Inbox triage and plugin
+installation scenarios require VS Code 1.148 or later. Pass the full scenario
+name to `--only` to run it against a specific local or packaged build.
+
+## Layout, picker and session switching scenarios
+
+These small scenarios open and close one part of the Agents window per run, so
+they work well with the leak measures. They need no workspace, account or
+session, except `agents-window-switch-sessions.ts`, which creates two mocked
+sessions in its setup and deletes them in its teardown. They were written
+against VS Code 1.151.
+
+| Scenario                                  | Interaction                                  |
+| ----------------------------------------- | -------------------------------------------- |
+| `agents-window-account-panel.ts`          | Open and close the title bar account panel   |
+| `agents-window-add-context-picker.ts`     | Open and close the attachment picker         |
+| `agents-window-automations.ts`            | Open Automations and return to a new session |
+| `agents-window-find-session.ts`           | Open and close the session search            |
+| `agents-window-session-filter-menu.ts`    | Open and close the session filter menu       |
+| `agents-window-sessions-picker.ts`        | Open and close the sessions quick pick       |
+| `agents-window-switch-sessions.ts`        | Switch between two existing sessions         |
+| `agents-window-toggle-aquarium.ts`        | Show and hide the aquarium                   |
+| `agents-window-toggle-color-theme.ts`     | Switch to the light theme and back           |
+| `agents-window-toggle-panel.ts`           | Show and hide the panel                      |
+| `agents-window-toggle-session-options.ts` | Hide and show the new session options        |
+| `agents-window-toggle-side-bar.ts`        | Hide and show the side bar                   |
+| `agents-window-toggle-side-panel.ts`      | Show and hide the side panel                 |
+
+## Native canvas editor
+
+`agents-window-canvas-editor.ts` runs on VS Code 1.148 or later. It uses
+the local SDK fixture to open a canvas from a completed mocked chat. Switching
+to another chat hides the editor. Returning to the original chat restores the
+same Electron web contents. Deleting the owning chat releases those web contents
+and leaves the peer chat intact.
+
+```sh
+npm run e2e:agents -- --only agents-window-canvas-editor.ts --vscode-version 1.148.0 --runs 2
+```
+
+## Inbox canvas subscriptions
+
 The Inbox canvas subscription scenario uses the real agent host, bundled SDK,
 renderer and native canvas presentation. Its SDK extension serves a loopback-only
 HTML page. The existing HTTP fixture supplies model metadata and text responses;
@@ -51,10 +95,39 @@ to delete every conversation on failure as well as success. The launcher restore
 settings and removes its SDK extension; the SDK owns the extension processes and
 their loopback servers.
 
-The UI selectors and canvas protocol target VS Code 1.145.0. Other versions must
-pass the readiness assertions rather than silently skipping unsupported paths.
+The UI selectors and canvas protocol target VS Code 1.145.0. When selected with
+`--only`, the scenario runs its readiness assertions on the requested build.
 CI keeps this scenario pinned to 1.145.0 because VS Code 1.146 changes the Inbox
 UI and no longer exposes the notification list this scenario exercises.
+
+## Inbox mode triage
+
+`agents-window-inbox-mode-triage.ts` requires VS Code 1.148 or later and fails
+on older builds rather than skipping. The launcher enables the experimental
+`sessions.list.inboxEnabled` setting and the "Mark as Done" archive wording only
+for this scenario, before any session exists. Each cycle starts outside Inbox
+mode with an empty Inbox and creates two mocked sessions. It acknowledges one
+and returns it to the Inbox, puts the other on hold and returns it, then marks
+the first as done. Every move asserts the row's section and the section counts. Cleanup deletes both sessions, requires an
+empty Inbox and leaves Inbox mode.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/agents-e2e \
+  --launch-agent-window --enable-extensions --use-proxy-mock \
+  --only agents-window-inbox-mode-triage.ts \
+  --vscode-version 1.148.0 --runs 3
+```
+
+## Plugin installation and removal
+
+Start a mocked Copilot chat in the Agents window. Install a temporary local plugin and verify it appears in
+the installed list. Uninstall it from its detail page and verify it disappears
+while its source folder still exists. No marketplace account or repository is
+required.
+
+```sh
+npm run e2e:agents -- --only agents-window-install-uninstall-plugin.ts --vscode-version 1.148.0 --runs 2
+```
 
 ## Sensitivity validation
 
@@ -68,3 +141,36 @@ reader passes that reversal, so the retained-reader fixture is essential.
 This validates canvas subscription gating, including its session/chat observation
 path. It does not assert that unrelated consumers release every session/chat
 channel, or substitute for a general heap-retention measurement.
+
+## Chat window terminal lifecycle
+
+This scenario uses Linux `/proc` to track the fixture shells. Run it with the
+same VS Code Insiders commit used by CI.
+
+```sh
+npm run e2e:agents -- --only agents-window-chat-terminal-lifecycle.ts \
+  --vscode-version insiders:d9cccddf6b34357c58b5bbfb60ea03d4c4d1df65 --runs 2
+```
+
+## File search over a symlink cycle
+
+`agents-window-file-search-symlink-cycle.ts` checks that a file search over an
+agent host folder finishes when the folder contains a directory symlink cycle.
+Its fixture extension runs the `**/.git/HEAD` query the Copilot ignore service
+runs on workspace folders, with no excludes and no result limit, against
+`vscode-agent-host://local` URIs. Those go through the same file-service-based
+search provider as remote agent host workspaces, without needing a remote host.
+
+Each run searches two fixture repositories. The control folder has no cycle and
+proves that the search path works. The cycle folder adds two directory links back
+to its root. Both searches must report their single real `.git/HEAD` within 20
+seconds; the probe cancels a search that runs longer. The agent host reports
+directory links as plain directories, so the walk follows them.
+
+```sh
+npm run e2e:agents -- --only agents-window-file-search-symlink-cycle.ts --runs 3
+```
+
+On VS Code 1.148.0 the control passes and the cycle search times out. With the
+agent host `resolve` returning real paths and the search provider skipping
+directories it has already visited, all three runs pass.

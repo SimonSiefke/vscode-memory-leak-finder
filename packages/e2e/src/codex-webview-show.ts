@@ -20,7 +20,6 @@ export const setup = async ({ Editor, Extensions, SideBar, Workspace }: TestCont
   ])
   await Editor.closeAll()
   await SideBar.hide()
-  // @ts-ignore
   await SideBar.hideSecondary()
 
   await Extensions.install({

@@ -2,6 +2,8 @@ import * as UnwrapDevtoolsEvaluateResult from '../src/parts/UnwrapDevtoolsEvalua
 import * as ErrorCodes from '../src/parts/ErrorCodes/ErrorCodes.js'
 import { test, expect } from '@jest/globals'
 
+/** @typedef {import('../src/parts/DevtoolsRpc/DevtoolsRpc.js').DevtoolsRawResult} DevtoolsRawResult */
+
 test('unwrapResult - undefined', () => {
   expect(
     UnwrapDevtoolsEvaluateResult.unwrapResult({
@@ -98,12 +100,16 @@ test('unwrapResult - wrapped null', () => {
 
 test('unwrapResult - result and internalProperties', () => {
   expect(
-    UnwrapDevtoolsEvaluateResult.unwrapResult({
-      result: {
-        result: [],
-        internalProperties: [],
-      },
-    }),
+    UnwrapDevtoolsEvaluateResult.unwrapResult(
+      /** @type {DevtoolsRawResult} */ (
+        /** @type {unknown} */ ({
+          result: {
+            result: [],
+            internalProperties: [],
+          },
+        })
+      ),
+    ),
   ).toEqual({
     result: [],
     internalProperties: [],

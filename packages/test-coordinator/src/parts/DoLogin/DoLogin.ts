@@ -32,6 +32,7 @@ export interface LoginOptions {
   readonly measure: string
   readonly measureNode: boolean
   readonly openDevtools: boolean
+  readonly webSocketCompression: boolean
   readonly pageObjectPathResolved: string
   readonly platform: string
   readonly proxyTestFolderName: string
@@ -77,6 +78,7 @@ export const doLogin = async ({
   measure,
   measureNode,
   openDevtools,
+  webSocketCompression,
   pageObjectPathResolved,
   platform,
   proxyTestFolderName,
@@ -121,6 +123,7 @@ export const doLogin = async ({
       measureId: measure,
       measureNode,
       openDevtools,
+      webSocketCompression,
       pageObjectPath: pageObjectPathResolved,
       platform,
       proxyTestFolderName,
