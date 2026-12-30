@@ -11,15 +11,6 @@
   --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   color-scheme: light;
 }
-.dark {
-  --bg: #191d1a;
-  --bg-raised: #222823;
-  --text: #f0eee7;
-  --text-muted: #aeb4aa;
-  --line: #3b443e;
-  --accent: #e3a27f;
-  color-scheme: dark;
-}
 
 *,
 *::before,
@@ -113,21 +104,6 @@ main,
   display: flex;
   align-items: center;
   gap: 1.25rem;
-}
-.ThemeButton {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  margin-right: -0.45rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-.ThemeButton:hover {
-  color: var(--accent);
 }
 
 main {
@@ -262,12 +238,6 @@ main {
 }
 .Prose .lang {
   display: none;
-}
-.shiki span {
-  color: var(--shiki-light);
-}
-.dark .shiki span {
-  color: var(--shiki-dark);
 }
 .Prose .line.diff {
   display: inline-block;
