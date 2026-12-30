@@ -539,11 +539,297 @@
   cursor: grabbing;
 }
 
+.Towers {
+  height: 33rem;
+  overflow: hidden;
+  perspective: 1500px;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.Towers:active {
+  cursor: grabbing;
+}
+.TowersPlane {
+  --row: 24px;
+  position: relative;
+  width: 480px;
+  margin: -34px auto 0;
+  transform: scale(var(--fit, 0.9)) rotateX(var(--tilt)) rotateZ(var(--turn));
+  transform-style: preserve-3d;
+}
+.Fig .TowersCode {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: 13px/24px var(--mono);
+  letter-spacing: 0;
+  overflow: visible !important;
+  border-radius: 0;
+  white-space: pre;
+}
+.Tower,
+.TowerBox,
+.TowerTop {
+  position: absolute;
+  transform-style: preserve-3d;
+}
+.Tower {
+  --side: 13px;
+  top: calc(var(--line) * var(--row) + 5px);
+  left: calc(var(--column) * 1ch - 3px);
+  width: var(--side);
+  height: var(--side);
+  font: 13px/21px var(--mono);
+}
+.TowerShadow {
+  position: absolute;
+  inset: -5px;
+  background: #000;
+  filter: blur(7px);
+  opacity: 0.3;
+}
+.TowerBox {
+  --height: var(--base);
+  --color: var(--ok);
+  inset: 0;
+}
+.TowerBox.grown {
+  --height: var(--growth);
+  --color: var(--leak);
+  transform: translateZ(var(--base)) scaleZ(0);
+  transition: transform 0.9s cubic-bezier(0.3, 0, 0.2, 1);
+}
+.after .TowerBox.grown {
+  transform: translateZ(var(--base)) scaleZ(1);
+}
+.TowerBox i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: var(--side);
+  height: var(--height);
+  background: repeating-linear-gradient(to top, transparent 0 7px, var(--bg) 7px 8px), var(--color);
+  backface-visibility: visible;
+  transform-origin: 0 100%;
+}
+.TowerBox i:nth-child(1) {
+  transform: rotateX(-90deg);
+}
+.TowerBox i:nth-child(2) {
+  transform: translateY(calc(-1 * var(--side))) rotateX(-90deg);
+}
+.TowerBox i:nth-child(3),
+.TowerBox i:nth-child(4) {
+  background: repeating-linear-gradient(to top, transparent 0 7px, var(--bg) 7px 8px), color-mix(in srgb, var(--color), #000 28%);
+}
+.TowerBox i:nth-child(3) {
+  transform: rotateZ(-90deg) rotateX(-90deg);
+}
+.TowerBox i:nth-child(4) {
+  transform: translateX(var(--side)) rotateZ(-90deg) rotateX(-90deg);
+}
+.TowerBox i:nth-child(5) {
+  height: var(--side);
+  background: color-mix(in srgb, var(--color), #fff 25%);
+  transform: translateZ(var(--height));
+}
+.TowerTop {
+  top: 50%;
+  left: 50%;
+  transform: translateZ(calc(var(--base)));
+  transition: transform 0.9s cubic-bezier(0.3, 0, 0.2, 1);
+}
+.after .TowerTop {
+  transform: translateZ(calc(var(--base) + var(--growth)));
+}
+.TowerLabel {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  padding: 0 0.45rem;
+  border-radius: 3px;
+  background: var(--bg);
+  color: var(--text);
+  font: 600 13px/22px var(--sans, system-ui, sans-serif);
+  white-space: nowrap;
+  transform: rotateZ(calc(-1 * var(--turn))) rotateX(calc(-1 * var(--tilt))) scale(var(--label, 1.1)) translate(var(--align, -50%), -8px);
+  transform-origin: 0 100%;
+}
+.TowerLabel b {
+  font-variant-numeric: tabular-nums;
+}
+
+.Records {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-muted);
+  font: 0.8125rem/1.5 var(--mono);
+}
+.Records button {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.Records button:hover,
+.Records button[aria-pressed='true'] {
+  color: var(--text);
+}
+.Records button[aria-pressed='true'] {
+  border-color: var(--text);
+}
+.RecordFields {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(3, 1fr);
+  gap: 2px;
+}
+.RecordFields div,
+.RecordTargets > div {
+  min-width: 0;
+  padding: 0.6rem 0.8rem;
+  border-top: 3px solid var(--quiet);
+  background: var(--bg-raised);
+}
+.RecordFields .part,
+.RecordTargets .part {
+  border-color: var(--ok);
+}
+.RecordFields dt {
+  overflow-wrap: anywhere;
+  color: var(--text-muted);
+  font: 0.75rem/1.5 var(--mono);
+}
+.RecordFields dd {
+  margin: 0;
+  font: 1.25rem/1.4 var(--mono);
+}
+.RecordTargets {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 2px;
+}
+.RecordTargets p:first-child {
+  margin-bottom: 0.35rem;
+  color: var(--text-muted);
+}
+.RecordValue {
+  overflow-wrap: anywhere;
+  font: 0.8125rem/1.6 var(--mono);
+}
+.Fig .RecordCode {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 0.8125rem/1.6 var(--mono);
+  white-space: pre-wrap;
+}
+.RecordCode span {
+  color: var(--text-muted);
+}
+.RecordCode mark {
+  border-radius: 2px;
+  background: var(--ok);
+  color: #fff;
+}
+.dark .RecordCode mark {
+  color: #111;
+}
+.RecordKey {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+}
+.RecordKey span:first-child {
+  font-family: var(--mono);
+}
+
+.Clusters {
+  display: block;
+  width: 100%;
+  height: 30rem;
+}
+
+.PerRun > li {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 1rem;
+  padding-block: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+.PerRunCount b {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.PerRun .Cells {
+  min-height: 0;
+  margin-block: 0.4rem 0.7rem;
+}
+.PerRun .Cells i {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+.PerRunNames {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 1.1rem;
+  font: 0.8125rem/1.6 var(--mono);
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 36rem) {
   .Bars li {
     grid-template-columns: 1fr;
   }
   .HeapGraph {
     height: 20rem;
+  }
+  .Towers {
+    --fit: 0.47;
+    --label: 1.8;
+    height: 20rem;
+  }
+  .TowersPlane {
+    margin: -150px 0 0 calc(50% - 240px);
+  }
+  .Clusters {
+    height: 22rem;
+  }
+  .RecordFields div {
+    padding-inline: 0.5rem;
+  }
+  .RecordFields dt {
+    font-size: 0.6875rem;
+    letter-spacing: -0.03em;
+  }
+  .RecordFields dd {
+    font-size: 1.05rem;
+  }
+  .RecordFields {
+    grid-template-columns: 1.6fr 1.3fr 0.8fr 0.9fr;
+  }
+  .RecordTargets,
+  .PerRun > li {
+    grid-template-columns: 1fr;
+  }
+  .PerRun > li {
+    gap: 0.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .TowerBox.grown,
+  .TowerTop {
+    transition: none;
   }
 }
