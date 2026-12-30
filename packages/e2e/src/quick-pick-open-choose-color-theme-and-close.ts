@@ -4,7 +4,7 @@ export const skip = 1
 
 export const run = async ({ Colors, QuickPick, Workbench }: TestContext): Promise<void> => {
   await QuickPick.showColorTheme()
-  await Workbench.shouldHaveEditorBackground([Colors.DarkModern, Colors.DarkModernNew])
+  await Workbench.shouldHaveEditorBackground([Colors.DarkModern, Colors.Dark2026])
   await QuickPick.type('Dark+')
   await QuickPick.pressEnter()
   await Workbench.shouldHaveEditorBackground(Colors.DarkPlus)
@@ -15,5 +15,5 @@ export const run = async ({ Colors, QuickPick, Workbench }: TestContext): Promis
   await QuickPick.showColorTheme()
   await QuickPick.type('Dark Modern')
   await QuickPick.pressEnter()
-  await Workbench.shouldHaveEditorBackground([Colors.DarkModern, Colors.DarkModernNew])
+  await Workbench.shouldHaveEditorBackground([Colors.DarkModern, Colors.Dark2026])
 }

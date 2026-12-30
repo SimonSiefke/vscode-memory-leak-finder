@@ -23,7 +23,6 @@ setInterval(() => {
   await RunAndDebug.removeAllBreakpoints()
   await Editor.open('index.js')
   await ActivityBar.showRunAndDebug()
-  // @ts-ignore
   await RunAndDebug.startRunAndDebug({
     debugLabel: 'Node.js',
   })

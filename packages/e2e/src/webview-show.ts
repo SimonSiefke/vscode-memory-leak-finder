@@ -3,7 +3,6 @@ import type { TestContext } from '../types.js'
 export const skip = 1
 
 export const setup = async ({ Extensions }: TestContext) => {
-  // @ts-ignore
   await Extensions.add({ expectedName: 'webview-sample', path: `packages/e2e/fixtures/sample.webview-provider` })
 }
 

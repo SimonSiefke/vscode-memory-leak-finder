@@ -1,3 +1,9 @@
+export const AccessibilityDisable = 'Accessibility.disable'
+
+export const AccessibilityEnable = 'Accessibility.enable'
+
+export const AccessibilityGetFullAXTree = 'Accessibility.getFullAXTree'
+
 export const AnimationEnable = 'Animation.enable'
 
 export const CssAddRule = 'Css.addRule'
@@ -16,6 +22,10 @@ export const HeapProfilerDisable = 'HeapProfiler.disable'
 
 export const HeapProfilerCollectGarbage = 'HeapProfiler.collectGarbage'
 export const HeapProfilerGetHeapObjectId = 'HeapProfiler.getHeapObjectId'
+export const HeapProfilerGetObjectByHeapObjectId = 'HeapProfiler.getObjectByHeapObjectId'
+export const HeapProfilerGetSamplingProfile = 'HeapProfiler.getSamplingProfile'
+export const HeapProfilerStartSampling = 'HeapProfiler.startSampling'
+export const HeapProfilerStopSampling = 'HeapProfiler.stopSampling'
 
 export const RuntimeEvaluate = 'Runtime.evaluate'
 
@@ -114,6 +124,10 @@ export const DomDescribeNode = 'DOM.describeNode'
 export const DomDebuggerGetEventListeners = 'DOMDebugger.getEventListeners'
 
 export const RuntimeReleaseObjectGroup = 'Runtime.releaseObjectGroup'
+
+export const LayerTreeEnable = 'LayerTree.enable'
+
+export const LayerTreeDisable = 'LayerTree.disable'
 
 export const MemoryGetDomCounters = 'Memory.getDOMCounters'
 
