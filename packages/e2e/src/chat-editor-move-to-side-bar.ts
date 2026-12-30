@@ -11,9 +11,7 @@ export const setup = async ({ ChatEditor, Editor, SideBar }: TestContext): Promi
 }
 
 export const run = async ({ ChatEditor }: TestContext): Promise<void> => {
-  // @ts-ignore
   await ChatEditor.moveToSideBar()
-  // @ts-ignore
   await ChatEditor.moveToEditor()
 }
 
