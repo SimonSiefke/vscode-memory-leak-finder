@@ -22,7 +22,6 @@ export const run = async ({ Editor }: TestContext): Promise<void> => {
   await Editor.open('test.js')
 
   // Open the first editor and verify initial language
-  // @ts-ignore
   await Editor.shouldHaveFile('test.js')
 
   // Change language from JavaScript to TypeScript
@@ -32,7 +31,6 @@ export const run = async ({ Editor }: TestContext): Promise<void> => {
   await Editor.setLanguageMode('JavaScript')
 
   // Open a second editor in a new group
-  // @ts-ignore
   await Editor.newEditorGroupRight()
   await Editor.open('test.py')
 
