@@ -78,24 +78,23 @@ export const connectWorkers = async (
     ),
   )
   const startMemoryWorker = () =>
-    MemoryLeakWorker.startWorker(
-      devtoolsWebSocketUrl,
-      webSocketUrl,
-      connectionId,
-      measureId,
+    MemoryLeakWorker.startWorker({
       attachedToPageTimeout,
-      measureNode,
-      inspectSharedProcess,
+      connectionId,
+      devtoolsWebSocketUrl,
+      electronWebSocketUrl: webSocketUrl,
       inspectExtensions,
+      inspectExtensionsPort,
       inspectIntegratedBrowser,
       inspectPtyHost,
       inspectPtyHostPort,
+      inspectSharedProcess,
       inspectSharedProcessPort,
-      inspectExtensionsPort,
+      measureId,
+      measureNode,
       pid,
-      [],
       webSocketCompression,
-    )
+    })
   // The renderer measure only needs the page session, so its worker can start
   // while the test worker waits for the workbench. Shared process, extension
   // host and pty host targets may only exist once the workbench is ready.

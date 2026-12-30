@@ -21,6 +21,7 @@ The overview, quick start, execution flow, scenario guide, leak categories, and 
 
 - [Large performance benchmarks](../large-benchmark/README.md)
 - [Electron end-to-end tests](../electron-e2e/README.md)
+- [Node.js end-to-end tests](../node-e2e/README.md)
 - [Leak categories](./site/guide/leak-categories.md)
 - [Scenario guides](./site/scenarios)
 - [Measure guides](./site/measures)

@@ -128,5 +128,17 @@ export const create = ({ expect, page, VError }: CreateParams) => {
         throw new VError(error, `Failed to show status bar item`)
       }
     },
+    async shouldHaveItem(id: string, visible: boolean) {
+      try {
+        const item = page.locator(this.getSelector(id))
+        if (visible) {
+          await expect(item).toBeVisible()
+        } else {
+          await expect(item).toBeHidden()
+        }
+      } catch (error) {
+        throw new VError(error, `Expected status bar item "${id}" visible to be ${visible}`)
+      }
+    },
   }
 }

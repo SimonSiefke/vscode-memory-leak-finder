@@ -10,6 +10,14 @@ documentation index.
 See the [`large-benchmark` package documentation](packages/large-benchmark/README.md)
 for workflow usage, benchmark coverage, requirements, and local examples.
 
+## Find leaks with an AI agent
+
+```sh
+npx skills add SimonSiefke/vscode-memory-leak-finder
+```
+
+Then ask your agent to find and fix memory leaks in a repository. See [`skills`](skills/README.md).
+
 ## Quickstart
 
 ```sh
@@ -29,6 +37,17 @@ npm run e2e:electron -- --only window-open-close --measure named-function-count3
 
 See [Electron e2e documentation](packages/electron-e2e/README.md) for cache behavior,
 process verification, results, and adding scenarios.
+
+## Node.js and Bun e2e tests
+
+Look for memory leaks in Node.js core APIs such as `http`, `http2`, `net` and `fs`, with any Node.js binary, and in Bun:
+
+```sh
+npm run e2e:node -- --only '^http2-matrix'
+npm run e2e:bun -- --only '^bun-serve-matrix'
+```
+
+See [Node.js and Bun e2e documentation](packages/node-e2e/README.md). These scenarios run on demand and are not part of CI.
 
 ## Edit telemetry snapshots
 
@@ -77,6 +96,16 @@ node packages/build/src/mergeArtifacts.ts
 <!--  -->
 
 ## Measures
+
+### AbortSignalListenerCount
+
+Counts registered `abort` listeners across live AbortSignals in the inspected JavaScript context. A single
+long-lived signal can retain callbacks from completed operations while `abort-signal-count` stays constant.
+The measure uses the inspector in Chromium and Node.js and releases the queried objects after each sample.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after --measure abort-signal-listener-count --only base
+```
 
 ### DuplicateCode
 
@@ -246,6 +275,20 @@ Linux CI uses the standard eligible test selection for each measure, keeps the a
 node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after --measure string-object-bytes --only base
 npm run build-charts
 ```
+
+### EventEmitterListenerGrowth
+
+Use `event-emitter-listener-growth` on a Node.js target to find events that accumulate listeners on the same
+emitter. Each row gives the emitter class, an ID local to the measurement, event name, before and after counts,
+growth and observed registration sites. For example, to inspect the extension host, run
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --inspect-extensions --measure event-emitter-listener-growth --check-leaks --measure-after --only base
+```
+
+Only emitters alive at the baseline and final sample are compared. The measure temporarily wraps Node's
+`on`, `addListener` and `prependListener` to collect stack locations. Listener counts come from the emitter itself.
+This measure applies to Node's EventEmitter, including streams. VS Code's own Emitter uses a different implementation.
 
 ### ArrayBufferBytes
 
@@ -452,6 +495,16 @@ CI also runs this measure on `ubuntu-24.04-arm`, once per scenario with a fresh 
 `npm run build-charts` generates a separate **instruction-count/index.html** report inside `.vscode-charts`, linked from the main charts page. Its chart ranks all measured tests by instructions, highest first, and its table links to each test's detailed instruction/cycle chart. Unavailable counters are excluded from the ranking and shown as unavailable instead of zero.
 
 The counts cover user-space CPU work in the inspected process during the scenario, excluding application startup. They are informational (`isLeak: false`): cumulative instruction counts naturally increase as work executes. Background activity, scenario duration, architecture, and `--runs` affect the totals, so compare results collected with the same settings.
+
+### Linux kernel allocation profiling
+
+`--measure linux-allocinfo` compares system-wide kernel memory by source file, line, optional module and function. It requires [kernel allocation profiling](https://docs.kernel.org/mm/allocation-profiling.html) with `CONFIG_MEM_ALLOC_PROFILING`, `vm.mem_profiling=1` and read access to `/proc/allocinfo`. The measure checks the setting at each snapshot and leaves it unchanged.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --measure-after --measure linux-allocinfo --only base --workers 1
+```
+
+The report ranks changed sites by byte delta and includes before and after byte and call counts. For sites marked `accurate: false`, use the deltas because the absolute counters are unreliable. Growth of at least 64 KiB at any one site flags a suspected leak. Kernel caches and unrelated workloads can cause growth. Repeat the measurement on a quiet system to check whether growth persists.
 
 ### Linux allocation stacks (BCC)
 
@@ -1097,6 +1150,18 @@ It seems there is memory leak when opening and closing a notebook. But just look
 ## Credits
 
 This project is based on the [jest cli](https://github.com/jestjs/jest), [playwright](https://github.com/microsoft/playwright/) and [fuite](https://github.com/nolanlawson/fuite).
+
+### Linux kernel memory leak detector
+
+`--measure linux-kmemleak` requires a Linux test kernel with [kmemleak](https://docs.kernel.org/dev-tools/kmemleak.html) enabled (`CONFIG_DEBUG_KMEMLEAK`), debugfs mounted and read/write access to `/sys/kernel/debug/kmemleak`. Use a quiet test VM with one worker. Scans are system-wide and can be expensive.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --measure-after --measure linux-kmemleak --only base --workers 1
+```
+
+Each snapshot requests two scans about five seconds apart to allow for object age and checksum checks. The measure leaves existing reports and automatic scan settings intact. It flags newly reported unreferenced objects and lists their sizes, tasks and allocation stacks. Object addresses and hex dumps are omitted. Missing access or failed scans fail the measurement.
+
+Treat findings as leads. Reports may reflect unrelated activity or delayed detection of older allocations. Reachable objects can escape detection, and some kernels require more consecutive scans.
 
 ### Linux slab memory
 

@@ -470,5 +470,110 @@ export const create = (params: CreateParams) => {
         }
       }
     },
+    // A new session moves focus asynchronously, which closes a quick pick opened too early.
+    async focusComposer() {
+      await focusInput(page.locator(`${composer} .native-edit-context`))
+    },
+    async setSideBarVisible(visible: boolean) {
+      await QuickPick.create(params).executeCommand('View: Toggle Side Bar', { pressKeyOnce: true })
+      const part = page.locator(`${workbench} .part.sidebar`)
+      if (visible) await expect(part).toBeVisible()
+      else await expect(part).toBeHidden()
+      await page.waitForIdle()
+    },
+    async setSidePanelVisible(visible: boolean) {
+      const part = page.locator(`${workbench} .part.auxiliarybar`)
+      if ((await part.isVisible()) !== visible) {
+        await QuickPick.create(params).executeCommand('View: Toggle Side Panel', { pressKeyOnce: true })
+      }
+      if (visible) await expect(part).toBeVisible()
+      else await expect(part).toBeHidden()
+      await page.waitForIdle()
+    },
+    async setPanelVisible(visible: boolean) {
+      await QuickPick.create(params).executeCommand('View: Toggle Panel Visibility', { pressKeyOnce: true })
+      const part = page.locator(`${workbench} .part.panel`)
+      if (visible) await expect(part).toBeVisible()
+      else await expect(part).toBeHidden()
+      await page.waitForIdle()
+    },
+    async setAquariumVisible(visible: boolean) {
+      const toggle = page.locator(`${workbench} .agents-aquarium-toggle`)
+      await expect(toggle).toBeVisible()
+      await toggle.click()
+      const active = page.locator(`${workbench} .aquarium-active`)
+      await expect(active).toHaveCount(visible ? 1 : 0)
+      await page.waitForIdle()
+    },
+    async setSessionOptionsVisible(visible: boolean) {
+      const toggle = page.locator(`${composer} .new-chat-session-options-toggle`)
+      await expect(toggle).toBeVisible()
+      await toggle.click()
+      await expect(toggle).toHaveAttribute('aria-label', visible ? 'Hide Session Options' : 'Show Session Options')
+      await page.waitForIdle()
+    },
+    async openFindSession() {
+      const trigger = page.locator(`${workbench} [aria-label^="Find Session"]`).first()
+      await expect(trigger).toBeVisible({ timeout: 30_000 })
+      await page.waitForIdle()
+      await trigger.click()
+      await expect(page.locator('.monaco-tree-type-filter').first()).toBeVisible()
+      await page.waitForIdle()
+    },
+    async closeFindSession() {
+      await page.keyboard.press('Escape')
+      await expect(page.locator('.monaco-tree-type-filter')).toBeHidden()
+      await page.waitForIdle()
+    },
+    async openSessionFilterMenu() {
+      const trigger = page.locator(`${workbench} [aria-label="Filter Sessions"]`).first()
+      await expect(trigger).toBeVisible({ timeout: 30_000 })
+      await page.waitForIdle()
+      await trigger.click()
+      await expect(page.locator('.context-view .monaco-menu .action-label').first()).toBeVisible()
+      await page.waitForIdle()
+    },
+    async closeSessionFilterMenu() {
+      await page.keyboard.press('Escape')
+      await expect(page.locator('.context-view .monaco-menu .action-label')).toBeHidden()
+      await page.waitForIdle()
+    },
+    async openAddContextPicker() {
+      const trigger = page.locator(`${workbench} [aria-label^="Add Context"]`).first()
+      await expect(trigger).toBeVisible({ timeout: 30_000 })
+      await page.waitForIdle()
+      await trigger.click()
+      await expect(page.locator('.quick-input-widget').first()).toBeVisible()
+      await page.waitForIdle()
+    },
+    async closeAddContextPicker() {
+      await page.keyboard.press('Escape')
+      await expect(page.locator('.quick-input-widget')).toBeHidden()
+      await page.waitForIdle()
+    },
+    async openAccountPanel() {
+      const trigger = page.locator(`${workbench} .sessions-account-titlebar-widget`).first()
+      await expect(trigger).toBeVisible({ timeout: 30_000 })
+      await page.waitForIdle()
+      await trigger.click()
+      await expect(page.locator('.sessions-account-titlebar-panel-hover').first()).toBeVisible()
+      await page.waitForIdle()
+    },
+    async closeAccountPanel() {
+      await page.locator(`${workbench} .sessions-account-titlebar-widget`).first().click()
+      await expect(page.locator('.sessions-account-titlebar-panel-hover')).toBeHidden()
+      await page.waitForIdle()
+    },
+    async openSessionsPicker() {
+      await QuickPick.create(params).showPicker('Agents: Show Sessions Picker', ' New Session')
+    },
+    async openAutomations() {
+      await page.locator(`${workbench} .session-list-shortcut-row[aria-label="Automations"]`).click()
+      await expect(page.locator(`${workbench} .automations-template-card`).first()).toBeVisible()
+      await page.waitForIdle()
+    },
+    async shouldHaveAutomationsHidden() {
+      await expect(page.locator(`${workbench} .automations-template-card`)).toHaveCount(0)
+    },
   }
 }

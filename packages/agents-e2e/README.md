@@ -6,6 +6,30 @@ version matches their pins. The native canvas editor, Inbox triage and plugin
 installation scenarios require VS Code 1.148 or later. Pass the full scenario
 name to `--only` to run it against a specific local or packaged build.
 
+## Layout, picker and session switching scenarios
+
+These small scenarios open and close one part of the Agents window per run, so
+they work well with the leak measures. They need no workspace, account or
+session, except `agents-window-switch-sessions.ts`, which creates two mocked
+sessions in its setup and deletes them in its teardown. They were written
+against VS Code 1.151.
+
+| Scenario                                  | Interaction                                  |
+| ----------------------------------------- | -------------------------------------------- |
+| `agents-window-account-panel.ts`          | Open and close the title bar account panel   |
+| `agents-window-add-context-picker.ts`     | Open and close the attachment picker         |
+| `agents-window-automations.ts`            | Open Automations and return to a new session |
+| `agents-window-find-session.ts`           | Open and close the session search            |
+| `agents-window-session-filter-menu.ts`    | Open and close the session filter menu       |
+| `agents-window-sessions-picker.ts`        | Open and close the sessions quick pick       |
+| `agents-window-switch-sessions.ts`        | Switch between two existing sessions         |
+| `agents-window-toggle-aquarium.ts`        | Show and hide the aquarium                   |
+| `agents-window-toggle-color-theme.ts`     | Switch to the light theme and back           |
+| `agents-window-toggle-panel.ts`           | Show and hide the panel                      |
+| `agents-window-toggle-session-options.ts` | Hide and show the new session options        |
+| `agents-window-toggle-side-bar.ts`        | Hide and show the side bar                   |
+| `agents-window-toggle-side-panel.ts`      | Show and hide the side panel                 |
+
 ## Native canvas editor
 
 `agents-window-canvas-editor.ts` runs on VS Code 1.148 or later. It uses

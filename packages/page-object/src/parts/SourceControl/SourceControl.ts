@@ -607,5 +607,58 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Failed to view as tree`)
       }
     },
+    async stash(message: string) {
+      try {
+        const quickPick = QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError })
+        await quickPick.executeCommand('Git: Stash', { stayVisible: 'dont-care' })
+        await quickPick.submitInput(message)
+      } catch (error) {
+        throw new VError(error, `Failed to stash`)
+      }
+    },
+    async popLatestStash() {
+      try {
+        await QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError }).executeCommand('Git: Pop Latest Stash')
+      } catch (error) {
+        throw new VError(error, `Failed to pop latest stash`)
+      }
+    },
+    async createTag(name: string) {
+      try {
+        const quickPick = QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError })
+        await quickPick.executeCommand('Git: Create Tag...', { stayVisible: 'dont-care' })
+        await quickPick.submitInput(name)
+        await quickPick.submitInput('message')
+      } catch (error) {
+        throw new VError(error, `Failed to create tag ${name}`)
+      }
+    },
+    async deleteTag(name: string) {
+      try {
+        const quickPick = QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError })
+        await quickPick.executeCommand('Git: Delete Tag...', { stayVisible: 'dont-care' })
+        await quickPick.select(` ${name}`)
+      } catch (error) {
+        throw new VError(error, `Failed to delete tag ${name}`)
+      }
+    },
+    async createBranch(name: string) {
+      try {
+        const quickPick = QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError })
+        await quickPick.executeCommand('Git: Create Branch...', { stayVisible: 'dont-care' })
+        await quickPick.submitInput(name)
+      } catch (error) {
+        throw new VError(error, `Failed to create branch ${name}`)
+      }
+    },
+    async deleteBranch(name: string) {
+      try {
+        const quickPick = QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError })
+        await quickPick.executeCommand('Git: Delete Branch...', { stayVisible: 'dont-care' })
+        await quickPick.select(` ${name}`)
+      } catch (error) {
+        throw new VError(error, `Failed to delete branch ${name}`)
+      }
+    },
   }
 }

@@ -12,8 +12,8 @@
     "test:watch": "node --unhandled-rejections=warn --experimental-vm-modules ../../node_modules/jest/bin/jest.js --watch"
   },
   "dependencies": {
-    "@lvce-editor/assert": "^1.11.0",
-    "@lvce-editor/rpc": "^6.26.1",
+    "@lvce-editor/assert": "^1.12.0",
+    "@lvce-editor/rpc": "^6.30.0",
     "@lvce-editor/verror": "^1.7.0",
     "acorn": "^8.19.2",
     "eslint-scope": "^9.1.3",

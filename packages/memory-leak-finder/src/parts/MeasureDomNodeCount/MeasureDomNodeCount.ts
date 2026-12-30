@@ -1,28 +1,10 @@
-import type { Session } from '../Session/Session.ts'
-import * as CompareCount from '../CompareCount/CompareCount.ts'
+import * as CreateCountMeasure from '../CreateCountMeasure/CreateCountMeasure.ts'
 import * as GetDomNodeCount from '../GetDomNodeCount/GetDomNodeCount.ts'
-import * as IsLeakCount from '../IsLeakCount/IsLeakCount.ts'
 import * as MeasureId from '../MeasureId/MeasureId.ts'
-import * as ObjectGroupId from '../ObjectGroupId/ObjectGroupId.ts'
 import * as TargetId from '../TargetId/TargetId.ts'
 
-export const id = MeasureId.DomNodeCount
-
-export const targets = [TargetId.Browser]
-
-export const create = (session: Session) => {
-  const objectGroup = ObjectGroupId.create()
-  return [session, objectGroup]
-}
-
-export const start = (session: Session, objectGroup: string) => {
-  return GetDomNodeCount.getDomNodeCount(session, objectGroup)
-}
-
-export const stop = (session: Session, objectGroup: string) => {
-  return GetDomNodeCount.getDomNodeCount(session, objectGroup)
-}
-
-export const compare = CompareCount.compareCount
-
-export const isLeak = IsLeakCount.isLeakCount
+export const { compare, create, id, isLeak, releaseResources, start, stop, targets } = CreateCountMeasure.createCountMeasure({
+  getCount: GetDomNodeCount.getDomNodeCount,
+  id: MeasureId.DomNodeCount,
+  targets: [TargetId.Browser],
+})

@@ -216,5 +216,20 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Failed to check working tree diff contents for ${fileName}`)
       }
     },
+    async waitForRef(type: 'branch' | 'tag', name: string, exists: boolean) {
+      try {
+        const deadline = Date.now() + 10_000
+        while (Date.now() < deadline) {
+          const result = await Exec.exec('git', [type, '--list', name], { cwd: workspace, env: { ...process.env } })
+          if ((result.stdout.trim() !== '') === exists) {
+            return
+          }
+          await new Promise((resolve) => setTimeout(resolve, 100))
+        }
+        throw new Error(`expected ${type} ${name} to ${exists ? 'exist' : 'be deleted'}`)
+      } catch (error) {
+        throw new VError(error, `Failed to wait for ${type} ${name}`)
+      }
+    },
   }
 }
