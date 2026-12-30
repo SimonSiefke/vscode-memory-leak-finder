@@ -19,7 +19,7 @@ export const setup = async ({ Editor, Extensions, Workspace }: TestContext): Pro
     },
   ])
   await Extensions.install({
-    id: 'version lens',
+    id: 'pflannery.vscode-versionlens',
     name: 'Version Lens',
   })
   await Editor.open('package.json')

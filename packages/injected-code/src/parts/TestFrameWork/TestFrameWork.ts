@@ -5,6 +5,7 @@ import * as ConditionErrorMap from '../ConditionErrorMap/ConditionErrorMap.ts'
 import * as DomEventType from '../DomEventType/DomEventType.ts'
 import * as ElementAction from '../ElementAction/ElementAction.ts'
 import * as GetKeyboardEventOptions from '../GetKeyboardEventOptions/GetKeyboardEventOptions.ts'
+import * as IsHtmlElement from '../IsHtmlElement/IsHtmlElement.ts'
 import * as KeyBoardActions from '../KeyBoardActions/KeyBoardActions.ts'
 import * as MultiElementConditionMap from '../MultiElementConditionMap/MultiElementConditionMap.ts'
 import * as QuerySelector from '../QuerySelector/QuerySelector.ts'
@@ -189,23 +190,29 @@ export const typeAndWaitFor = async ({ locator, text, timeout = maxTimeout, wait
   Assert.object(locator)
   Assert.string(text)
   Assert.object(waitFor)
-  const exponentialFactor = 2
+  const queryRefreshInterval = 500
   const startTime = Time.getTimeStamp()
   const endTime = startTime + timeout
   let currentTime = startTime
   const toBeVisible = SingleElementConditionMap.getFunction('toBeVisible')
-  let current = 1
   const fn = ElementAction['setValue']
+  let typedElement: Element | undefined
+  let lastTypedAt = -Infinity
   while (currentTime < endTime) {
     const waitForElement = QuerySelector.querySelector(waitFor.selector)
     if (waitForElement && toBeVisible(waitForElement, {} as any)) {
       return
     }
     const element = QuerySelector.querySelector(locator.selector) as any
-    fn(element, { text: '' })
-    fn(element, { text })
-    current *= exponentialFactor
-    await Timeout.waitForMutation(document.body, current)
+    // Give debounced searches time to finish, but refresh empty/stale results
+    // after workspace changes or asynchronous provider initialization.
+    if (element && (typedElement !== element || element.value !== text || currentTime - lastTypedAt >= queryRefreshInterval)) {
+      fn(element, { text: '' })
+      fn(element, { text })
+      typedElement = element
+      lastTypedAt = currentTime
+    }
+    await Timeout.waitForMutation(document.body, Math.min(100, endTime - currentTime))
     currentTime = Time.getTimeStamp()
   }
   const message = `expected locator "${waitFor.selector}" to be visible within ${timeout}ms when typing "${text}"`
@@ -257,12 +264,12 @@ export const pressKey = async (key) => {
   Assert.string(key)
   const keyboardEventOptions = GetKeyboardEventOptions.getKeyboardEventOptions(key)
   KeyBoardActions.press(keyboardEventOptions)
+  const { activeElement } = document
   if (
     key === 'Enter' &&
-    document.activeElement &&
-    (document.activeElement instanceof HTMLAnchorElement || document.activeElement instanceof HTMLButtonElement)
+    (IsHtmlElement.isHtmlElementWithTagName(activeElement, 'A') || IsHtmlElement.isHtmlElementWithTagName(activeElement, 'BUTTON'))
   ) {
-    document.activeElement.click()
+    activeElement.click()
   }
 }
 
@@ -300,13 +307,13 @@ const insertTextWithRange = (element: HTMLElement, value: string): void => {
 
 export const contentEditableInsert = ({ value }) => {
   const element = document.activeElement
-  const before = element instanceof HTMLElement && element.isContentEditable ? element.textContent : undefined
+  const before = IsHtmlElement.isHtmlElement(element) && element.isContentEditable ? element.textContent : undefined
   // TODO find non-deprecated alternative
   const didInsert = document.execCommand('insertText', false, value)
-  if (didInsert && (before === undefined || value === '' || (element instanceof HTMLElement && element.textContent !== before))) {
+  if (didInsert && (before === undefined || value === '' || (IsHtmlElement.isHtmlElement(element) && element.textContent !== before))) {
     return
   }
-  if (!(element instanceof HTMLElement) || !element.isContentEditable) {
+  if (!IsHtmlElement.isHtmlElement(element) || !element.isContentEditable) {
     return
   }
   insertTextWithRange(element, value)
@@ -350,8 +357,8 @@ export const getTextContent = async (locator, { allowHidden = false } = {}) => {
     if (text) {
       return text
     }
-    if (element instanceof HTMLStyleElement) {
-      return getTextFromSheet(element)
+    if (IsHtmlElement.isHtmlElementWithTagName(element, 'STYLE')) {
+      return getTextFromSheet(element as HTMLStyleElement)
     }
     return text
   }

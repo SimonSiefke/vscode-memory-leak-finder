@@ -5,19 +5,20 @@ on:
   push:
     branches:
       - main
+  # On PRs, run only when the windows-handles label is set: the job takes hours on a
+  # Windows runner and otherwise competes with every PR check for runners.
   pull_request:
     branches:
       - main
-
-concurrency:
-  group: windows-handles-${{ github.ref }}
-  cancel-in-progress: true
+    types: [opened, synchronize, reopened, labeled]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
   windows-handles:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'windows-handles')
     runs-on: windows-2022
     continue-on-error: true
     timeout-minutes: 360
@@ -37,7 +38,6 @@ jobs:
             **/node_modules
             **/.vscode-test
             **/.vscode-insiders-versions
-            **/.vscode-user-data-dir
             **/.vscode-ffmpeg
             **/.vscode-resolve-source-map-cache
           key: ${{ runner.os }}-cacheNodeModules-${{ steps.nodeModulesCacheKey.outputs.value }}
@@ -53,7 +53,7 @@ jobs:
             **/.vscode-sources
           key: ${{ runner.os }}-cacheSourceMaps-${{ steps.sourceMapsCacheKey.outputs.value }}
       - name: npm ci
-        run: npm ci --ignore-scripts && npm run postinstall
+        run: npm run install:ci
         if: steps.npm-cache.outputs.cache-hit != 'true'
       - run: npm run build
       - name: Run Windows handles measure
