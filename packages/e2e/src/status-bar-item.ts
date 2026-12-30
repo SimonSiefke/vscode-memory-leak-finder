@@ -1,12 +1,11 @@
-// @ts-ignore
+// @ts-expect-error
 import path, { dirname, join } from 'node:path'
-// @ts-ignore
+// @ts-expect-error
 import { fileURLToPath } from 'node:url'
 import type { TestContext } from '../types.ts'
 
 export const skip = true
 
-// @ts-ignore
 const __dirname = import.meta.dirname
 
 const root = path.join(__dirname, '../../../')
@@ -16,8 +15,7 @@ const extensionPath = join(root, 'packages', 'e2e', 'fixtures', 'sample.status-b
 export const extraLaunchArgs = [`--extensionDevelopmentPath=${extensionPath}`]
 
 export const run = async ({ StatusBar }: TestContext): Promise<void> => {
-  // @ts-ignore
-  const counter = await StatusBar.item('test.status-bar-sample')
+  const counter = StatusBar.item('test.status-bar-sample')
   await counter.shouldHaveText('0')
   await counter.click()
   await counter.shouldHaveText('1')
