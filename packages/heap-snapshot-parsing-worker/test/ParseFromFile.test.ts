@@ -47,16 +47,25 @@ const writeSnapshot = async (name: string, content: string): Promise<string> => 
 }
 
 const parse = async (path: string, parseStrings = false): Promise<any> => {
-  let strings: readonly string[] | undefined
-  const result = await parseFromFile(path, { parseStrings }, (chunks) => {
-    strings = chunks.flatMap((chunk) => JSON.parse(Buffer.from(chunk).toString()))
+  const strings: string[] = []
+  const result = await parseFromFile(path, {
+    onStringsChunk(chunk) {
+      strings.push(...JSON.parse(Buffer.from(chunk).toString()))
+    },
+    parseStrings,
   })
-  return strings ? { ...result, strings } : result
+  expect(result.strings).toEqual([])
+  return { ...result, strings }
 }
 
 test.each([true, false])('parseFromFile - small file, parseStrings: %s', async (parseStrings) => {
   const path = await writeSnapshot('small.json', JSON.stringify(createSnapshot(3, 5, ['', 'a"b', 'c\\d', 'e\nf', ',', 'é'])))
   expect(await parse(path, parseStrings)).toEqual(await parseFromStream(createReadStream(path), { parseStrings }))
+})
+
+test('parseFromFile - returns the strings without onStringsChunk', async () => {
+  const path = await writeSnapshot('no-callback.json', JSON.stringify(createSnapshot(3, 5, ['', 'a"b', 'é'])))
+  expect(await parseFromFile(path, { parseStrings: true })).toEqual(await parseFromStream(createReadStream(path), { parseStrings: true }))
 })
 
 test('parseFromFile - large file with multiple threads and chunks', async () => {
@@ -87,10 +96,10 @@ test('parseFromFile - uses the streaming parser for allocation traces', async ()
       trace_tree: [1, []],
     }),
   )
-  const onStringChunks = (): void => {
+  const onStringsChunk = (): void => {
     throw new Error('unexpected strings')
   }
-  expect(await parseFromFileFast(path, { parseStrings: true }, onStringChunks)).toBeUndefined()
+  expect(await parseFromFileFast(path, { onStringsChunk, parseStrings: true })).toBeUndefined()
   const result = await parse(path, true)
   expect([...result.traceFunctionInfos]).toEqual([1, 2])
   expect(result.strings).toEqual(['a'])

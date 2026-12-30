@@ -1,6 +1,8 @@
 import { stat } from 'node:fs/promises'
 import { availableParallelism } from 'node:os'
 import type { Chunk, ParsedChunk } from '../ParseChunks/ParseChunks.ts'
+import type { OnStringsChunk } from '../StringsEncoder/StringsEncoder.ts'
+import { decodeArray } from '../DecodeArray/DecodeArray.ts'
 import { getHeapSnapshotSections } from '../GetHeapSnapshotSections/GetHeapSnapshotSections.ts'
 import { createHelperWorker } from '../HelperWorker/HelperWorker.ts'
 import { parseChunks } from '../ParseChunks/ParseChunks.ts'
@@ -14,8 +16,6 @@ const MAX_STRINGS_CHUNK_SIZE = 200 * 1024 * 1024
 const MEMORY_FACTOR = 5
 const BYTES_PER_THREAD = 16 * 1024 * 1024
 const MAX_THREADS = 4
-
-export type OnStringChunks = (chunks: readonly Uint8Array<ArrayBuffer>[]) => void
 
 const getThreadCount = (size: number): number => {
   return Math.max(1, Math.min(MAX_THREADS, availableParallelism(), Math.ceil(size / BYTES_PER_THREAD)))
@@ -39,10 +39,9 @@ const concatNumbers = (chunks: readonly Uint32Array[]): Uint32Array<ArrayBuffer>
  * Parses a heap snapshot file by loading it into memory and parsing it with multiple threads.
  * Returns undefined when the file can't be parsed this way and the streaming parser should be used.
  *
- * Strings are passed to onStringChunks as JSON arrays, before the numbers are parsed. Transferring these to another
- * thread is free, and parsing them there is faster than cloning the parsed strings.
+ * Strings are passed to onStringsChunk before the numbers are parsed, so that another thread can already decode them.
  */
-export const parseFromFileFast = async (path: string, options: { parseStrings?: boolean }, onStringChunks: OnStringChunks) => {
+export const parseFromFileFast = async (path: string, options: { onStringsChunk?: OnStringsChunk; parseStrings?: boolean }) => {
   const { size } = await stat(path)
   // The streaming parser is slower, but needs less memory
   if (size === 0 || size * MEMORY_FACTOR > process.availableMemory()) {
@@ -79,12 +78,22 @@ export const parseFromFileFast = async (path: string, options: { parseStrings?: 
     return parsed
   }
 
+  const strings: string[] = []
+  const addStrings: OnStringsChunk = (chunk) => {
+    for (const string of JSON.parse(decodeArray(chunk))) {
+      strings.push(string)
+    }
+  }
+
   if (options.parseStrings) {
     const chunks = splitStringsRange(buffer, sections.strings, CHUNK_SIZE)
     if (chunks.some((chunk) => chunk.end - chunk.start > MAX_STRINGS_CHUNK_SIZE)) {
       return undefined
     }
-    onStringChunks(await parse(chunks.map((chunk) => ({ ...chunk, type: 'strings' }))))
+    const onStringsChunk = options.onStringsChunk ?? addStrings
+    for (const stringsChunk of await parse(chunks.map((chunk) => ({ ...chunk, type: 'strings' })))) {
+      onStringsChunk(stringsChunk)
+    }
   }
 
   const ranges = [sections.nodes, sections.edges, sections.locations].map((range) => splitNumbersRange(buffer, range, CHUNK_SIZE))
@@ -106,7 +115,7 @@ export const parseFromFileFast = async (path: string, options: { parseStrings?: 
     metaData: metaData.meta,
     node_count: metaData.node_count,
     nodes,
-    strings: [] as string[],
+    strings,
     traceFunctionInfos: new Uint32Array(0),
     traceTree: new Uint32Array(0),
     traceTreeParents: new Uint32Array(0),

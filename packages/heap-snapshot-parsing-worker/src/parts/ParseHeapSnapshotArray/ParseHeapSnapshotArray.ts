@@ -23,7 +23,32 @@ export const parseHeapSnapshotArray = (data: Uint8Array, array: Uint32Array, arr
   // The numbers are stored as uint32, so 32-bit integer math gives the same result as floating point math, but is faster
   let current = currentNumber | 0
 
+  // Numbers before the last comma are complete, so parsing their digits needs no check for the end of the data
+  const lastComma = data.lastIndexOf(CHAR_COMMA)
+
   while (i < dataLength) {
+    if (!hasDigits) {
+      // Fast path for numbers that are followed by a comma
+      while (i < lastComma) {
+        let digit = data[i] ^ CHAR_0
+        if (digit >= 10) {
+          break
+        }
+        let value = digit
+        i++
+        while ((digit = data[i] ^ CHAR_0) < 10) {
+          value = (Math.imul(value, 10) + digit) | 0
+          i++
+        }
+        array[arrayIndex++] = value
+        if (data[i] === CHAR_COMMA) {
+          i++
+        }
+      }
+      if (i === dataLength) {
+        break
+      }
+    }
     const code = data[i]
     // The xor maps '0'-'9' to 0-9 and every other byte to 10 or more
     let digit = code ^ CHAR_0

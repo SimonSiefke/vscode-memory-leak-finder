@@ -1,23 +1,23 @@
 import type { Worker } from 'node:worker_threads'
 import type { Snapshot } from '../Snapshot/Snapshot.ts'
-import { decodeStringChunks } from '../DecodeStringChunks/DecodeStringChunks.ts'
+import { decodeStringsChunk } from '../DecodeStringsChunk/DecodeStringsChunk.ts'
 
 interface WorkerMessage {
   readonly error?: string
   readonly result?: unknown
-  readonly stringChunks?: readonly Uint8Array[]
+  readonly stringsChunk?: Uint8Array
 }
 
 /**
  * Waits for a result from the worker, either a message or exit event.
- * The worker can send the encoded strings in a separate message before the result, they are then added to the result.
+ * The worker can send the encoded strings in separate messages before the result, they are then added to the result.
  * @param {Worker} worker - The worker to wait for
  * @returns {Promise<unknown>} - The result from the worker
  */
 export const waitForResult = (worker: Worker): Promise<Snapshot> => {
   const { promise, reject, resolve } = Promise.withResolvers<Snapshot>()
 
-  let strings: readonly string[] | undefined
+  const strings: string[] = []
 
   const cleanup = (): void => {
     // Clean up listeners
@@ -26,9 +26,11 @@ export const waitForResult = (worker: Worker): Promise<Snapshot> => {
   }
 
   const messageHandler = (message: WorkerMessage): void => {
-    if (message.stringChunks) {
+    if (message.stringsChunk) {
       try {
-        strings = decodeStringChunks(message.stringChunks)
+        for (const string of decodeStringsChunk(message.stringsChunk)) {
+          strings.push(string)
+        }
       } catch (error) {
         cleanup()
         reject(error)
@@ -40,7 +42,7 @@ export const waitForResult = (worker: Worker): Promise<Snapshot> => {
       reject(new Error(message.error))
     } else {
       const snapshot = message.result as Snapshot
-      resolve(strings ? { ...snapshot, strings } : snapshot)
+      resolve(strings.length > 0 ? { ...snapshot, strings } : snapshot)
     }
   }
 

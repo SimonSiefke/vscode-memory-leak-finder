@@ -1,15 +1,15 @@
 import { parentPort } from 'node:worker_threads'
+import type { OnStringsChunk } from '../StringsEncoder/StringsEncoder.ts'
 import { parseFromFile } from '../ParseFromFile/ParseFromFile.ts'
 
+const sendStringsChunk: OnStringsChunk = (stringsChunk) => {
+  parentPort?.postMessage({ stringsChunk }, [stringsChunk.buffer])
+}
+
 /**
- * Parses a heap snapshot file and sends the encoded strings in a separate message before the result,
- * so that the receiver can decode the strings while this worker is still parsing the numbers.
+ * Parses a heap snapshot file and sends the encoded strings in separate messages before the result.
+ * Transferring them is free, and parsing them in the receiving thread is faster than cloning the parsed strings.
  */
-export const parseFromFileInWorker = (path: string, options?: { parseStrings?: boolean }) => {
-  return parseFromFile(path, options, (stringChunks) => {
-    parentPort?.postMessage(
-      { stringChunks },
-      stringChunks.map((chunk) => chunk.buffer),
-    )
-  })
+export const parseFromFileInWorker = (path: string, options: { parseStrings?: boolean } = {}) => {
+  return parseFromFile(path, { ...options, onStringsChunk: sendStringsChunk })
 }
