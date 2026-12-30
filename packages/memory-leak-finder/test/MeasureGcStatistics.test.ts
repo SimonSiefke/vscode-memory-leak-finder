@@ -136,8 +136,8 @@ test('gc statistics measure lifecycle traces events and forces final gc', async 
   expect(listeners['Tracing.tracingComplete']).toBeUndefined()
 })
 
-test('gc statistics measure compares as informational only', () => {
-  const result = MeasureGcStatistics.compare(
+test('gc statistics measure compares as informational only', async () => {
+  const result = await MeasureGcStatistics.compare(
     {
       dataLossOccurred: false,
       metrics: {

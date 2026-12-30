@@ -48,7 +48,7 @@ setInterval(() => {
     },
   ])
 
-  // @ts-ignore
+  // @ts-expect-error
   const filePath = Workspace.getWorkspaceFilePath('debug-performance-profile.cpuprofile')
   await Electron.mockSaveDialog({
     canceled: false,
@@ -74,9 +74,7 @@ setInterval(() => {
 }
 
 export const run = async ({ Editor, RunAndDebug }: TestContext): Promise<void> => {
-  // @ts-ignore
   await RunAndDebug.takeCpuProfile({ seconds: 3 })
-  // @ts-ignore
   await Editor.closeOthers()
 }
 
