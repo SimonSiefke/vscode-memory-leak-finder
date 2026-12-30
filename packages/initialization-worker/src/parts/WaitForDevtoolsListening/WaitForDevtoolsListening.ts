@@ -27,7 +27,6 @@ const waitForRelevantData = async (stream: ReadableStreamLike): Promise<string> 
 
 export const waitForDevtoolsListening = async (stream: ReadableStreamLike): Promise<string> => {
   const relevantData = await waitForRelevantData(stream)
-  // @ts-ignore
   const match = relevantData.match(RE_LISTENING_ON)
   if (!match) {
     throw new Error(`Failed to extract websocket url from stderr`)

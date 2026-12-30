@@ -84,24 +84,54 @@ test('getPreparedVscodePath does not share transformed output across tracking mo
   }
 })
 
-test('getPreparedVscodePath only transforms the workbench entry for timeout tracking', async () => {
+test('getPreparedVscodePath also transforms the extension host entry for active-timers tracking', async () => {
   const { binaryPath, root, runtimeRoot } = await createDownloadedRuntime()
-  const otherModulePath = join(runtimeRoot, 'resources', 'app', 'out', 'vs', 'platform', 'platform.js')
+  const extensionHostPath = join(runtimeRoot, 'resources', 'app', 'out', 'vs', 'workbench', 'api', 'node', 'extensionHostProcess.js')
   try {
-    await mkdir(dirname(otherModulePath), { recursive: true })
-    await writeFile(otherModulePath, 'const platform = {}\n')
-    await getPreparedVscodePath(binaryPath, 'timeouts')
-    const targetRuntimeRoot = join(dirname(runtimeRoot), 'vscode-linux-x64-1.127.0-modified-tracked-timeouts')
-    const targetWorkbenchPath = join(targetRuntimeRoot, 'resources', 'app', 'out', 'vs', 'workbench', 'workbench.desktop.main.js')
-    const targetOtherModulePath = join(targetRuntimeRoot, 'resources', 'app', 'out', 'vs', 'platform', 'platform.js')
+    await mkdir(dirname(extensionHostPath), { recursive: true })
+    await writeFile(extensionHostPath, 'const extensionHost = {}\n')
+    await getPreparedVscodePath(binaryPath, 'active-timers')
+    const targetRuntimeRoot = join(dirname(runtimeRoot), 'vscode-linux-x64-1.127.0-modified-tracked-active-timers')
+    const targetExtensionHostPath = join(
+      targetRuntimeRoot,
+      'resources',
+      'app',
+      'out',
+      'vs',
+      'workbench',
+      'api',
+      'node',
+      'extensionHostProcess.js',
+    )
 
-    expect(await readFile(targetWorkbenchPath, 'utf8')).toContain('/* timeouts:')
-    expect(await readFile(targetOtherModulePath, 'utf8')).toBe(await readFile(otherModulePath, 'utf8'))
-    expect(mockTransformCode).toHaveBeenCalledTimes(1)
+    expect(await readFile(targetExtensionHostPath, 'utf8')).toContain('/* active-timers:')
+    expect(mockTransformCode).toHaveBeenCalledTimes(2)
   } finally {
     await rm(root, { recursive: true, force: true })
   }
 })
+
+test.each(['timeouts', 'active-timers'])(
+  'getPreparedVscodePath only transforms the workbench entry for %s tracking',
+  async (trackingMode) => {
+    const { binaryPath, root, runtimeRoot } = await createDownloadedRuntime()
+    const otherModulePath = join(runtimeRoot, 'resources', 'app', 'out', 'vs', 'platform', 'platform.js')
+    try {
+      await mkdir(dirname(otherModulePath), { recursive: true })
+      await writeFile(otherModulePath, 'const platform = {}\n')
+      await getPreparedVscodePath(binaryPath, trackingMode)
+      const targetRuntimeRoot = join(dirname(runtimeRoot), `vscode-linux-x64-1.127.0-modified-tracked-${trackingMode}`)
+      const targetWorkbenchPath = join(targetRuntimeRoot, 'resources', 'app', 'out', 'vs', 'workbench', 'workbench.desktop.main.js')
+      const targetOtherModulePath = join(targetRuntimeRoot, 'resources', 'app', 'out', 'vs', 'platform', 'platform.js')
+
+      expect(await readFile(targetWorkbenchPath, 'utf8')).toContain(`/* ${trackingMode}:`)
+      expect(await readFile(targetOtherModulePath, 'utf8')).toBe(await readFile(otherModulePath, 'utf8'))
+      expect(mockTransformCode).toHaveBeenCalledTimes(1)
+    } finally {
+      await rm(root, { recursive: true, force: true })
+    }
+  },
+)
 
 test('getPreparedVscodePath copies local source checkout and preserves script path shape', async () => {
   const root = await mkdtemp(join(tmpdir(), 'tracked-vscode-local-'))
