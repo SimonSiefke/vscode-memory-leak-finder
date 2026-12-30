@@ -304,7 +304,10 @@ export const createWithDependencies = (
         waitForIdle: () => getNewWindowPage().waitForIdle(),
       })
     },
-    async reload(): Promise<void> {
+    async refreshAfterNavigation(): Promise<void> {
+      await page.rebind(await page.refresh())
+    },
+    async navigateWithCommand(command: string, errorMessage: string): Promise<void> {
       let timer: ReturnType<typeof setTimeout> | undefined
       let onCleared: ((message: any) => void) | undefined
       try {
@@ -316,10 +319,10 @@ export const createWithDependencies = (
             if (!sessionId || message?.sessionId === sessionId) resolve()
           }
           page.sessionRpc.on('Runtime.executionContextsCleared', onCleared)
-          timer = setTimeout(() => reject(new Error('Reload did not clear the renderer context')), 15_000)
+          timer = setTimeout(() => reject(new Error('Navigation did not clear the renderer context')), 15_000)
         })
         void navigation.catch(() => {})
-        await dependencies.createQuickPick().executeCommand(WellKnownCommands.DeveloperReloadWindow, {
+        await dependencies.createQuickPick().executeCommand(command, {
           stopsApplication: true,
           stayVisible: 'dont-care',
         })
@@ -327,7 +330,7 @@ export const createWithDependencies = (
         const deadline = Date.now() + 30_000
         while (true) {
           try {
-            await page.rebind(await page.refresh())
+            await this.refreshAfterNavigation()
             await this.shouldBeVisible()
             return
           } catch (error) {
@@ -336,11 +339,21 @@ export const createWithDependencies = (
           }
         }
       } catch (error) {
-        throw new VError(error, 'Failed to reload window')
+        throw new VError(error, errorMessage)
       } finally {
         clearTimeout(timer)
         if (onCleared) page.sessionRpc.off('Runtime.executionContextsCleared', onCleared)
       }
+    },
+    /**
+     * Opens a folder in the current window. Mock the open dialog first; the
+     * window then reloads with the chosen folder as its workspace.
+     */
+    async openFolder(): Promise<void> {
+      await this.navigateWithCommand(WellKnownCommands.OpenFolder, 'Failed to open folder')
+    },
+    async reload(): Promise<void> {
+      await this.navigateWithCommand(WellKnownCommands.DeveloperReloadWindow, 'Failed to reload window')
     },
     evaluate(options: { readonly awaitPromise?: boolean; readonly expression: string; readonly replMode?: boolean }) {
       return page.evaluateInMainWorld(options)

@@ -6,7 +6,7 @@ export const listen = async (): Promise<Rpc> => {
   const url = GetTestCoordinatorUrl.getTestCoordinatorUrl()
   const rpc = await NodeWorkerRpcParent.create({
     commandMap: CommandMapRef.commandMapRef,
-    // @ts-ignore
+    // @ts-expect-error
     name: 'Test Coordinator',
     path: url,
     ref: false,

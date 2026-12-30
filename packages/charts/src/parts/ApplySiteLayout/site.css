@@ -93,15 +93,20 @@ select:focus-visible {
   background: white;
   box-shadow: 0 8px 24px #1f232820;
 }
+.MenuGroup + .MenuGroup {
+  margin-top: 8px;
+  padding-top: 4px;
+  border-top: 1px solid #d1d9e0;
+}
 .MenuHeading {
-  padding: 8px 12px;
+  padding: 8px 12px 4px;
   font-size: 12px;
   font-weight: 600;
   color: #59636e;
 }
 .SiteMenu nav a {
   display: block;
-  padding: 9px 12px;
+  padding: 9px 12px 9px 24px;
   border-radius: 6px;
   color: #1f2328;
   text-decoration: none;

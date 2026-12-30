@@ -1,5 +1,6 @@
 import { readFile, readdir } from 'node:fs/promises'
 import { join } from 'node:path'
+import type { TestContext } from '../../e2e/types.ts'
 
 type Message = {
   method?: string
@@ -60,13 +61,24 @@ export const canvasResources = (messages: Message[]): string[] => [
   ),
 ]
 
-export const connect = async (fixtureDirectory: string, userData: string) => {
+const connect = async (fixtureDirectory: string, userData: string) => {
   const logRoot = join(userData, 'logs')
-  const logs = (await readdir(logRoot)).sort()
-  const logDirectory = join(logRoot, logs.at(-1)!, 'ahp')
+  let logDirectory = ''
+  // VS Code creates the session log directory and its ahp folder lazily, so the
+  // test may start before either exists. Treat a missing directory as not ready yet.
   await waitFor(
     'AHP log readiness',
-    () => readMessages(logDirectory),
+    async () => {
+      try {
+        const logs = (await readdir(logRoot)).sort()
+        if (logs.length === 0) return []
+        logDirectory = join(logRoot, logs.at(-1)!, 'ahp')
+        return await readMessages(logDirectory)
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') return []
+        throw error
+      }
+    },
     (messages) => messages.length > 0,
   )
 
@@ -133,4 +145,20 @@ export const connect = async (fixtureDirectory: string, userData: string) => {
       )
     },
   }
+}
+
+export const connectToCanvasFixture = async ({ Electron, Workbench }: Pick<TestContext, 'Electron' | 'Workbench'>) => {
+  await waitFor(
+    'the smoke-test driver',
+    () => Workbench.evaluate({ expression: 'typeof window.driver?.whenWorkbenchRestored' }),
+    (value) => value === 'function',
+  )
+  await Workbench.evaluate({ expression: 'window.driver.whenWorkbenchRestored()', awaitPromise: true })
+  const environment = (await Electron.evaluate(
+    '({directory: process.env.VMLF_INBOX_FIXTURE, userData: process.env.VMLF_INBOX_USER_DATA})',
+  )) as { directory?: string; userData?: string }
+  if (!environment.directory || !environment.userData) {
+    throw new Error('Canvas fixture requires the Agents window and proxy mock launch flags')
+  }
+  return connect(environment.directory, environment.userData)
 }

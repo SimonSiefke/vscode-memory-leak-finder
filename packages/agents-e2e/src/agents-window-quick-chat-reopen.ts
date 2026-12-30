@@ -3,6 +3,7 @@ import { run as reopenChat } from './agents-window-reopen-chat.ts'
 
 export const setup = async ({ AgentsWindow }: TestContext): Promise<void> => {
   await AgentsWindow.newChat()
+  await AgentsWindow.selectNoWorkspace()
   const warmup = 'Prepare Quick Chat test'
   await AgentsWindow.sendNewChat(warmup)
   await AgentsWindow.shouldHaveReply('Hello from the mocked Agents window.')

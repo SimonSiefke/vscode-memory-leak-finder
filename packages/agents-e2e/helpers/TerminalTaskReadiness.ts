@@ -11,7 +11,7 @@ interface Message {
 export const taskExecutions = (messages: readonly Message[]) => {
   const executions = new Map<
     string,
-    { key: string; channel: string; connectionId: string; commandLine: string; finished: boolean; exitCode?: number }
+    { key: string; channel: string; connectionId: string; commandLine: string; finished: boolean; exitCode?: number | undefined }
   >()
   for (const message of messages) {
     const meta = message._ahpLog

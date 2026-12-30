@@ -5,7 +5,8 @@ import type { Session } from '../../memory-leak-finder/src/parts/Session/Session
 import type { ElectronContext } from './types.ts'
 
 // Reuse the existing process-tree, PID-identity, smaps, and MemoryInfra parsers.
-const linuxUrl = new URL('../../memory-leak-finder/src/parts/MeasureLinuxProcessMemory/MeasureLinuxProcessMemory.ts', import.meta.url).href
+const linuxUrl = new URL('../../linux-specific-measures/src/parts/MeasureLinuxProcessMemory/MeasureLinuxProcessMemory.ts', import.meta.url)
+  .href
 const dumpUrl = new URL('../../chromium-memory-dump-worker/src/parts/ChromiumMemoryDump/ChromiumMemoryDump.ts', import.meta.url).href
 const linux = await import(linuxUrl)
 const { getDetailedDumpSnapshots } = await import(dumpUrl)

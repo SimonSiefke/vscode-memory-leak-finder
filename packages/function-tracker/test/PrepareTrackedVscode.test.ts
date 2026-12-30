@@ -84,6 +84,33 @@ test('getPreparedVscodePath does not share transformed output across tracking mo
   }
 })
 
+test('getPreparedVscodePath also transforms the extension host entry for active-timers tracking', async () => {
+  const { binaryPath, root, runtimeRoot } = await createDownloadedRuntime()
+  const extensionHostPath = join(runtimeRoot, 'resources', 'app', 'out', 'vs', 'workbench', 'api', 'node', 'extensionHostProcess.js')
+  try {
+    await mkdir(dirname(extensionHostPath), { recursive: true })
+    await writeFile(extensionHostPath, 'const extensionHost = {}\n')
+    await getPreparedVscodePath(binaryPath, 'active-timers')
+    const targetRuntimeRoot = join(dirname(runtimeRoot), 'vscode-linux-x64-1.127.0-modified-tracked-active-timers')
+    const targetExtensionHostPath = join(
+      targetRuntimeRoot,
+      'resources',
+      'app',
+      'out',
+      'vs',
+      'workbench',
+      'api',
+      'node',
+      'extensionHostProcess.js',
+    )
+
+    expect(await readFile(targetExtensionHostPath, 'utf8')).toContain('/* active-timers:')
+    expect(mockTransformCode).toHaveBeenCalledTimes(2)
+  } finally {
+    await rm(root, { recursive: true, force: true })
+  }
+})
+
 test.each(['timeouts', 'active-timers'])(
   'getPreparedVscodePath only transforms the workbench entry for %s tracking',
   async (trackingMode) => {

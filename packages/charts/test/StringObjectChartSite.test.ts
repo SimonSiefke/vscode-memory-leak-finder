@@ -36,7 +36,7 @@ test('merges CI artifacts and generates overview SVGs without string object deta
       }
     }
   }
-  for (const processType of ['', 'node', 'shared-process', 'extension-host', 'pty-host', 'integrated-browser']) {
+  for (const processType of ['', 'node', 'bun', 'shared-process', 'extension-host', 'pty-host', 'integrated-browser']) {
     for (const name of ['string-object-count', 'string-object-bytes']) {
       const staleDetails = join(directory, '.vscode-charts', processType, name)
       await mkdir(staleDetails, { recursive: true })
@@ -72,7 +72,7 @@ test('merges CI artifacts and generates overview SVGs without string object deta
   const sitemap = await readFile(join(directory, '.vscode-charts', 'sitemap.xml'), 'utf8')
   expect(sitemap).not.toContain('string-object-count')
   expect(sitemap).not.toContain('string-object-bytes')
-  for (const processType of ['node', 'shared-process', 'extension-host', 'pty-host', 'integrated-browser']) {
+  for (const processType of ['node', 'bun', 'shared-process', 'extension-host', 'pty-host', 'integrated-browser']) {
     const charts = join(directory, '.vscode-charts', processType)
     for (const name of ['string-object-count', 'string-object-bytes']) {
       await expect(readFile(join(charts, name, 'index.html'), 'utf8')).rejects.toMatchObject({ code: 'ENOENT' })

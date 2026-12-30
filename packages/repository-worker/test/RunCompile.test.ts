@@ -11,7 +11,7 @@ test('runCompile runs the transpile step after compile', async () => {
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke(method: string, ...params: unknown[]) {
+    async invoke(method: string, ...params: readonly unknown[]) {
       if (method === 'FileSystem.readFileContent') {
         return '20.0.0'
       }
@@ -19,7 +19,7 @@ test('runCompile runs the transpile step after compile', async () => {
         return !String(params[0]).endsWith('/pnpm-lock.yaml')
       }
       if (method === 'FileSystem.exec') {
-        execCalls.push(params)
+        execCalls.push([...params])
         return { exitCode: 0, stderr: '', stdout: '' }
       }
       throw new Error(`not implemented: ${method}`)
@@ -43,7 +43,7 @@ test('runCompile throws error when main.js not found after compilation', async (
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke(method: string, ...params: unknown[]) {
+    async invoke(method: string, ...params: readonly unknown[]) {
       if (method === 'FileSystem.readFileContent') {
         return '20.0.0'
       }
@@ -72,7 +72,7 @@ test('runMinifiedBuild runs the platform minified vscode gulp task', async () =>
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke(method: string, ...params: unknown[]) {
+    async invoke(method: string, ...params: readonly unknown[]) {
       if (method === 'FileSystem.readFileContent') {
         return '20.0.0'
       }
@@ -80,7 +80,7 @@ test('runMinifiedBuild runs the platform minified vscode gulp task', async () =>
         return !String(params[0]).endsWith('/pnpm-lock.yaml')
       }
       if (method === 'FileSystem.exec') {
-        execCalls.push(params)
+        execCalls.push([...params])
         return { exitCode: 0, stderr: '', stdout: '' }
       }
       throw new Error(`not implemented: ${method}`)

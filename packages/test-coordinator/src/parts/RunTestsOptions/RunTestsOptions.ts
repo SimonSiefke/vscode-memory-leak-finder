@@ -34,6 +34,7 @@ export interface RunTestsOptions {
   readonly measureAfter: boolean
   readonly measureNode: boolean
   readonly openDevtools: boolean
+  readonly webSocketCompression: boolean
   readonly pageObjectPath: string
   readonly platform: string
   readonly recordVideo: boolean

@@ -89,3 +89,55 @@ test('counts throwing and string timeout callbacks as completed and does not res
   expect(context.stringTimerRan).toBe(true)
   expect(context.___memoryLeakFinderGetActiveTimerCounts()).toEqual({ timeouts: 0, intervals: 0 })
 })
+
+const createNodeContext = () => {
+  return createContext({
+    setTimeout,
+    setInterval,
+    clearTimeout,
+    clearInterval,
+    process,
+  })
+}
+
+test('tracks Node.js Timeout objects in the extension host', async () => {
+  const context = createNodeContext()
+  runInContext(
+    await transformCode(
+      `
+    globalThis.fired = new Promise((resolve) => { globalThis.firedTimeout = setTimeout(resolve, 1, 'done') })
+    globalThis.pending = setTimeout(() => {}, 60_000)
+    globalThis.interval = setInterval(() => {}, 60_000)
+    globalThis.closedTimeout = setTimeout(() => {}, 60_000)
+    globalThis.closedInterval = setInterval(() => {}, 60_000)
+    globalThis.primitiveTimeout = setTimeout(() => {}, 60_000)
+  `,
+      { trackingMode: 'active-timers' },
+    ),
+    context,
+  )
+  try {
+    expect(typeof context.pending).toBe('object')
+    expect(context.___memoryLeakFinderGetActiveTimerCounts()).toEqual({ timeouts: 4, intervals: 2 })
+    expect(await context.fired).toBe('done')
+    context.closedTimeout.close()
+    context.closedInterval.close()
+    context.clearTimeout(Number(context.primitiveTimeout))
+    expect(context.___memoryLeakFinderGetActiveTimerCounts()).toEqual({ timeouts: 1, intervals: 1 })
+    context.clearTimeout(context.interval)
+    context.clearInterval(context.pending)
+    expect(context.___memoryLeakFinderGetActiveTimerCounts()).toEqual({ timeouts: 0, intervals: 0 })
+  } finally {
+    clearTimeout(context.pending)
+    clearInterval(context.interval)
+  }
+})
+
+test('keeps Node.js promisify support and rejects string callbacks like Node.js', async () => {
+  const context = createNodeContext()
+  runInContext(await transformCode('', { trackingMode: 'active-timers' }), context)
+  const { promisify } = await import('node:util')
+  expect(await promisify(context.setTimeout)(1, 'value')).toBe('value')
+  expect(() => context.setTimeout('globalThis.x = 1', 1)).toThrow('"callback" argument must be of type function')
+  expect(context.___memoryLeakFinderGetActiveTimerCounts()).toEqual({ timeouts: 0, intervals: 0 })
+})
