@@ -4,6 +4,21 @@ import * as DevtoolsEventType from '../DevtoolsEventType/DevtoolsEventType.ts'
 import { DevtoolsProtocolDebugger, DevtoolsProtocolRuntime } from '../DevtoolsProtocol/DevtoolsProtocol.ts'
 import { VError } from '../VError/VError.ts'
 
+const waitForNodeDebugger = async (rpc: RpcConnection): Promise<void> => {
+  // The socket can open before Node enters its --inspect-brk wait. An early
+  // runIfWaitingForDebugger succeeds but has no effect on a later wait.
+  const waiting = rpc.once('NodeRuntime.waitingForDebugger')
+  const { error } = (await rpc.invoke('NodeRuntime.enable')) as { error?: { code: number; message: string } }
+  if (error?.code === -32601) {
+    // Older Electron versions don't expose this notification.
+    return
+  }
+  if (error) {
+    throw new Error(error.message)
+  }
+  await waiting
+}
+
 const waitForDebuggerToBePaused = async (rpc: RpcConnection) => {
   try {
     const msg = await rpc.once(DevtoolsEventType.DebuggerPaused)
@@ -25,8 +40,9 @@ export const connectElectron = async (
   await Promise.all([
     DevtoolsProtocolDebugger.enable(electronRpc),
     DevtoolsProtocolRuntime.enable(electronRpc),
-    DevtoolsProtocolRuntime.runIfWaitingForDebugger(electronRpc),
+    waitForNodeDebugger(electronRpc),
   ])
+  await DevtoolsProtocolRuntime.runIfWaitingForDebugger(electronRpc)
   const msg = await debuggerPausedPromise
   const callFrame = msg.params.callFrames[0]
   const { callFrameId } = callFrame

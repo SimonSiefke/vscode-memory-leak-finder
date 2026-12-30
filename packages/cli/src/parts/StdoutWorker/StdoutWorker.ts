@@ -11,7 +11,7 @@ export const initialize = async (): Promise<void> => {
   if (!stdoutWorkerRpc) {
     const url = GetStdoutWorkerUrl.getStdoutWorkerUrl()
     stdoutWorkerRpc = await NodeWorkerRpcParent.create({
-      // @ts-ignore
+      // @ts-expect-error
       name: 'Stdout Worker',
       path: url,
       ref: false,
