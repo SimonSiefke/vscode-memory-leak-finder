@@ -6,7 +6,7 @@ import * as DomEventType from '../src/parts/DomEventType/DomEventType.ts'
 import * as GetEventClass from '../src/parts/GetEventClass/GetEventClass.ts'
 
 beforeAll(() => {
-  // @ts-ignore
+  // @ts-expect-error
   globalThis.PointerEvent = class {}
 })
 
