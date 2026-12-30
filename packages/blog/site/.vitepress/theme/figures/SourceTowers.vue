@@ -1,33 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import Fig from './Fig.vue'
-
-const source = `const window = new EventTarget()
-const recentFiles = []
-let theme
-
-class Theme {}
-
-class RecentFile {}
-
-class Preview {
-  constructor(path) {
-    this.options = { path }
-    window.addEventListener('resize', () => this.layout())
-    window.addEventListener('focus', () => this.refresh())
-  }
-  layout() {}
-  refresh() {}
-  dispose() {}
-}
-
-export function openAndClose(path) {
-  theme ??= new Theme()
-  recentFiles.push(new RecentFile())
-  if (recentFiles.length > 5) recentFiles.shift()
-  const preview = new Preview(path)
-  preview.dispose()
-}`
+import { data as code } from './source.data'
 
 interface Tower {
   readonly align?: string
@@ -111,7 +85,7 @@ const key = (event: KeyboardEvent) => {
       @keydown="key"
     >
       <div class="TowersPlane">
-        <pre class="TowersCode">{{ source }}</pre>
+        <pre class="TowersCode shiki" v-html="code"></pre>
         <div
           v-for="tower of towers"
           :key="`${tower.line}:${tower.column}`"

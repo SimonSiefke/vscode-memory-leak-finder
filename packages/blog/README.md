@@ -30,3 +30,5 @@ Posts of the same day are sorted by the optional `rank` field, lowest first.
 ## Figures
 
 The components in `site/.vitepress/theme/figures` can be used in every post without an import, for example `<Bars>`, `<Lines>` and `<Timeline>`. Colors are defined in `figures.css` for both themes.
+
+`Retainers` shows a video for each theme. After a change in `animations/` or in the timing in `cycles.ts`, render both videos again with `node animations/render.mjs`. It needs Google Chrome, and ffmpeg in the `PATH` or in `FFMPEG_PATH`.

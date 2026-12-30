@@ -787,7 +787,153 @@
   overflow-wrap: anywhere;
 }
 
+.PlayerBar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.PlayerBar button {
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+.PlayerBar button:hover {
+  border-color: var(--text);
+}
+.PlayerBar svg {
+  display: block;
+  fill: currentColor;
+}
+.PlayerBar input {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent);
+}
+.PlayerBar output {
+  width: 12.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.CodeRun svg {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+}
+.Fig .CodeRunCode {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: none;
+  font: 11px/19px var(--mono);
+  white-space: pre;
+}
+.CodeRunLine {
+  fill: color-mix(in srgb, var(--text), transparent 90%);
+}
+.CodeRunFunction {
+  fill: var(--quiet);
+}
+.CodeRun .ok {
+  fill: var(--ok);
+}
+.CodeRun .leak {
+  fill: var(--leak);
+}
+.CodeRun text {
+  fill: var(--text);
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.Lifetimes svg {
+  display: block;
+  width: 100%;
+  max-width: 40rem;
+  margin-inline: auto;
+}
+.Lifetimes path {
+  fill: none;
+  stroke: var(--quiet);
+  stroke-linecap: round;
+  stroke-width: 2.3;
+}
+.Lifetimes path.ok {
+  stroke: var(--ok);
+}
+.Lifetimes path.leak {
+  stroke: var(--leak);
+}
+.LifetimesTick {
+  stroke: var(--line);
+}
+.LifetimesHand {
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+.Lifetimes text {
+  fill: var(--text);
+  font-size: 16px;
+  font-weight: 600;
+}
+.Lifetimes .LifetimesQuiet {
+  fill: var(--text-muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+.Lifetimes .LifetimesCycle {
+  font-size: 38px;
+  font-variant-numeric: tabular-nums;
+}
+
+.Retainers {
+  position: relative;
+}
+.Retainers video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 34 / 25;
+  /* Hides the edge, because video colors can differ slightly from the page. */
+  mask:
+    linear-gradient(to right, transparent, #000 5% 95%, transparent) intersect,
+    linear-gradient(transparent, #000 5% 95%, transparent);
+}
+.Retainers p {
+  position: absolute;
+  display: grid;
+  line-height: 1.4;
+}
+.Retainers b {
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+}
+.RetainersWindow {
+  top: 0;
+  left: 0;
+}
+.RetainersFiles {
+  right: 13%;
+  bottom: 2%;
+  transform: translateX(50%);
+  text-align: center;
+  white-space: nowrap;
+}
+
 @media (max-width: 36rem) {
+  .PlayerBar output {
+    width: 5rem;
+  }
+  .PlayerBar output span {
+    display: none;
+  }
   .Bars li {
     grid-template-columns: 1fr;
   }
@@ -804,6 +950,16 @@
   }
   .Clusters {
     height: 22rem;
+  }
+  .Retainers {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: end;
+  }
+  .Retainers p {
+    position: static;
+    transform: none;
   }
   .RecordFields div {
     padding-inline: 0.5rem;

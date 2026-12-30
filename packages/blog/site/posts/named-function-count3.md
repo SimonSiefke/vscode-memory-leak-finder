@@ -55,6 +55,10 @@ A heap snapshot in V8 is a JSON file. Its `nodes` array has one entry per object
 
 An instance has the position of its class, and the class itself is one more object there. That is why 22 previews give a count of 23. If a class has an explicit constructor, the position is the parenthesis after `constructor`.
 
+The next figure runs the program line by line. `new Preview(path)` is on line 24, but its objects are counted on line 10, next to the constructor.
+
+<CodeRun />
+
 ## Grouping by position
 
 Many functions have no name. The second snapshot has 1,028 of them, and the two listeners are among them.
@@ -85,6 +89,20 @@ if (delta >= minCount) {
 | Positions that grew by 17+ | 4         |
 
 Three of the rows are `Preview` and the two listeners. The fourth is `Listener`, a class inside Node.js that wraps each event listener. It grew by 34, two per cycle.
+
+The threshold works because leaked objects never go away. To see this for each object, I took a snapshot after every cycle:
+
+<Lifetimes />
+
+17 of the 22 `RecentFile` objects are gone at the end. Every `Preview` and every listener is still there.
+
+## What keeps the objects
+
+The measure shows which objects remain, but not why. In this example, `window` holds the listeners. Each listener uses `this`, so it holds its `Preview`.
+
+<Retainers />
+
+`dispose` has to remove both listeners. Removing only one leaves the preview in memory.
 
 ## From bundled code to TypeScript
 

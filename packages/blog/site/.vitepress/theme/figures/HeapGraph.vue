@@ -145,8 +145,8 @@ const key = (event: KeyboardEvent) => {
 
 onMounted(() => {
   spinning = !matchMedia('(prefers-reduced-motion: reduce)').matches
-  observer = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting
+  observer = new IntersectionObserver((entries) => {
+    visible = entries.at(-1)!.isIntersecting
     if (visible) {
       request()
     }
