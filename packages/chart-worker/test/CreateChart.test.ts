@@ -1,4 +1,5 @@
 import { expect, test } from '@jest/globals'
+import { JSDOM } from 'jsdom'
 import { createChart } from '../src/parts/CreateChart/CreateChart.ts'
 
 test('main', async () => {
@@ -10,7 +11,7 @@ test('main', async () => {
     yLabel: 'Y',
   }
   expect(await createChart(data, options))
-    .toBe(`<svg xmlns=\"http://www.w3.org/2000/svg\" version=\"1.1\" class=\"plot-d6a7b5\" fill=\"currentColor\" font-family=\"system-ui, sans-serif\" font-size=\"10\" text-anchor=\"middle\" width=\"640\" height=\"400\" viewBox=\"0 0 640 400\" style=\"overflow: visible; background: white;\"><style>:where(.plot-d6a7b5) {
+    .toBe(`<svg xmlns=\"http://www.w3.org/2000/svg\" version=\"1.1\" class=\"plot-d6a7b5\" fill=\"currentColor\" font-family=\"system-ui, sans-serif\" font-size=\"10\" text-anchor=\"middle\" width=\"640\" height=\"410\" viewBox=\"0 0 640 410\" style=\"overflow: visible; background: white; font-size: 13px;\"><style>:where(.plot-d6a7b5) {
   --plot-background: white;
   display: block;
   height: auto;
@@ -20,7 +21,7 @@ test('main', async () => {
 :where(.plot-d6a7b5 text),
 :where(.plot-d6a7b5 tspan) {
   white-space: pre;
-}</style><g aria-label=\"y-axis label\" text-anchor=\"start\" transform=\"translate(-57,-17)\"><text y=\"0.71em\" transform=\"translate(60,20)\">Y</text></g><g aria-label=\"x-axis label\" text-anchor=\"end\" transform=\"translate(17,27)\"><text transform=\"translate(620,370)\">X</text></g></svg>`)
+}</style><g aria-label=\"y-axis label\" text-anchor=\"start\" transform=\"translate(-67,-27)\"><text y=\"0.71em\" transform=\"translate(70,30)\">Y</text></g><g aria-label=\"x-axis label\" text-anchor=\"end\" transform=\"translate(17,27)\"><text transform=\"translate(620,380)\">X</text></g></svg>`)
 })
 
 test('bar chart highlights missing rows with full-width non-overlapping row boxes', async () => {
@@ -42,6 +43,43 @@ test('bar chart highlights missing rows with full-width non-overlapping row boxe
   expect(result).toContain('width="624"')
   expect(result).toContain('y="30.5"')
   expect(result).toContain('height="45"')
+})
+
+test('default line charts allow enough left margin for large byte totals', async () => {
+  const result = await createChart(
+    [
+      { index: 0, count: 24_000_000 },
+      { index: 1, count: 36_000_000 },
+    ],
+    { marginLeft: 90, x: 'index', xLabel: 'Test Case Index', y: 'count', yLabel: 'String Object Size (bytes)' },
+  )
+  expect(result).toContain('aria-label="line"')
+  expect(result).toContain('30,000,000')
+  expect(result).toContain('translate(90,')
+})
+
+test.each([
+  { label: 'small values', values: [1, 4] },
+  { label: 'decimal values', values: [100, 103] },
+  { label: 'large values', values: [10_000_000, 40_000_000] },
+])('default line charts keep consistent space above the y-axis ticks for $label', async ({ label, values }) => {
+  const svg = await createChart(
+    values.map((count, index) => ({ count, index })),
+    { x: 'index', xLabel: 'Index', y: 'count', yLabel: 'Count' },
+  )
+  const document = new JSDOM(svg, { contentType: 'image/svg+xml' }).window.document
+  const yAxisLabel = document.querySelector('[aria-label="y-axis label"]')
+  const yAxisLabelText = yAxisLabel?.querySelector('text')
+  const yAxisTickLabels = [...document.querySelectorAll('[aria-label="y-axis tick label"] text')]
+  const topTick = yAxisTickLabels.reduce((top, tick) => {
+    const transform = tick.getAttribute('transform') || ''
+    const y = Number(transform.match(/,([\d.]+)\)$/)?.[1])
+    return Math.min(top, y)
+  }, Number.POSITIVE_INFINITY)
+
+  expect(yAxisLabel?.getAttribute('transform')).toBe('translate(-67,-27)')
+  expect(yAxisLabelText?.getAttribute('transform')).toBe('translate(70,30)')
+  expect(topTick).toBe(30)
 })
 
 test('memory comparison chart renders growth, shrinkage, byte formatting, inspected rows, and omissions', async () => {
@@ -330,6 +368,7 @@ test('cpu profile flame chart renders frames, ticks, labels, and tooltips', asyn
         hitCount: 1,
         location: 'file:///workbench.js:10:4',
         name: 'render<Workbench>',
+        originalLocation: 'src/workbench.ts:3:7',
         selfTimeMs: 2,
         startMs: 0,
         totalTimeMs: 5,
@@ -368,7 +407,8 @@ test('cpu profile flame chart renders frames, ticks, labels, and tooltips', asyn
   expect(result).toContain('CPU Profile Flame Chart')
   expect(result).toContain('5 ms')
   expect(result).toContain('render&lt;Workbench&gt;')
-  expect(result).toContain('Location: file:///workbench.js:10:4')
+  expect(result).toContain('Location: src/workbench.ts:3:7')
+  expect(result).toContain('Generated location: file:///workbench.js:10:4')
   expect(result).toContain('data-frame="0"')
   expect(result).toContain('data-frame="1"')
   expect(result).not.toContain('data-frame="2"')
@@ -415,4 +455,104 @@ test('paint events chart renders document paint groups, selector breakdowns, and
   expect(result).toContain('div.slider 4x5 @ 1,2')
   expect(result).toContain('2.500 ms avg')
   expect(result).toContain('<title>div.slider 4x5 @ 1,2</title>')
+})
+
+test('cpu profile flame chart keeps axis tick labels below the subtitle', async () => {
+  const frame = {
+    colorKey: 'a',
+    depth: 0,
+    durationMs: 4,
+    hitCount: 1,
+    location: 'file:///a.js:1:1',
+    name: 'a',
+    selfTimeMs: 4,
+    startMs: 0,
+    totalTimeMs: 4,
+  }
+  for (const headerHeight of [undefined, 72]) {
+    const result = await createChart([frame], { headerHeight, rowHeight: 18, type: 'cpu-profile-flame-chart', width: 400 })
+    const subtitleY = Number(result.match(/<text x="\d+" y="(\d+)"[^>]*>Total time/)![1])
+    const tickYs = [...result.matchAll(/<text x="[\d.]+" y="([\d.]+)"[^>]*>[\d.]+ ms<\/text>/g)].map((match) => Number(match[1]))
+    expect(tickYs).toHaveLength(5)
+    for (const tickY of tickYs) {
+      // 11px tick labels need their top edge below the 12px subtitle baseline.
+      expect(tickY - 11).toBeGreaterThan(subtitleY)
+    }
+  }
+})
+
+test('log-scale bar charts keep small bars visible next to a large outlier', async () => {
+  const data = [
+    { name: 'huge', value: 31_408_168_799 },
+    { name: 'medium', value: 9_414_336_444 },
+    { name: 'small', value: 4_758_485 },
+    { name: 'none', value: 0 },
+  ]
+  // Rounded bars render as paths: "M<left>,<y>A... <left+2>,<y>H<right-2>A...".
+  const barPaths = (svg: string): string[] =>
+    [...svg.match(/<g aria-label="rect"[\s\S]*?<\/g>/)![0].matchAll(/<path d="([^"]+)"/g)].map((match) => match[1])
+  const widthOf = (svg: string, name: string): number => {
+    const path = barPaths(svg)[['huge', 'medium', 'small'].indexOf(name)]
+    const [, left, right] = path.match(/^M([\d.]+),[\d.]+A[^H]*H([\d.]+)/)!
+    return Number(right) + 2 - Number(left)
+  }
+  const linear = await createChart(data, { type: 'bar-chart', width: 1000, marginLeft: 100, marginRight: 100 })
+  const log = await createChart(data, {
+    type: 'bar-chart',
+    width: 1000,
+    marginLeft: 100,
+    marginRight: 100,
+    xLabel: 'Instructions',
+    xScale: 'log',
+  })
+
+  // On a linear scale the smallest bar is a sliver; on a log scale it is clearly visible.
+  expect(widthOf(linear, 'small') / widthOf(linear, 'huge')).toBeLessThan(0.01)
+  expect(widthOf(log, 'small') / widthOf(log, 'huge')).toBeGreaterThan(0.1)
+  expect(log).toContain('aria-label="x-axis tick label"')
+  expect(log).toContain('>1M<')
+  expect(log).toContain('>100B<')
+  expect(log).toContain('Instructions (log scale) →')
+  // The zero row gets no bar but keeps its label.
+  expect(barPaths(log)).toHaveLength(3)
+  expect(log).toMatch(/>0<\/text>/)
+  expect(linear).not.toContain('aria-label="x-axis tick label"')
+})
+
+test('formatCompact abbreviates large axis values', async () => {
+  const { formatCompact } = await import('../src/parts/CreateBarChart/CreateBarChart.ts')
+  expect(formatCompact(1_000_000)).toBe('1M')
+  expect(formatCompact(10_000_000_000)).toBe('10B')
+  expect(formatCompact(2_500)).toBe('2.5K')
+  expect(formatCompact(7)).toBe('7')
+})
+
+test('byte line charts label the baseline size and later growth instead of milliseconds', async () => {
+  const result = await createChart(
+    [
+      { runIndex: 0, value: 120_000_000 },
+      { runIndex: 1, value: 121_400_000 },
+      { runIndex: 2, value: 119_999_488 },
+    ],
+    { type: 'line-chart', valueUnit: 'bytes', x: 'runIndex', xTickOffset: 0, y: 'value' },
+  )
+  expect(result).not.toContain(' ms<')
+  expect(result).toContain('>114.44 MiB<')
+  expect(result).toContain('>+1.34 MiB<')
+  expect(result).toContain('>-512 B<')
+  expect(result).toMatch(/>0<\/text>/)
+})
+
+test('millisecond line charts keep their labels and one-based run ticks', async () => {
+  const result = await createChart(
+    [
+      { runIndex: 0, value: 1.5 },
+      { runIndex: 1, value: 2.25 },
+    ],
+    { type: 'line-chart', x: 'runIndex', y: 'value' },
+  )
+  expect(result).toContain('>1.5 ms<')
+  expect(result).toContain('>2.25 ms<')
+  expect(result).toMatch(/>1<\/text>/)
+  expect(result).not.toMatch(/>0<\/text>/)
 })

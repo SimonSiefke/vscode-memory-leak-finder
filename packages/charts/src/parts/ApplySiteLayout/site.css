@@ -93,15 +93,20 @@ select:focus-visible {
   background: white;
   box-shadow: 0 8px 24px #1f232820;
 }
+.MenuGroup + .MenuGroup {
+  margin-top: 8px;
+  padding-top: 4px;
+  border-top: 1px solid #d1d9e0;
+}
 .MenuHeading {
-  padding: 8px 12px;
+  padding: 8px 12px 4px;
   font-size: 12px;
   font-weight: 600;
   color: #59636e;
 }
 .SiteMenu nav a {
   display: block;
-  padding: 9px 12px;
+  padding: 9px 12px 9px 24px;
   border-radius: 6px;
   color: #1f2328;
   text-decoration: none;
@@ -127,7 +132,7 @@ select:focus-visible {
   top: 12px;
 }
 .SiteContent {
-  max-width: 1800px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 32px;
 }
@@ -175,6 +180,29 @@ select:focus-visible {
   min-width: 0;
   padding: 0;
 }
+.SiteContentWithNavigation {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) minmax(0, 1136px) minmax(0, 1fr);
+  column-gap: 24px;
+  justify-content: space-between;
+  max-width: none;
+  align-items: start;
+}
+.SiteContentWithNavigation > header {
+  grid-column: 2;
+}
+.SiteContentWithNavigation .Main,
+.SiteContentWithNavigation .Layout {
+  display: contents;
+}
+.SiteContentWithNavigation .Navigation {
+  grid-column: 1;
+  grid-row: 2;
+}
+.SiteContentWithNavigation .ChartsContainer {
+  grid-column: 2;
+  grid-row: 2;
+}
 .SiteContent .chart {
   margin: 24px 0;
   padding: 16px;
@@ -202,6 +230,13 @@ select:focus-visible {
   }
   .SiteContent h1 {
     font-size: 24px;
+  }
+  .SiteContentWithNavigation {
+    display: block;
+  }
+  .SiteContentWithNavigation .Layout {
+    display: flex;
+    gap: 24px;
   }
   .SiteContent .Layout {
     flex-direction: column;

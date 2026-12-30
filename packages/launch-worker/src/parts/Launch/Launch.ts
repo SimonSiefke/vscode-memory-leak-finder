@@ -36,6 +36,7 @@ export interface LaunchOptions {
   readonly isFirstConnection: boolean
   readonly measureId: string
   readonly openDevtools: boolean
+  readonly webSocketCompression: boolean
   readonly platform: string
   readonly preparedVscodePath: string
   readonly proxyTestFolderName: string
@@ -49,6 +50,14 @@ export interface LaunchOptions {
 let proxyWorkerRpc: any = null
 
 export const getTrackingMode = (measureId: string): string => {
+  if (
+    measureId === 'active-interval-count' ||
+    measureId === 'activeIntervalCount' ||
+    measureId === 'active-timeout-count' ||
+    measureId === 'activeTimeoutCount'
+  ) {
+    return 'active-timers'
+  }
   if (measureId === 'trackedAllocationBytes' || measureId === 'tracked-allocation-bytes') {
     return 'allocation-bytes'
   }
@@ -104,6 +113,7 @@ export const launch = async (options: LaunchOptions): Promise<any> => {
     inspectSharedProcessPort,
     measureId,
     openDevtools,
+    webSocketCompression,
     platform,
     preparedVscodePath,
     proxyTestFolderName,
@@ -182,6 +192,7 @@ export const launch = async (options: LaunchOptions): Promise<any> => {
     parsedVersion,
     trackFunctions,
     openDevtools,
+    webSocketCompression,
     connectionId,
     measureId,
     pid,

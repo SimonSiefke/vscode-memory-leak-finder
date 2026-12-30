@@ -58,9 +58,11 @@ export const run = async ({ Terminal, Workspace }: TestContext): Promise<void> =
   })
   await Workspace.remove('terminal-output-complete.txt')
 
+  const started = performance.now()
   await Terminal.execute('node terminal-responsive.mjs', {
     waitForFile: 'terminal-responsive.txt',
   })
+  console.log(`TERMINAL_FOLLOW_UP_MS=${Math.round(performance.now() - started)}`)
   await Workspace.remove('terminal-responsive.txt')
 }
 

@@ -35,14 +35,16 @@ const waitForTerminalReady = async ({ page, row1 }: { page: any; row1: any }): P
 
 import type { CreateParams } from '../CreateParams/CreateParams.ts'
 
-export const create = ({ electronApp, expect, ideVersion, page, platform, VError }: CreateParams) => {
+export const create = ({ electronApp, expect, ideVersion, page, platform, VError, workspacePath }: CreateParams) => {
   return {
+    // Read the rendered rows: the accessibility tree only exists with accessibility
+    // support on, which the default test settings turn off.
     async waitForShellPrompt() {
       await expect(page.locator('.terminal .xterm-screen')).toBeVisible()
-      await expect(page.locator('.terminal .xterm-accessibility-tree')).toHaveText(/\$\s/)
+      await expect(page.locator('.terminal .xterm-rows')).toHaveText(/\$\s/)
     },
     async shouldHaveOutputLine(text: string) {
-      const line = page.locator('.terminal .xterm-accessibility-tree > div', { hasExactText: text })
+      const line = page.locator('.terminal .xterm-rows > div', { hasExactText: text })
       await expect(line).toHaveCount(1)
     },
     async add() {
@@ -103,7 +105,15 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         await page.keyboard.press('Enter')
         await page.waitForIdle()
         if (waitForFile) {
-          const workspace = Workspace.create({ electronApp, expect, ideVersion, page, platform, VError })
+          const workspace = Workspace.create({
+            electronApp,
+            expect,
+            ideVersion,
+            page,
+            platform,
+            VError,
+            ...(workspacePath ? { workspacePath } : {}),
+          })
           const exists = await workspace.waitForFile(waitForFile)
           if (!exists) {
             throw new Error(`expected file to be created`)
@@ -338,13 +348,14 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         await page.waitForIdle()
         await page.focus()
         const quickPick = QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError })
-        await quickPick.executeCommand(WellKnownCommands.FocusTerminal)
+        await quickPick.executeCommand(WellKnownCommands.FocusTerminal, { pressKeyOnce: true })
         const terminalSplitPane = page.locator('.terminal-split-pane')
         await expect(terminalSplitPane).toBeVisible()
         await page.waitForIdle()
         const terminal = page.locator('.terminal')
         await expect(terminal).toHaveCount(1)
         await expect(terminal).toBeVisible()
+        await terminal.locator('.xterm-screen').click()
         await expect(terminal).toHaveClass('focus')
         await page.waitForIdle()
         if (waitForReady) {
@@ -408,6 +419,44 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new Error(`terminal is not ready`)
       }
       await page.waitForIdle()
+    },
+    async rename(name: string) {
+      try {
+        const quickPick = QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError })
+        await quickPick.executeCommand('Terminal: Rename...', { stayVisible: 'dont-care' })
+        await quickPick.submitInput(name)
+        await expect(page.locator('.part.panel .single-terminal-tab')).toHaveText(new RegExp(name))
+      } catch (error) {
+        throw new VError(error, `Failed to rename terminal`)
+      }
+    },
+    async unsplit() {
+      try {
+        await QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError }).executeCommand('Terminal: Unsplit Terminal')
+        await expect(page.locator('.part.panel .terminal-group .terminal')).toHaveCount(2)
+        await expect(page.locator('.tabs-list .terminal-tabs-entry')).toHaveCount(2)
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to unsplit terminal`)
+      }
+    },
+    async createInEditorArea() {
+      try {
+        await QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError }).executeCommand(
+          'Terminal: Create New Terminal in Editor Area',
+        )
+        await expect(page.locator('.part.editor .terminal-editor .xterm-screen')).toBeVisible()
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to create terminal in editor area`)
+      }
+    },
+    async shouldHaveEditorTerminalCount(count: number) {
+      try {
+        await expect(page.locator('.part.editor .terminal-editor .xterm')).toHaveCount(count)
+      } catch (error) {
+        throw new VError(error, `Expected ${count} terminal editors`)
+      }
     },
   }
 }

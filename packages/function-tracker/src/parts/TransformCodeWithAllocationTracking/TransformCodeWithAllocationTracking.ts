@@ -44,7 +44,7 @@ export const transformCodeWithAllocationTracking = (
     })
 
     const allocationLocations = collectAllocationLocations(originalAst)
-    const plugin = createAllocationWrapperPlugin({ allocationLocations, scriptId, trackBytes: options.trackBytes })
+    const plugin = createAllocationWrapperPlugin({ allocationLocations, scriptId, trackBytes: options.trackBytes ?? false })
     traverse2(originalAst, plugin)
     allocationLocations.clear()
 

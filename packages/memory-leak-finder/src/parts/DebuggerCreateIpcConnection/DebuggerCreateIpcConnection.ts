@@ -1,11 +1,21 @@
+import WebSocket from 'ws'
 import type { Dynamic } from '../Types/Types.ts'
 import { createRpc } from '../DebuggerCreateRpcConnection/DebuggerCreateRpcConnection.ts'
 import * as Json from '../Json/Json.ts'
 import { VError } from '../VError/VError.ts'
 import * as WaitForWebsocketToBeOpen from '../WaitForWebSocketToBeOpen/WaitForWebSocketToBeOpen.ts'
-export const createConnection = async (wsUrl: string, { connectionTimeoutMs = 0, requestTimeoutMs = 0 } = {}): Promise<Dynamic> => {
+interface CreateConnectionOptions {
+  readonly connectionTimeoutMs?: number
+  readonly requestTimeoutMs?: number
+  readonly webSocketCompression: boolean
+}
+
+export const createConnection = async (
+  wsUrl: string,
+  { connectionTimeoutMs = 0, requestTimeoutMs = 0, webSocketCompression }: CreateConnectionOptions,
+): Promise<Dynamic> => {
   try {
-    const webSocket = new WebSocket(wsUrl)
+    const webSocket = new WebSocket(wsUrl, { perMessageDeflate: webSocketCompression })
     let connectionClosed = false
     let onclose: (() => void) | undefined
     const errorHandler = (error: Dynamic) => {
@@ -30,7 +40,9 @@ export const createConnection = async (wsUrl: string, { connectionTimeoutMs = 0,
           ])
         : opened)
     } catch (error) {
-      webSocket.close()
+      // terminate can emit an error while the socket is still connecting.
+      webSocket.once('error', () => {})
+      webSocket.terminate()
       webSocket.removeEventListener('error', errorHandler)
       webSocket.removeEventListener('close', closeHandler)
       throw error
@@ -57,7 +69,6 @@ export const createConnection = async (wsUrl: string, { connectionTimeoutMs = 0,
       set onmessage(listener: Dynamic) {
         const handleMessage = (event: Dynamic) => {
           const parsed = JSON.parse(event.data)
-          // @ts-ignore
           listener(parsed)
         }
         webSocket.onmessage = handleMessage

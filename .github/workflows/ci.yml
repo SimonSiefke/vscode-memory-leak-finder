@@ -5,15 +5,18 @@ on:
     branches:
       - main
 
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
-
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read
   pages: write
   id-token: write
+
+# At most one run on main executes at a time. A newer push replaces the run
+# that is still waiting instead of queueing behind it, so only the latest
+# commit gets measured once the current run finishes.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   ci:
@@ -21,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-26, windows-2022]
+        os: [ubuntu-24.04, macos-26, windows-2025]
     timeout-minutes: 1000
     steps:
       - uses: actions/checkout@v7
@@ -39,7 +42,6 @@ jobs:
             **/node_modules
             **/.vscode-test
             **/.vscode-insiders-versions
-            **/.vscode-user-data-dir
             **/.vscode-ffmpeg
             **/.vscode-resolve-source-map-cache
           key: ${{ runner.os }}-cacheNodeModules-${{ steps.nodeModulesCacheKey.outputs.value }}
@@ -60,7 +62,27 @@ jobs:
       - run: npm run type-check
       - run: npm run lint
       - run: npm run build
-      - run: npm test
+      - name: Run npm test
+        timeout-minutes: 15
+        run: npm test
+      - name: Prepare short Inbox runtime directory
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/inbox-runtime"
+          chmod 700 "$RUNNER_TEMP/inbox-runtime"
+          printf 'XDG_RUNTIME_DIR=%s/inbox-runtime\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+      - name: Run Inbox canvas subscription regression
+        timeout-minutes: 10
+        uses: coactions/setup-xvfb@v1
+        with:
+          run: node packages/cli/bin/test.js --cwd packages/agents-e2e --launch-agent-window --enable-extensions --use-proxy-mock --only agents-window-inbox-canvas-subscriptions.ts --vscode-version 1.145.0 --runs 1
+      - name: Run chat-window terminal lifecycle regression
+        if: matrix.os == 'ubuntu-24.04'
+        timeout-minutes: 10
+        uses: coactions/setup-xvfb@v1
+        with:
+          run: node packages/cli/bin/test.js --cwd packages/agents-e2e --launch-agent-window --enable-extensions --use-proxy-mock --only agents-window-chat-terminal-lifecycle.ts --vscode-version insiders:d9cccddf6b34357c58b5bbfb60ea03d4c4d1df65 --runs 2
       - name: Run headless test (with videos)
         if: matrix.os != 'macos-26'
         uses: coactions/setup-xvfb@v1
@@ -85,6 +107,17 @@ jobs:
         uses: coactions/setup-xvfb@v1
         with:
           run: node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after
+      - name: Collect repeated startup CPU profiles
+        if: matrix.os == 'ubuntu-24.04'
+        timeout-minutes: 15
+        run: xvfb-run --auto-servernum node packages/build/src/measureStartupProfiles.ts --executable .vscode-test/vscode-linux-x64-1.151.0/code --output .vscode-memory-leak-finder-results/startup-performance --samples 7
+      - name: Upload startup CPU profiles
+        if: always() && matrix.os == 'ubuntu-24.04'
+        uses: actions/upload-artifact@v7
+        with:
+          name: vscode-startup-performance-linux
+          path: .vscode-memory-leak-finder-results/startup-performance
+          include-hidden-files: true
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -96,6 +129,10 @@ jobs:
     runs-on: windows-2022
     needs: ci
     timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -112,7 +149,6 @@ jobs:
             **/node_modules
             **/.vscode-test
             **/.vscode-insiders-versions
-            **/.vscode-user-data-dir
             **/.vscode-ffmpeg
             **/.vscode-resolve-source-map-cache
           key: ${{ runner.os }}-cacheNodeModules-${{ steps.nodeModulesCacheKey.outputs.value }}
@@ -128,7 +164,7 @@ jobs:
             **/.vscode-sources
           key: ${{ runner.os }}-cacheSourceMaps-${{ steps.sourceMapsCacheKey.outputs.value }}
       - name: npm ci
-        run: npm ci --ignore-scripts && npm run postinstall
+        run: npm run install:ci
         if: steps.npm-cache.outputs.cache-hit != 'true'
       - run: npm run build
       - name: Locate PoolMon
@@ -148,8 +184,14 @@ jobs:
         timeout-minutes: 3
         run: |
           node --input-type=module -e "
-            import { start } from './packages/memory-leak-finder/src/parts/MeasurePoolmon/MeasurePoolmon.ts';
-            const snapshot = await start({ poolmonPath: process.env.POOLMON_PATH, pooltagPath: '' });
+            import { create, start, releaseResources } from './packages/memory-leak-finder/src/parts/MeasurePoolmon/MeasurePoolmon.ts';
+            const [state] = create();
+            let snapshot;
+            try {
+              snapshot = await start(state);
+            } finally {
+              await releaseResources(state);
+            }
             if (snapshot.rows.length === 0) throw new Error('PoolMon snapshot contains no pool tags');
             if (snapshot.processError) throw new Error(snapshot.processError);
             const self = snapshot.processes.find(row => row.pid === process.pid);
@@ -159,21 +201,22 @@ jobs:
             console.log('PoolMon snapshot verified:', snapshot.rows.length, 'pool tags');
           "
       - name: Run PoolMon measure
+        timeout-minutes: 350
         continue-on-error: true
-        run: node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after --measure poolmon --runs 37 --run-skipped-tests-anyway
+        run: node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after --measure poolmon --runs 37 --run-skipped-tests-anyway --shard=${{ matrix.shard }}/4
       - name: Generate PoolMon charts
         if: always()
         run: node packages/charts/src/main.ts
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: vscode-memory-leak-finder-results-windows-poolmon
+          name: vscode-memory-leak-finder-results-windows-poolmon-shard-${{ matrix.shard }}
           path: ./.vscode-memory-leak-finder-results
           include-hidden-files: true
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: vscode-memory-leak-finder-charts-windows-poolmon
+          name: vscode-memory-leak-finder-charts-windows-poolmon-shard-${{ matrix.shard }}
           path: ./.vscode-charts
           include-hidden-files: true
 
@@ -182,6 +225,9 @@ jobs:
     needs: ci
     strategy:
       fail-fast: false
+      # Leave runners free for PR checks: the account can run about 20 jobs at once,
+      # and jobs that wait in the queue for more than 24 hours are cancelled.
+      max-parallel: 12
       matrix:
         measure:
           - name: event-listeners
@@ -189,11 +235,27 @@ jobs:
           - name: event-listener-count
             args: --measure event-listener-count
           - name: object-url-count
-            args: --measure object-url-count --runs 37 --run-skipped-tests-anyway
+            args: --measure object-url-count --runs 37
           - name: dom-counters
             args: --measure dom-counters
           - name: detached-dom-node-count
             args: --measure detached-dom-node-count --timeout-between 10000
+          - name: pending-promise-count
+            args: --measure pending-promise-count
+          - name: accessibility-node-count
+            args: --measure accessibility-node-count
+          - name: active-interval-count
+            args: --measure active-interval-count
+          - name: active-timeout-count
+            args: --measure active-timeout-count
+          - name: adopted-style-sheet-count
+            args: --measure adopted-style-sheet-count
+          - name: tracked-timeouts
+            args: --measure tracked-timeouts --runs 37 --timeout-between 5000 --run-skipped-tests-anyway --restart-between
+          - name: empty-map-count
+            args: --measure empty-map-count
+          - name: empty-set-count
+            args: --measure empty-set-count
           - name: promise-count
             args: --measure promise-count
           - name: promises-with-stack-trace-shard-1
@@ -206,10 +268,18 @@ jobs:
             args: --measure named-array-count
           - name: named-array-count-extensions
             args: --measure named-array-count --inspect-extensions
+          - name: animation-count
+            args: --measure animation-count
           - name: array-count
             args: --measure array-count
           - name: array-element-count
             args: --measure array-element-count
+          - name: audio-context-count
+            args: --measure audio-context-count
+          - name: font-face-count
+            args: --measure font-face-count
+          - name: forced-layout-count
+            args: --measure forced-layout-count --runs 1 --restart-between
           - name: css-selector-stats
             args: --measure css-selector-stats --runs 1 --restart-between --run-skipped-tests-anyway
           - name: css-rule-count
@@ -220,6 +290,8 @@ jobs:
             args: --measure edit-context-count
           - name: function-count
             args: --measure function-count
+          - name: gc-statistics
+            args: --measure gc-statistics --runs 1 --restart-between
           - name: named-function-count3
             args: --measure named-function-count3 --runs 37 --restart-between --run-skipped-tests-anyway
           - name: named-function-count3-shared-process
@@ -230,8 +302,14 @@ jobs:
             args: --measure named-function-count3 --runs 37 --restart-between --run-skipped-tests-anyway --measure-node
           - name: named-function-count3-pty-host
             args: --measure named-function-count3 --runs 37 --restart-between --run-skipped-tests-anyway --inspect-ptyhost
+          - name: array-count-pty-host
+            args: --measure array-count --only terminal-create --runs 37 --restart-between --run-skipped-tests-anyway --inspect-ptyhost
+          - name: function-count-pty-host
+            args: --measure function-count --only terminal-execute --runs 37 --restart-between --run-skipped-tests-anyway --inspect-ptyhost
           - name: mutation-observer-count
             args: --measure mutation-observer-count
+          - name: require-cache-count
+            args: --measure require-cache-count --measure-node
           - name: resize-observer-count
             args: --measure resize-observer-count
           - name: intersection-observer-count
@@ -248,16 +326,24 @@ jobs:
             args: --measure map-size
           - name: set-size
             args: --measure set-size
+          - name: broadcast-channel-count
+            args: --measure broadcast-channel-count
           - name: canvas-count
             args: --measure canvas-count
           - name: canvas-rendering-context-2d-count
             args: --measure canvas-rendering-context-2d-count
+          - name: compositor-layer-count
+            args: --measure compositor-layer-count
           - name: gpu-canvas-context-count
             args: --measure gpu-canvas-context-count
           - name: image-bitmap-count
             args: --measure image-bitmap-count
+          - name: web-socket-count
+            args: --measure web-socket-count
           - name: webgl2-rendering-context-count
             args: --measure webgl2-rendering-context-count
+          - name: idle-callback-count
+            args: --measure idle-callback-count
           - name: iframe-count
             args: --measure iframe-count
           - name: ipc-messages-from-start
@@ -268,12 +354,24 @@ jobs:
             args: --measure message-port-count
           - name: symbol-count
             args: --measure symbol-count
+          - name: object-shape-count
+            args: --measure object-shape-count
           - name: object-count
             args: --measure object-count
+          - name: string-object-count
+            args: --measure string-object-count
+          - name: string-object-bytes
+            args: --measure string-object-bytes
           - name: disposable-count
             args: --measure disposable-count
           - name: worker-count
             args: --measure worker-count
+          - name: closure-count
+            args: --measure closure-count
+          - name: abort-controller-count
+            args: --measure abort-controller-count
+          - name: native-context-count
+            args: --measure native-context-count
           - name: detached-dom-nodes-with-stack-traces
             args: --measure detached-dom-nodes-with-stack-traces --runs 37 --restart-between --run-skipped-tests-anyway
           - name: file-descriptor-count
@@ -282,6 +380,50 @@ jobs:
             args: --measure file-descriptors --runs 37 --restart-between --run-skipped-tests-anyway
           - name: file-watcher-count
             args: --measure file-watcher-count --runs 37 --restart-between --run-skipped-tests-anyway
+          - name: heap-snapshot-bytes
+            args: --measure heapSnapshotBytes --only window-open-new --runs 5
+          - name: pending-promise-count-extensions
+            args: --measure pending-promise-count --inspect-extensions
+          - name: promise-count-extensions
+            args: --measure promise-count --inspect-extensions
+          - name: array-count-extensions
+            args: --measure array-count --inspect-extensions
+          - name: array-element-count-extensions
+            args: --measure array-element-count --inspect-extensions
+          - name: regex-count-extensions
+            args: --measure regex-count --inspect-extensions
+          - name: function-count-extensions
+            args: --measure function-count --inspect-extensions
+          - name: weak-map-count-extensions
+            args: --measure weak-map-count --inspect-extensions
+          - name: number-count-extensions
+            args: --measure number-count --inspect-extensions
+          - name: error-count-extensions
+            args: --measure error-count --inspect-extensions
+          - name: weak-set-count-extensions
+            args: --measure weak-set-count --inspect-extensions
+          - name: map-size-extensions
+            args: --measure map-size --inspect-extensions
+          - name: set-size-extensions
+            args: --measure set-size --inspect-extensions
+          - name: message-port-count-extensions
+            args: --measure message-port-count --inspect-extensions
+          - name: symbol-count-extensions
+            args: --measure symbol-count --inspect-extensions
+          - name: object-shape-count-extensions
+            args: --measure object-shape-count --inspect-extensions
+          - name: object-count-extensions
+            args: --measure object-count --inspect-extensions
+          - name: string-object-count-extensions
+            args: --measure string-object-count --inspect-extensions
+          - name: string-object-bytes-extensions
+            args: --measure string-object-bytes --inspect-extensions
+          - name: disposable-count-extensions
+            args: --measure disposable-count --inspect-extensions
+          - name: active-interval-count-extensions
+            args: --measure active-interval-count --inspect-extensions
+          - name: active-timeout-count-extensions
+            args: --measure active-timeout-count --inspect-extensions
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v7
@@ -299,7 +441,6 @@ jobs:
             **/node_modules
             **/.vscode-test
             **/.vscode-insiders-versions
-            **/.vscode-user-data-dir
             **/.vscode-ffmpeg
             **/.vscode-resolve-source-map-cache
           key: ${{ runner.os }}-cacheNodeModules-${{ steps.nodeModulesCacheKey.outputs.value }}
@@ -330,6 +471,14 @@ jobs:
           name: vscode-memory-leak-finder-results-linux-${{ matrix.measure.name }}
           path: ./.vscode-memory-leak-finder-results
           include-hidden-files: true
+      - name: Upload extracted source files
+        if: always() && matrix.measure.name == 'promises-with-stack-trace-shard-1'
+        uses: actions/upload-artifact@v7
+        with:
+          name: vscode-memory-leak-finder-sources-linux
+          path: ./.vscode-sources
+          include-hidden-files: true
+          if-no-files-found: error
 
   ci-linux-instruction-count:
     runs-on: ubuntu-24.04-arm
@@ -351,7 +500,6 @@ jobs:
             **/node_modules
             **/.vscode-test
             **/.vscode-insiders-versions
-            **/.vscode-user-data-dir
             **/.vscode-ffmpeg
             **/.vscode-resolve-source-map-cache
           key: ${{ runner.os }}-${{ runner.arch }}-instruction-count-${{ steps.nodeModulesCacheKey.outputs.value }}
@@ -365,13 +513,13 @@ jobs:
           sudo apt-get install -y linux-tools-common linux-tools-generic "linux-tools-$(uname -r)"
           sudo sysctl -w kernel.perf_event_paranoid=1
       - name: Verify hardware instruction counters
-        run: node packages/memory-leak-finder/src/verifyCpuPerformanceCounters.ts
+        run: node packages/linux-specific-measures/src/verifyCpuPerformanceCounters.ts
       - name: Measure instruction counts
         timeout-minutes: 350
         continue-on-error: true
         uses: coactions/setup-xvfb@v1
         with:
-          run: node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after --measure cpu-performance-counters --runs 1 --restart-between --run-skipped-tests-anyway
+          run: node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after --measure cpu-performance-counters --runs 1 --restart-between
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -382,7 +530,7 @@ jobs:
   ci-linux-charts:
     runs-on: ubuntu-24.04
     needs: [ci-linux-measures, ci-linux-instruction-count]
-    if: always()
+    if: ${{ always() && needs.ci-linux-measures.result == 'success' && needs.ci-linux-instruction-count.result == 'success' }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
@@ -400,10 +548,24 @@ jobs:
             **/node_modules
             **/.vscode-test
             **/.vscode-insiders-versions
-            **/.vscode-user-data-dir
             **/.vscode-ffmpeg
             **/.vscode-resolve-source-map-cache
           key: ${{ runner.os }}-cacheNodeModules-${{ steps.nodeModulesCacheKey.outputs.value }}
+      - name: Compute source maps cache key
+        id: sourceMapsCacheKey
+        run: echo "value=$(node packages/build/src/computeSourceMapsCacheKey.ts)" >> $GITHUB_OUTPUT
+        shell: bash
+      - uses: actions/cache/restore@v6
+        with:
+          path: |
+            **/.vscode-source-maps
+            **/.vscode-sources
+          key: ${{ runner.os }}-cacheSourceMaps-${{ steps.sourceMapsCacheKey.outputs.value }}
+      - name: Download extracted source files
+        uses: actions/download-artifact@v8
+        with:
+          name: vscode-memory-leak-finder-sources-linux
+          path: ./.vscode-sources
       - name: npm ci
         run: npm run install:ci
         if: steps.npm-cache.outputs.cache-hit != 'true'
@@ -415,12 +577,24 @@ jobs:
         with:
           name: vscode-memory-leak-finder-results-linux-css-selector-stats
           path: ./vscode-memory-leak-finder-results-linux-css-selector-stats
+      - name: Download extension-host measure results
+        uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          pattern: vscode-memory-leak-finder-results-linux-*-extensions
+          path: ./vscode-memory-leak-finder-results-linux-extensions
+          merge-multiple: true
       - name: Download all measure results
         uses: actions/download-artifact@v8
         continue-on-error: true
         with:
           name: vscode-memory-leak-finder-results-linux-event-listeners
           path: ./vscode-memory-leak-finder-results-linux-event-listeners
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-heap-snapshot-bytes
+          path: ./vscode-memory-leak-finder-results-linux-heap-snapshot-bytes
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
@@ -479,6 +653,11 @@ jobs:
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
+          name: vscode-memory-leak-finder-results-linux-animation-count
+          path: ./vscode-memory-leak-finder-results-linux-animation-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
           name: vscode-memory-leak-finder-results-linux-array-count
           path: ./vscode-memory-leak-finder-results-linux-array-count
       - uses: actions/download-artifact@v8
@@ -486,6 +665,11 @@ jobs:
         with:
           name: vscode-memory-leak-finder-results-linux-array-element-count
           path: ./vscode-memory-leak-finder-results-linux-array-element-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-audio-context-count
+          path: ./vscode-memory-leak-finder-results-linux-audio-context-count
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
@@ -501,6 +685,11 @@ jobs:
         with:
           name: vscode-memory-leak-finder-results-linux-edit-context-count
           path: ./vscode-memory-leak-finder-results-linux-edit-context-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-font-face-count
+          path: ./vscode-memory-leak-finder-results-linux-font-face-count
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
@@ -534,8 +723,23 @@ jobs:
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
+          name: vscode-memory-leak-finder-results-linux-array-count-pty-host
+          path: ./vscode-memory-leak-finder-results-linux-array-count-pty-host
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-function-count-pty-host
+          path: ./vscode-memory-leak-finder-results-linux-function-count-pty-host
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
           name: vscode-memory-leak-finder-results-linux-mutation-observer-count
           path: ./vscode-memory-leak-finder-results-linux-mutation-observer-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-require-cache-count
+          path: ./vscode-memory-leak-finder-results-linux-require-cache-count
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
@@ -579,6 +783,11 @@ jobs:
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
+          name: vscode-memory-leak-finder-results-linux-broadcast-channel-count
+          path: ./vscode-memory-leak-finder-results-linux-broadcast-channel-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
           name: vscode-memory-leak-finder-results-linux-canvas-count
           path: ./vscode-memory-leak-finder-results-linux-canvas-count
       - uses: actions/download-artifact@v8
@@ -586,6 +795,11 @@ jobs:
         with:
           name: vscode-memory-leak-finder-results-linux-canvas-rendering-context-2d-count
           path: ./vscode-memory-leak-finder-results-linux-canvas-rendering-context-2d-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-compositor-layer-count
+          path: ./vscode-memory-leak-finder-results-linux-compositor-layer-count
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
@@ -599,8 +813,18 @@ jobs:
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
+          name: vscode-memory-leak-finder-results-linux-web-socket-count
+          path: ./vscode-memory-leak-finder-results-linux-web-socket-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
           name: vscode-memory-leak-finder-results-linux-webgl2-rendering-context-count
           path: ./vscode-memory-leak-finder-results-linux-webgl2-rendering-context-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-idle-callback-count
+          path: ./vscode-memory-leak-finder-results-linux-idle-callback-count
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
@@ -634,6 +858,16 @@ jobs:
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
+          name: vscode-memory-leak-finder-results-linux-string-object-count
+          path: ./vscode-memory-leak-finder-results-linux-string-object-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-string-object-bytes
+          path: ./vscode-memory-leak-finder-results-linux-string-object-bytes
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
           name: vscode-memory-leak-finder-results-linux-disposable-count
           path: ./vscode-memory-leak-finder-results-linux-disposable-count
       - uses: actions/download-artifact@v8
@@ -641,6 +875,21 @@ jobs:
         with:
           name: vscode-memory-leak-finder-results-linux-worker-count
           path: ./vscode-memory-leak-finder-results-linux-worker-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-closure-count
+          path: ./vscode-memory-leak-finder-results-linux-closure-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-abort-controller-count
+          path: ./vscode-memory-leak-finder-results-linux-abort-controller-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-native-context-count
+          path: ./vscode-memory-leak-finder-results-linux-native-context-count
       - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
@@ -661,8 +910,53 @@ jobs:
         with:
           name: vscode-memory-leak-finder-results-linux-file-watcher-count
           path: ./vscode-memory-leak-finder-results-linux-file-watcher-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-empty-map-count
+          path: ./vscode-memory-leak-finder-results-linux-empty-map-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-empty-set-count
+          path: ./vscode-memory-leak-finder-results-linux-empty-set-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-accessibility-node-count
+          path: ./vscode-memory-leak-finder-results-linux-accessibility-node-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-active-interval-count
+          path: ./vscode-memory-leak-finder-results-linux-active-interval-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-active-timeout-count
+          path: ./vscode-memory-leak-finder-results-linux-active-timeout-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-adopted-style-sheet-count
+          path: ./vscode-memory-leak-finder-results-linux-adopted-style-sheet-count
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-tracked-timeouts
+          path: ./vscode-memory-leak-finder-results-linux-tracked-timeouts
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-pending-promise-count
+          path: ./vscode-memory-leak-finder-results-linux-pending-promise-count
       - name: Merge all measure results
         run: node packages/build/src/mergeArtifacts.ts
+      - name: Download startup CPU profiles
+        uses: actions/download-artifact@v8
+        with:
+          name: vscode-startup-performance-linux
+          path: .vscode-memory-leak-finder-results/startup-performance
       - name: Upload merged artifact
         uses: actions/upload-artifact@v7
         if: always()
@@ -670,6 +964,11 @@ jobs:
           name: vscode-memory-leak-finder-results-linux
           path: ./.vscode-memory-leak-finder-results
           include-hidden-files: true
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-require-cache-count
       - name: Delete individual artifacts
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true
@@ -699,12 +998,32 @@ jobs:
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true
         with:
+          name: vscode-memory-leak-finder-results-linux-web-socket-count
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
           name: vscode-memory-leak-finder-results-linux-webgl2-rendering-context-count
       - name: Delete individual artifacts
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true
         with:
           name: vscode-memory-leak-finder-results-linux-worker-count
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-closure-count
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-abort-controller-count
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-native-context-count
       - name: Delete individual artifacts
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true
@@ -779,12 +1098,22 @@ jobs:
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true
         with:
+          name: vscode-memory-leak-finder-results-linux-animation-count
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
           name: vscode-memory-leak-finder-results-linux-array-count
       - name: Delete individual artifacts
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true
         with:
           name: vscode-memory-leak-finder-results-linux-array-element-count
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-audio-context-count
       - name: Delete individual artifacts
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true
@@ -800,6 +1129,11 @@ jobs:
         continue-on-error: true
         with:
           name: vscode-memory-leak-finder-results-linux-edit-context-count
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-font-face-count
       - name: Delete individual artifacts
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true
@@ -834,6 +1168,16 @@ jobs:
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true
         with:
+          name: vscode-memory-leak-finder-results-linux-array-count-pty-host
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-function-count-pty-host
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
           name: vscode-memory-leak-finder-results-linux-mutation-observer-count
       - name: Delete individual artifacts
         uses: geekyeggo/delete-artifact@v6
@@ -859,6 +1203,11 @@ jobs:
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true
         with:
+          name: vscode-memory-leak-finder-results-linux-broadcast-channel-count
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
           name: vscode-memory-leak-finder-results-linux-canvas-count
       - name: Delete individual artifacts
         uses: geekyeggo/delete-artifact@v6
@@ -869,12 +1218,22 @@ jobs:
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true
         with:
+          name: vscode-memory-leak-finder-results-linux-compositor-layer-count
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
           name: vscode-memory-leak-finder-results-linux-gpu-canvas-context-count
       - name: Delete individual artifacts
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true
         with:
           name: vscode-memory-leak-finder-results-linux-image-bitmap-count
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-idle-callback-count
       - name: Delete individual artifacts
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true
@@ -904,16 +1263,200 @@ jobs:
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true
         with:
+          name: vscode-memory-leak-finder-results-linux-string-object-count
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-string-object-bytes
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
           name: vscode-memory-leak-finder-results-linux-disposable-count
+      - name: Delete extension-host artifact (pending-promise-count-extensions)
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-pending-promise-count-extensions
+      - name: Delete extension-host artifact (promise-count-extensions)
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-promise-count-extensions
+      - name: Delete extension-host artifact (array-count-extensions)
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-array-count-extensions
+      - name: Delete extension-host artifact (array-element-count-extensions)
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-array-element-count-extensions
+      - name: Delete extension-host artifact (regex-count-extensions)
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-regex-count-extensions
+      - name: Delete extension-host artifact (function-count-extensions)
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-function-count-extensions
+      - name: Delete extension-host artifact (weak-map-count-extensions)
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-weak-map-count-extensions
+      - name: Delete extension-host artifact (number-count-extensions)
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-number-count-extensions
+      - name: Delete extension-host artifact (error-count-extensions)
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-error-count-extensions
+      - name: Delete extension-host artifact (weak-set-count-extensions)
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-weak-set-count-extensions
+      - name: Delete extension-host artifact (map-size-extensions)
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-map-size-extensions
+      - name: Delete extension-host artifact (set-size-extensions)
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-set-size-extensions
+      - name: Delete extension-host artifact (message-port-count-extensions)
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-message-port-count-extensions
+      - name: Delete extension-host artifact (symbol-count-extensions)
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-symbol-count-extensions
+      - name: Delete extension-host artifact (object-shape-count-extensions)
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-object-shape-count-extensions
+      - name: Delete extension-host artifact (object-count-extensions)
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-object-count-extensions
+      - name: Delete extension-host artifact (string-object-count-extensions)
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-string-object-count-extensions
+      - name: Delete extension-host artifact (string-object-bytes-extensions)
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-string-object-bytes-extensions
+      - name: Delete extension-host artifact (disposable-count-extensions)
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-disposable-count-extensions
+      - name: Delete extension-host artifact (active-interval-count-extensions)
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-active-interval-count-extensions
+      - name: Delete extension-host artifact (active-timeout-count-extensions)
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-active-timeout-count-extensions
       - name: Delete individual instruction count artifact
         uses: geekyeggo/delete-artifact@v6
         continue-on-error: true
         with:
           name: vscode-memory-leak-finder-results-linux-instruction-count-arm64
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-empty-map-count
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-empty-set-count
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-accessibility-node-count
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-active-interval-count
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-active-timeout-count
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-adopted-style-sheet-count
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-tracked-timeouts
+      - name: Delete individual artifacts
+        uses: geekyeggo/delete-artifact@v6
+        continue-on-error: true
+        with:
+          name: vscode-memory-leak-finder-results-linux-pending-promise-count
       - name: Generate charts
         run: node packages/charts/src/main.ts
+      - name: Verify extension-host overview charts
+        run: |
+          test -s .vscode-charts/extension-host/index.html
+          grep -q 'src="./array-count.svg"' .vscode-charts/extension-host/index.html
+          grep -q 'src="./function-count.svg"' .vscode-charts/extension-host/index.html
+          grep -q 'src="./active-interval-count.svg"' .vscode-charts/extension-host/index.html
+          grep -q 'src="./active-timeout-count.svg"' .vscode-charts/extension-host/index.html
+          grep -q './extension-host/index.html' .vscode-charts/index.html
+      - name: Verify PTY-host overview charts
+        run: |
+          test -s .vscode-charts/pty-host/index.html
+          grep -q 'src="./array-count.svg"' .vscode-charts/pty-host/index.html
+          grep -q 'src="./function-count.svg"' .vscode-charts/pty-host/index.html
+          # Named-function charts are only generated when a PTY-host scenario grew a named function.
+          if compgen -G '.vscode-charts/pty-host/named-function-count-3/*.svg' > /dev/null; then
+            grep -q 'href="./named-function-count-3/index.html"' .vscode-charts/pty-host/index.html
+          fi
+          grep -q './pty-host/index.html' .vscode-charts/index.html
+      - name: Verify startup performance report
+        run: |
+          test -s .vscode-charts/startup-performance/index.html
+          test -s .vscode-charts/startup-performance/manifest.json
+          for process in renderer main shared-process extension-host; do
+            test -s ".vscode-charts/startup-performance/$process.svg"
+          done
       - name: Verify CSS selector report
         run: test -s .vscode-charts/css-selector-stats/index.html
+      - name: Build documentation site
+        run: npm run docs:build --workspace packages/docs
+      - name: Build blog
+        run: npm run blog:build --workspace packages/blog
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
@@ -921,12 +1464,30 @@ jobs:
 
   deploy:
     if: ${{ always() && needs.ci.result == 'success' && needs.ci-linux-charts.result == 'success' }}
+    concurrency:
+      group: github-pages-deploy
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-24.04
     needs: [ci, ci-linux-charts]
     steps:
+      - name: Check whether this run is for the latest main commit
+        id: latest-main
+        run: |
+          latest_sha=$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}.git" refs/heads/main | cut -f1)
+          if [ -z "$latest_sha" ]; then
+            echo "Could not determine the latest main commit" >&2
+            exit 1
+          fi
+          if [ "$GITHUB_SHA" = "$latest_sha" ]; then
+            echo "is-latest=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "is-latest=false" >> "$GITHUB_OUTPUT"
+          fi
+        shell: bash
       - name: Deploy to GitHub Pages
+        if: steps.latest-main.outputs.is-latest == 'true'
         id: deployment
         uses: actions/deploy-pages@v5

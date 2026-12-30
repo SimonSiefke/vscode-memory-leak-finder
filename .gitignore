@@ -1,4 +1,5 @@
 .vscode-webview-load-time-results
+.vscode-duplicate-code/
 .large-*/
 .vscode-webview-memory-results
 .vscode-codex-webview-load-time-results
@@ -11,6 +12,8 @@
 .vscode-user-data-dir.zip
 .vscode-sse-data
 .vscode-project-cache
+packages/docs/site/.vitepress/cache/
+packages/blog/site/.vitepress/cache/
 .vscode-workbench-tracked
 .vscode-workbench-tracked-allocations
 .vscode-workbench-tracked-modules
@@ -33,6 +36,7 @@ benchmark-results
 .vscode-script-maps
 .vscode-node-modules
 .vscode-node-modules-cache
+.vscode-npm-e2e-packages
 .vscode-repos
 .vscode-heapsnapshots
 .cursor-test-workspace

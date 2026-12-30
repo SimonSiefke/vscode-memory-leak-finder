@@ -329,7 +329,15 @@ export const launchVsCode = async ({
       binaryPath = await PrepareTrackedVscode.prepareTrackedVscode(binaryPath, trackingMode, preparedVscodePath)
     }
 
-    const agentMock = launchAgentWindow && useProxyMock ? await AgentWindowMock.start(userDataDir) : undefined
+    const agentMock =
+      launchAgentWindow && useProxyMock
+        ? await AgentWindowMock.start(
+            userDataDir,
+            proxyTestFolderName === 'agents-window-inbox-canvas-subscriptions' || proxyTestFolderName === 'agents-window-canvas-editor',
+            proxyTestFolderName === 'agents-window-chat-terminal-lifecycle',
+            proxyTestFolderName === 'agents-window-inbox-mode-triage',
+          )
+        : undefined
     if (agentMock) addDisposable(agentMock.dispose)
 
     // Start proxy server if enabled
