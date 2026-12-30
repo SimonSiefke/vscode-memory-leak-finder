@@ -42,14 +42,12 @@ export const run = async ({ RunAndDebug }: TestContext): Promise<void> => {
     line: 4,
   })
 
-  // @ts-ignore
   await RunAndDebug.stepInto({
     expectedCallStackSize: 2,
     expectedFile: 'test.py',
     expectedPauseLine: 3,
     hasCallStack: false,
   })
-  // @ts-ignore
   await RunAndDebug.stepOutOf({
     expectedCallStackSize: 2,
     expectedFile: 'main.py',
