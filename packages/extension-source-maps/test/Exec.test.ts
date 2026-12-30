@@ -8,7 +8,7 @@ beforeEach(() => {
 test('exec - successfully executes command', async () => {
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string) => {
+    invoke: async (method: string) => {
       if (method === 'exec.exec') {
         return {
           exitCode: 0,
@@ -39,7 +39,7 @@ test('exec - successfully executes command', async () => {
 test('exec - handles command with non-zero exit code', async () => {
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string) => {
+    invoke: async (method: string) => {
       if (method === 'exec.exec') {
         return {
           exitCode: 1,
@@ -70,7 +70,8 @@ test('exec - passes cwd option', async () => {
   let capturedOptions: any = null
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, command: string, args: string[], options: any) => {
+    invoke: async (method: string, ...params: readonly unknown[]) => {
+      const [, , options] = params as [string, string[], any]
       if (method === 'exec.exec') {
         capturedOptions = options
         return {
@@ -101,7 +102,8 @@ test('exec - passes env option', async () => {
   let capturedOptions: any = null
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, command: string, args: string[], options: any) => {
+    invoke: async (method: string, ...params: readonly unknown[]) => {
+      const [, , options] = params as [string, string[], any]
       if (method === 'exec.exec') {
         capturedOptions = options
         return {
@@ -155,7 +157,7 @@ test('exec - throws VError when RPC fails', async () => {
 test('exec - handles empty args array', async () => {
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string) => {
+    invoke: async (method: string) => {
       if (method === 'exec.exec') {
         return {
           exitCode: 0,
@@ -185,7 +187,8 @@ test('exec - handles multiple args', async () => {
   let capturedArgs: string[] = []
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string, command: string, args: string[]) => {
+    invoke: async (method: string, ...params: readonly unknown[]) => {
+      const [, args] = params as [string, string[]]
       if (method === 'exec.exec') {
         capturedArgs = args
         return {

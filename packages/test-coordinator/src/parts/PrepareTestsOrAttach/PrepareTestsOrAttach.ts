@@ -22,6 +22,7 @@ export interface PrepareTestsAndAttachOptions {
   readonly downloadUserDataZipFileUrl: string
   readonly enableExtensions: boolean
   readonly enableProxy: boolean
+  readonly launchAgentWindow?: boolean | undefined
   readonly headlessMode: boolean
   readonly ide: string
   readonly ideVersion: string
@@ -38,6 +39,7 @@ export interface PrepareTestsAndAttachOptions {
   readonly measureId: string
   readonly measureNode: boolean
   readonly openDevtools: boolean
+  readonly webSocketCompression: boolean
   readonly pageObjectPath: string
   readonly platform: string
   readonly preparedVscodePath?: string
@@ -67,6 +69,7 @@ export const prepareTestsAndAttach = async (options: PrepareTestsAndAttachOption
     downloadUserDataZipFileUrl,
     enableExtensions,
     enableProxy,
+    launchAgentWindow,
     headlessMode,
     ide,
     ideVersion,
@@ -83,6 +86,7 @@ export const prepareTestsAndAttach = async (options: PrepareTestsAndAttachOption
     measureId,
     measureNode,
     openDevtools,
+    webSocketCompression,
     pageObjectPath,
     platform,
     preparedVscodePath = '',
@@ -111,6 +115,7 @@ export const prepareTestsAndAttach = async (options: PrepareTestsAndAttachOption
       downloadUserDataZipFileUrl,
       enableExtensions,
       enableProxy,
+      launchAgentWindow,
       headlessMode,
       ide,
       ideVersion,
@@ -124,6 +129,7 @@ export const prepareTestsAndAttach = async (options: PrepareTestsAndAttachOption
       inspectSharedProcessPort,
       measureId,
       openDevtools,
+      webSocketCompression,
       pageObjectPath,
       platform,
       preparedVscodePath,
@@ -181,6 +187,7 @@ export const prepareTestsAndAttach = async (options: PrepareTestsAndAttachOption
     inspectSharedProcessPort,
     inspectExtensionsPort,
     trackFunctions,
+    webSocketCompression,
   )
   return {
     devtoolsWebSocketUrl,

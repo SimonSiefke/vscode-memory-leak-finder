@@ -6,7 +6,7 @@ export const launchFileSystemWorker = async (): Promise<void> => {
   const rpc = await NodeWorkerRpcParent.create({
     commandMap: {},
     path: FileSystemWorkerPath.fileSystemWorkerPath,
-    // @ts-ignore
+    // @ts-expect-error
     ref: false,
   })
   FileSystemWorker.set(rpc)
