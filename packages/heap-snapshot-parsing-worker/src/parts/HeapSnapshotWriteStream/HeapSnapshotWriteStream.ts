@@ -9,8 +9,14 @@ import { parseHeapSnapshotArray } from '../ParseHeapSnapshotArray/ParseHeapSnaps
 import { parseHeapSnapshotArrayHeader } from '../ParseHeapSnapshotArrayHeader/ParseHeapSnapshotArrayHeader.ts'
 import { EMPTY_DATA, parseHeapSnapshotMetaData } from '../ParseHeapSnapshotMetaData/ParseHeapSnapshotMetaData.ts'
 import { parseTraceTreeWithParents } from '../ParseTraceTree/ParseTraceTree.ts'
+import { type OnStringsChunk, type StringsEncoder, createStringsEncoder } from '../StringsEncoder/StringsEncoder.ts'
 import * as TokenType from '../TokenType/TokenType.ts'
-import { parseStringArray } from '../WriteStringArrayData/WriteStringArrayData.ts'
+
+interface HeapSnapshotWriteStreamOptions {
+  readonly onStringsChunk?: OnStringsChunk
+  readonly parseStrings?: boolean
+  readonly validate?: boolean
+}
 
 class HeapSnapshotWriteStream extends Writable {
   arrayIndex: number
@@ -25,12 +31,16 @@ class HeapSnapshotWriteStream extends Writable {
   options: any
   state: number
   strings: string[]
+  stringsEncoder: StringsEncoder
   traceFunctionInfos: Uint32Array<ArrayBufferLike>
   traceTree: Uint32Array<ArrayBufferLike>
   traceTreeParents: Uint32Array<ArrayBufferLike>
+  traceTreeChunks: Uint8Array[]
+  traceTreeDepth: number
+  traceTreeSize: number
   validate: any
 
-  constructor(options: { parseStrings?: boolean; validate?: boolean } = {}) {
+  constructor(options: HeapSnapshotWriteStreamOptions = {}) {
     super()
     this.arrayIndex = 0
     this.currentNumber = 0
@@ -44,10 +54,20 @@ class HeapSnapshotWriteStream extends Writable {
     this.options = options
     this.state = HeapSnapshotParsingState.SearchingSnapshotMetaData
     this.strings = []
+    this.stringsEncoder = createStringsEncoder(options.onStringsChunk ?? this.addStrings)
     this.traceFunctionInfos = new Uint32Array(0)
     this.traceTree = new Uint32Array(0)
     this.traceTreeParents = new Uint32Array(0)
+    this.traceTreeChunks = []
+    this.traceTreeDepth = 1
+    this.traceTreeSize = 0
     this.validate = options.validate ?? true
+  }
+
+  addStrings: OnStringsChunk = (chunk) => {
+    for (const string of JSON.parse(decodeArray(chunk))) {
+      this.strings.push(string)
+    }
   }
 
   /**
@@ -172,34 +192,41 @@ class HeapSnapshotWriteStream extends Writable {
   }
 
   writeParsingTraceTree(chunk: Uint8Array): void {
-    this.data = concatArray(this.data, chunk)
-    const content = `[${decodeArray(this.data)}`
-    let depth = 0
     let endIndex = -1
-    for (let i = 0; i < content.length; i++) {
-      if (content[i] === '[') {
-        depth++
-      } else if (content[i] === ']') {
-        depth--
-        if (depth === 0) {
+    for (let i = 0; i < chunk.length; i++) {
+      if (chunk[i] === 91) {
+        this.traceTreeDepth++
+      } else if (chunk[i] === 93) {
+        this.traceTreeDepth--
+        if (this.traceTreeDepth === 0) {
           endIndex = i + 1
           break
         }
       }
     }
+    const fragment = endIndex === -1 ? chunk : chunk.subarray(0, endIndex)
+    this.traceTreeChunks.push(new Uint8Array(fragment))
+    this.traceTreeSize += fragment.length
     if (endIndex === -1) {
       return
     }
-    const parsed = JSON.parse(content.slice(0, endIndex))
+    const data = new Uint8Array(this.traceTreeSize + 1)
+    data[0] = 91 // The opening bracket was consumed by the section header.
+    let offset = 1
+    for (const part of this.traceTreeChunks) {
+      data.set(part, offset)
+      offset += part.length
+    }
+    this.traceTreeChunks = []
+    this.traceTreeSize = 0
+    this.traceTreeDepth = 1
+    const parsed = JSON.parse(decodeArray(data))
     const fields = this.metaData.data.meta.trace_node_fields || []
     const result = parseTraceTreeWithParents(parsed, fields)
     this.traceTree = result.tree
     this.traceTreeParents = result.parents
-    const consumedDataLength = endIndex - 1
-    const rest = this.data.slice(consumedDataLength)
-    this.data = new Uint8Array(0)
     this.state = HeapSnapshotParsingState.ParsingLocationsMetaData
-    this.handleChunk(rest)
+    this.handleChunk(chunk.subarray(endIndex))
   }
 
   writeParsingLocationsMetaData(chunk: Uint8Array): void {
@@ -254,24 +281,9 @@ class HeapSnapshotWriteStream extends Writable {
   }
 
   writeParsingStrings(chunk: Uint8Array): void {
-    this.data = concatArray(this.data, chunk)
-    // Parse the chunk directly - no concatenation needed due to stateful parsing
-    const { dataIndex, done } = parseStringArray(this.data, this.strings)
-
-    // If parsing failed, we need more data
-    if (dataIndex === -1) {
-      return
-    }
-
-    this.data = this.data.slice(dataIndex)
-    // Only store leftover data when we're done with this section
-    if (done) {
-      this.resetParsingState()
+    if (this.stringsEncoder.write(chunk)) {
       this.state = HeapSnapshotParsingState.Done
-      const rest = chunk.slice(dataIndex)
-      this.handleChunk(rest)
     }
-    // When not done, we don't need to store leftover data - the parsing state handles it
   }
 
   handleChunk(chunk: Uint8Array): void {
@@ -369,10 +381,11 @@ class HeapSnapshotWriteStream extends Writable {
  * Creates a new HeapSnapshotWriteStream instance
  * @param {Object} options - Options for the write stream
  * @param {boolean} [options.parseStrings=false] - Whether to parse and return strings
+ * @param {Function} [options.onStringsChunk] - Receives the strings as encoded JSON arrays instead of adding them to the result
  * @returns {HeapSnapshotWriteStream} A new HeapSnapshotWriteStream instance
  */
 export const createHeapSnapshotWriteStream = (
-  options: { parseStrings?: boolean; validate?: boolean } = { parseStrings: false },
+  options: HeapSnapshotWriteStreamOptions = { parseStrings: false },
 ): HeapSnapshotWriteStream => {
   return new HeapSnapshotWriteStream(options)
 }

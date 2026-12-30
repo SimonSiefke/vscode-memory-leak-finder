@@ -7,7 +7,6 @@ export const setup = async ({ ActivityBar, Editor, Explorer, Panel, SideBar, Tas
   await SideBar.hide()
   await Terminal.killAll()
   await Panel.hide()
-  // @ts-ignore
   await SideBar.hideSecondary()
   await Workspace.setFiles([
     {
@@ -31,14 +30,11 @@ export const setup = async ({ ActivityBar, Editor, Explorer, Panel, SideBar, Tas
   await Explorer.shouldHaveItem('.vscode')
   await SideBar.hide()
   await Task.runError({ scanType: '', taskName: 'error-task' })
-  // @ts-ignore
   await Task.clearTerminal()
 }
 
 export const run = async ({ Task }: TestContext): Promise<void> => {
   // TODO maybe kill all terminals here
-  // @ts-ignore
   await Task.reRunLast({ hasError: true })
-  // @ts-ignore
   await Task.clearTerminal()
 }
