@@ -2,7 +2,8 @@ import type { CreateParams } from '../CreateParams/CreateParams.ts'
 
 export const create = ({ expect, page, VError }: CreateParams) => {
   const getContextMenu = () => {
-    return page.locator('.monaco-dropdown.active .shadow-root-host:enter-shadow() .context-view.monaco-menu-container .actions-container')
+    // Dropdown menus are no longer rendered inside a shadow root.
+    return page.locator('.context-view.monaco-menu-container .actions-container')
   }
 
   return {
