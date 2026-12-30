@@ -16,7 +16,7 @@ test('getLatestNodeVersionForMajor - returns latest version for major version 22
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string) => {
+    invoke: async (method: string) => {
       if (method === 'Network.getJson') {
         return mockVersions
       }
@@ -49,7 +49,7 @@ test('getLatestNodeVersionForMajor - returns latest version for major version 20
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string) => {
+    invoke: async (method: string) => {
       if (method === 'Network.getJson') {
         return mockVersions
       }
@@ -82,7 +82,7 @@ test('getLatestNodeVersionForMajor - returns latest version when multiple versio
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string) => {
+    invoke: async (method: string) => {
       if (method === 'Network.getJson') {
         return mockVersions
       }
@@ -109,7 +109,7 @@ test('getLatestNodeVersionForMajor - throws error when no versions found for maj
 
   const mockRpc = MockRpc.create({
     commandMap: {},
-    invoke: (method: string) => {
+    invoke: async (method: string) => {
       if (method === 'Network.getJson') {
         return mockVersions
       }
