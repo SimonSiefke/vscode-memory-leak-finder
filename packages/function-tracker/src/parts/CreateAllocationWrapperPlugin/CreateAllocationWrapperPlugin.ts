@@ -4,6 +4,7 @@ import * as t from '@babel/types'
 export interface CreateAllocationWrapperPluginOptions {
   readonly trackBytes?: boolean
   readonly allocationLocations?: Map<any, { line: number; column: number }>
+  readonly includeGeneratedLocation?: ((line: number, column: number) => boolean) | undefined
   readonly scriptId?: number | string
 }
 
@@ -64,13 +65,16 @@ const getFactoryCallType = (path: NodePath<t.CallExpression>): string | undefine
 }
 
 export const createAllocationWrapperPlugin = (options: CreateAllocationWrapperPluginOptions): Visitor => {
-  const { allocationLocations = new Map(), scriptId = 123, trackBytes = false } = options
+  const { allocationLocations = new Map(), includeGeneratedLocation, scriptId = 123, trackBytes = false } = options
   const trackerName = trackBytes ? 'trackAllocationBytes' : 'trackAllocation'
   const scriptIdNode = typeof scriptId === 'number' ? t.numericLiteral(scriptId) : t.stringLiteral(scriptId)
 
   const wrapAllocation = (path: NodePath<t.Expression>, type: string) => {
     const node = path.node
     const location = getLocation(node, allocationLocations)
+    if (includeGeneratedLocation && !includeGeneratedLocation(location.line, location.column)) {
+      return
+    }
     const wrapped = t.callExpression(t.identifier(trackerName), [
       node,
       scriptIdNode,

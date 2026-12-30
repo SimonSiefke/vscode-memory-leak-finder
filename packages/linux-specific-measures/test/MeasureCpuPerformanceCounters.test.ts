@@ -10,11 +10,14 @@ test('cpu performance counters measure compares as informational only', () => {
     },
     {
       command: ['perf', 'stat'],
+      contextSwitches: 4,
       cycles: 20,
       instructions: 10,
+      pageFaults: 7,
       perfPid: 456,
       pid: 123,
       rawOutput: '10,,instructions:u,100.00,,\n20,,cycles:u,100.00,,',
+      taskClockMs: 12.5,
     },
   )
 
@@ -34,6 +37,27 @@ test('cpu performance counters measure compares as informational only', () => {
       name: 'cycles',
       unit: 'count',
       value: 20,
+    },
+    {
+      available: true,
+      event: 'task-clock',
+      name: 'taskClockMs',
+      unit: 'ms',
+      value: 12.5,
+    },
+    {
+      available: true,
+      event: 'context-switches',
+      name: 'contextSwitches',
+      unit: 'count',
+      value: 4,
+    },
+    {
+      available: true,
+      event: 'page-faults',
+      name: 'pageFaults',
+      unit: 'count',
+      value: 7,
     },
   ])
 })

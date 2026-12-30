@@ -6,6 +6,7 @@ import {
   getV8SpecificMeasureSummary,
   type V8SpecificMeasuresWorker,
 } from '../LaunchV8SpecificMeasuresWorker/LaunchV8SpecificMeasuresWorker.ts'
+import { getPerformanceSamples } from '../GetPerformanceSamples/GetPerformanceSamples.ts'
 import * as MeasureId from '../MeasureId/MeasureId.ts'
 import * as TargetId from '../TargetId/TargetId.ts'
 import { DevtoolsProtocolProfiler } from '../DevtoolsProtocol/DevtoolsProtocol.ts'
@@ -49,8 +50,10 @@ export const releaseResources = async (session: Session, state: CpuProfileState)
   }
 }
 
-export const compare = (before: Dynamic, after: Dynamic) => {
-  return compareInV8SpecificMeasuresWorker('CpuProfile.compare', before, after)
+export const compare = async (before: Dynamic, after: Dynamic, context?: Dynamic) => {
+  const result = await compareInV8SpecificMeasuresWorker('CpuProfile.compare', before, after)
+  // The summary from the worker is looked up by the identity of the result
+  return Object.assign(result, { performanceSamples: getPerformanceSamples(context) })
 }
 
 export const isLeak = () => {

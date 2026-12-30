@@ -4,7 +4,7 @@ import type { FormattedPath } from '../FormatPath/FormatPath.ts'
 import type { Workers } from '../Workers/Workers.ts'
 import * as JsonFile from '../JsonFile/JsonFile.ts'
 import * as MemoryLeakFinder from '../MemoryLeakFinder/MemoryLeakFinder.ts'
-import { type RunContext, runTest } from '../RunContext/RunContext.ts'
+import { type RunContext, getCompareContext, runTest } from '../RunContext/RunContext.ts'
 import { runMemoryCityComparisons } from '../RunMemoryCityComparisons/RunMemoryCityComparisons.ts'
 import * as Timeout from '../Timeout/Timeout.ts'
 
@@ -23,7 +23,7 @@ export const measureMemoryCity = async (
   const extensionHostResultPath = `${resultPath}.extension-host.tmp`
   try {
     await Promise.all([MemoryLeakFinder.start(rendererRpc, connectionId), MemoryLeakFinder.start(extensionHostRpc, connectionId)])
-    await runTest(context, workers, test, runs, () =>
+    const testRunsResult = await runTest(context, workers, test, runs, () =>
       Promise.all([
         MemoryLeakFinder.runCompletion(rendererRpc, connectionId),
         MemoryLeakFinder.runCompletion(extensionHostRpc, connectionId),
@@ -33,11 +33,12 @@ export const measureMemoryCity = async (
       await Timeout.setTimeout(timeoutBetween)
     }
     await Promise.all([MemoryLeakFinder.stop(rendererRpc, connectionId), MemoryLeakFinder.stop(extensionHostRpc, connectionId)])
+    const compareContext = getCompareContext(runs, testRunsResult)
     // Analyze sequentially so two full dominator graphs never compete for
     // memory. Capture remains simultaneous around the shared scenario.
     await runMemoryCityComparisons(
-      () => MemoryLeakFinder.compare(rendererRpc, connectionId, { runs }, rendererResultPath),
-      () => MemoryLeakFinder.compare(extensionHostRpc, connectionId, { runs }, extensionHostResultPath),
+      () => MemoryLeakFinder.compare(rendererRpc, connectionId, compareContext, rendererResultPath),
+      () => MemoryLeakFinder.compare(extensionHostRpc, connectionId, compareContext, extensionHostResultPath),
     )
     const [rendererResult, extensionHostResult] = await Promise.all([
       JsonFile.readJson(rendererResultPath),

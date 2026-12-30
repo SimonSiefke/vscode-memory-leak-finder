@@ -14,5 +14,5 @@ const getModule = (runMode: number) => {
 export const runTestWithCallback = async (pageObject: any, file: string, forceRun: boolean, runMode: any, platform: string) => {
   const fn = getModule(runMode)
   const result = await fn(pageObject, file, forceRun, platform)
-  return result.retiredResources
+  return result.stageResult
 }

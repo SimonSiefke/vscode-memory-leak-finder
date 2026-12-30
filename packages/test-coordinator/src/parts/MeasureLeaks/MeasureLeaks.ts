@@ -4,7 +4,7 @@ import { isMemoryCityMeasure } from '../IsMemoryCityMeasure/IsMemoryCityMeasure.
 import { measureMemoryCity } from '../MeasureMemoryCity/MeasureMemoryCity.ts'
 import * as MemoryLeakFinder from '../MemoryLeakFinder/MemoryLeakFinder.ts'
 import * as MemoryLeakWorker from '../MemoryLeakWorker/MemoryLeakWorker.ts'
-import { type RunContext, runTest } from '../RunContext/RunContext.ts'
+import { type RunContext, type TestRunsResult, getCompareContext, runTest } from '../RunContext/RunContext.ts'
 import * as Timeout from '../Timeout/Timeout.ts'
 import { type Workers, disposeWorker } from '../Workers/Workers.ts'
 
@@ -22,12 +22,12 @@ const getProcessType = ({ options }: RunContext): string => {
   )
 }
 
-const getComparisonContext = (context: RunContext, retiredResources: unknown) => {
+const getComparisonContext = (context: RunContext, testRunsResult: TestRunsResult | undefined) => {
   const { measure, runs } = context.options
   if (measure === 'retired-resource-owners' || measure === 'retiredResourceOwners') {
-    return { processType: getProcessType(context), retiredResources, runs }
+    return { processType: getProcessType(context), retiredResources: testRunsResult?.retiredResources, runs }
   }
-  return { runs }
+  return getCompareContext(runs, testRunsResult)
 }
 
 const getMemoryWorkerOptions = (context: RunContext, workers: Workers, excludedTargetIds: readonly string[]) => {
@@ -52,14 +52,14 @@ const captureAndCompare = async (context: RunContext, workers: Workers, test: Fo
   const { inspectIntegratedBrowser, inspectProcess, measureAfter, runs, timeoutBetween } = options
   const { memoryRpc } = workers
   let needsRelease = true
-  let retiredResources
+  let testRunsResult: TestRunsResult | undefined
   try {
     const prepared = await MemoryLeakFinder.prepare(memoryRpc, connectionId)
     if (measureAfter && (!(inspectIntegratedBrowser || inspectProcess) || prepared)) {
       await runTest(context, workers, test, WarmupRuns)
     }
     await MemoryLeakFinder.start(memoryRpc, connectionId)
-    retiredResources = await runTest(context, workers, test, runs, () => MemoryLeakFinder.runCompletion(memoryRpc, connectionId))
+    testRunsResult = await runTest(context, workers, test, runs, () => MemoryLeakFinder.runCompletion(memoryRpc, connectionId))
     if (timeoutBetween) {
       await Timeout.setTimeout(timeoutBetween)
     }
@@ -71,7 +71,7 @@ const captureAndCompare = async (context: RunContext, workers: Workers, test: Fo
       await MemoryLeakFinder.releaseResources(memoryRpc, connectionId)
     }
   }
-  return MemoryLeakFinder.compare(memoryRpc, connectionId, getComparisonContext(context, retiredResources), resultPath)
+  return MemoryLeakFinder.compare(memoryRpc, connectionId, getComparisonContext(context, testRunsResult), resultPath)
 }
 
 /** Runs a test that was already set up while measuring it, and returns whether it leaks. */

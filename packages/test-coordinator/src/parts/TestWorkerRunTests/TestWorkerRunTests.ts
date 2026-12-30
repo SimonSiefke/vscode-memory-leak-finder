@@ -16,14 +16,17 @@ export const testWorkerRunTests = async (
   Assert.boolean(forceRun)
   Assert.string(platform)
   const retiredResources: { id: string; run: number }[] = []
+  const testRunResults: any[] = []
   for (let i = 0; i < runs; i++) {
-    const resources = await TestWorkerRunTest.testWorkerRunTest(rpc, connectionId, absolutePath, forceRun, runMode, platform)
-    if (Array.isArray(resources)) {
-      for (const id of resources) retiredResources.push({ id, run: i + 1 })
+    const result = await TestWorkerRunTest.testWorkerRunTest(rpc, connectionId, absolutePath, forceRun, runMode, platform)
+    if (Array.isArray(result)) {
+      for (const id of result) retiredResources.push({ id, run: i + 1 })
+    } else if (result?.performanceScenario) {
+      testRunResults.push(result)
     }
     if (runCompletion) {
       await runCompletion()
     }
   }
-  return retiredResources
+  return { retiredResources, testRunResults }
 }

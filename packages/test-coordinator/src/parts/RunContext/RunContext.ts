@@ -22,6 +22,13 @@ export interface RunContext {
   readonly options: RunTestsWithCallbackOptions & { readonly inspectProcess: string }
 }
 
+export type TestRunsResult = Awaited<ReturnType<typeof TestWorkerRunTests.testWorkerRunTests>>
+
+/** Only runs of performance scenarios have results that the measures need. */
+export const getCompareContext = (runs: number, testRunsResult: TestRunsResult | undefined) => {
+  return testRunsResult?.testRunResults.length ? { runs, testRunResults: testRunsResult.testRunResults } : { runs }
+}
+
 export const isForceRun = ({ options }: RunContext, { dirent }: FormattedPath): boolean => {
   return options.runSkippedTestsAnyway || dirent === `${options.filterValue}.js`
 }

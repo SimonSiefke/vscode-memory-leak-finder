@@ -281,7 +281,7 @@ test.each([
   [{ inspectExtensions: true }, 'extension-host'],
   [{}, 'renderer'],
 ])('retired resource owners receive the process type for %j', async (overrides, processType) => {
-  run.mockResolvedValue([{ id: 'a', run: 1 }])
+  run.mockResolvedValue({ retiredResources: [{ id: 'a', run: 1 }], testRunResults: [] })
   await runTestsWithCallback({ ...options, ...overrides, measure: 'retired-resource-owners' })
   expect(compare.mock.calls[0][2]).toEqual({ processType, retiredResources: [{ id: 'a', run: 1 }], runs: 1 })
 })

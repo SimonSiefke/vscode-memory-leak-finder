@@ -4,7 +4,7 @@ import * as GetResultPath from '../GetResultPath/GetResultPath.ts'
 import * as JsonFile from '../JsonFile/JsonFile.ts'
 import * as MemoryLeakFinder from '../MemoryLeakFinder/MemoryLeakFinder.ts'
 import { reportTestFailure } from '../ReportTestFailure/ReportTestFailure.ts'
-import { type RunContext, runTest, setupTest } from '../RunContext/RunContext.ts'
+import { type RunContext, getCompareContext, runTest, setupTest } from '../RunContext/RunContext.ts'
 import * as StartupMeasure from '../StartupMeasure/StartupMeasure.ts'
 import * as TestWorkerEventType from '../TestWorkerEventType/TestWorkerEventType.ts'
 import * as TestWorkerTeardownTest from '../TestWorkerTeardownTest/TestWorkerTearDownTest.ts'
@@ -23,13 +23,18 @@ const measureSample = async (
   const { runs, startupRuns, timeoutBetween } = options
   const { memoryRpc } = workers
   await MemoryLeakFinder.start(memoryRpc, connectionId)
-  await runTest(context, workers, test, runs, () => MemoryLeakFinder.runCompletion(memoryRpc, connectionId))
+  const testRunsResult = await runTest(context, workers, test, runs, () => MemoryLeakFinder.runCompletion(memoryRpc, connectionId))
   if (timeoutBetween) {
     await Timeout.setTimeout(timeoutBetween)
   }
   await MemoryLeakFinder.stop(memoryRpc, connectionId)
   const resultPath = GetResultPath.getResultPath(test.dirent, options).replace(/\.json$/, `.startup-${startupRun}.json`)
-  await MemoryLeakFinder.compare(memoryRpc, connectionId, { runs, startupRun, startupRuns }, resultPath)
+  await MemoryLeakFinder.compare(
+    memoryRpc,
+    connectionId,
+    { ...getCompareContext(runs, testRunsResult), startupRun, startupRuns },
+    resultPath,
+  )
   const result = await JsonFile.readJson(resultPath)
   return result[resultId] ?? result
 }
