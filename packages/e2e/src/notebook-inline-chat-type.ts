@@ -53,7 +53,6 @@ export const setup = async ({ Editor, Electron, Extensions, SideBar, Workspace }
 
 export const run = async ({ NotebookInlineChat }: TestContext): Promise<void> => {
   await NotebookInlineChat.show()
-  // @ts-ignore
   await NotebookInlineChat.type('Hello World')
   await NotebookInlineChat.hide()
 }
