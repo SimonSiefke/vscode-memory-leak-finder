@@ -9,7 +9,7 @@ import * as StdoutWorker from '../src/parts/StdoutWorker/StdoutWorker.ts'
 
 const mockRpc = MockRpc.create({
   commandMap: {},
-  invoke: (method: string) => {
+  invoke: async (method: string) => {
     if (method === 'Stdout.getClear') {
       return '\u{1B}[2J\u{1B}[3J\u{1B}[H'
     }

@@ -4,15 +4,13 @@ import * as FileWatcherEventType from '../FileWatcherEventType/FileWatcherEventT
 
 /**
  * @param {string} folder
- * @param {(message: unknown) => void} callback
+ * @param {(message: import('../JsonRpcEvent/JsonRpcEvent.js').JsonRpcEvent) => void} callback
  */
 export const watchFolder = async (folder, callback) => {
   Assert.string(folder)
   Assert.fn(callback)
   const watcher = chokidar.watch(folder, {})
-  /**
-   * @param {string} path
-   */
+  /** @param {string} path */
   const handleChange = (path) => {
     callback({
       jsonrpc: '2.0',

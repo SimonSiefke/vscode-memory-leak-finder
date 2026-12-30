@@ -1,6 +1,7 @@
 import { parentPort } from 'node:worker_threads'
 import { IpcError } from '../IpcError/IpcError.js'
 
+/** @returns {import('node:worker_threads').MessagePort} */
 export const create = () => {
   if (!parentPort) {
     throw new IpcError('parentPort is required')
@@ -11,19 +12,13 @@ export const create = () => {
 
 /**
  * @param {import('node:worker_threads').MessagePort} parentPort
+ * @returns {import('../IpcChild/IpcChild.js').Ipc}
  */
 export const wrap = (parentPort) => {
   return {
-    /**
-     * @param {unknown} message
-     */
     send(message) {
       parentPort.postMessage(message)
     },
-    /**
-     * @param {string} event
-     * @param {(message: unknown) => void} listener
-     */
     on(event, listener) {
       switch (event) {
         case 'message':

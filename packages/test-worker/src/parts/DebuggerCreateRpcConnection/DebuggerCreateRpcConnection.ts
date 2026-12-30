@@ -5,12 +5,7 @@ import * as ObjectType from '../ObjectType/ObjectType.ts'
  * @param {any} ipc
  * @returns
  */
-type Ipc = {
-  onmessage: ((message: unknown) => void) | null
-  send(message: unknown): void
-}
-
-export const createRpc = (ipc: Ipc, canUseIdleCallback: boolean) => {
+export const createRpc = (ipc: any, canUseIdleCallback: any) => {
   const callbacks = Object.create(null)
   const handleMessage = (message: any) => {
     if ('id' in message) {
@@ -21,15 +16,10 @@ export const createRpc = (ipc: Ipc, canUseIdleCallback: boolean) => {
       }
       delete callbacks[message.id]
     } else {
-      const listener = listeners[message.method]
-      if (listener) {
-        listener(message)
-      }
-      const onceListener = onceListeners[message.method]
-      if (onceListener) {
-        onceListener(message)
-        delete onceListener[message.method]
-      }
+      const currentOnceListeners = onceListeners[message.method]
+      delete onceListeners[message.method]
+      for (const listener of [...(listeners[message.method] || [])]) listener(message)
+      for (const listener of currentOnceListeners || []) listener(message)
     }
   }
   ipc.onmessage = handleMessage
@@ -40,7 +30,7 @@ export const createRpc = (ipc: Ipc, canUseIdleCallback: boolean) => {
   return {
     callbacks,
     canUseIdleCallback,
-    invoke(method: string, params: any) {
+    invoke(method: any, params: any) {
       const { promise, reject, resolve } = Promise.withResolvers()
       const id = _id++
       callbacks[id] = { reject, resolve }
@@ -51,7 +41,7 @@ export const createRpc = (ipc: Ipc, canUseIdleCallback: boolean) => {
       })
       return promise
     },
-    invokeWithSession(sessionId: string, method: string, params: any) {
+    invokeWithSession(sessionId: any, method: any, params: any) {
       const { promise, reject, resolve } = Promise.withResolvers()
       const id = _id++
       callbacks[id] = { reject, resolve }
@@ -63,7 +53,7 @@ export const createRpc = (ipc: Ipc, canUseIdleCallback: boolean) => {
       })
       return promise
     },
-    invokeWithTarget(targetId: string, sessionId: string, method: string, params?: unknown) {
+    invokeWithTarget(targetId: any, sessionId: any, method: any, params: any) {
       const { promise, reject, resolve } = Promise.withResolvers()
       const id = _id++
       callbacks[id] = { reject, resolve }
@@ -79,14 +69,17 @@ export const createRpc = (ipc: Ipc, canUseIdleCallback: boolean) => {
     listeners,
     objectType: ObjectType.Rpc,
     off(event: any, listener: any) {
-      delete listener[event]
+      const handlers = listeners[event]
+      if (!handlers) return
+      handlers.delete(listener)
+      if (!handlers.size) delete listeners[event]
     },
     on(event: any, listener: any) {
-      listeners[event] = listener
+      ;(listeners[event] ||= new Set()).add(listener)
     },
     once(event: any) {
       const { promise, resolve } = Promise.withResolvers()
-      onceListeners[event] = resolve
+      ;(onceListeners[event] ||= new Set()).add(resolve)
       return promise
     },
     onceListeners,

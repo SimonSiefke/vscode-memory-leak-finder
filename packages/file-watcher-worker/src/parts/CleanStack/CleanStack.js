@@ -1,9 +1,7 @@
 import { relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-/**
- * @param {string} line
- */
+/** @param {string} line */
 const isTestWorkerLine = (line) => {
   if (line.includes('test-worker/src')) {
     return true
@@ -11,9 +9,7 @@ const isTestWorkerLine = (line) => {
   return false
 }
 
-/**
- * @param {string} line
- */
+/** @param {string} line */
 const isInternal = (line) => {
   if (line.includes('node:')) {
     return true
@@ -30,9 +26,7 @@ const isInternal = (line) => {
 const RE_STACK_PATH_1 = /(^\s*at .*?\(?)([^()]+)(:[0-9]+:[0-9]+\)?.*$)/
 const RE_STACK_PATH_2 = /(^\s*at .*?)([^()]+)(:\d+$)/
 
-/**
- * @param {string} file
- */
+/** @param {string} file */
 const getFilePath = (file) => {
   if (file.startsWith('file://')) {
     return fileURLToPath(file)
@@ -66,7 +60,7 @@ const formatLine = (line, root) => {
 }
 
 /**
- * @param {string[]} lines
+ * @param {readonly string[]} lines
  * @param {string} root
  */
 const formatLines = (lines, root) => {
@@ -78,7 +72,7 @@ const formatLines = (lines, root) => {
 }
 
 /**
- * @param {string[]} lines
+ * @param {readonly string[]} lines
  * @param {string} stack
  */
 const getRelevantLines = (lines, stack) => {
@@ -105,8 +99,8 @@ const getRelevantLines = (lines, stack) => {
 }
 
 /**
- * @param {string} stack
- * @param {{ root?: string }} options
+ * @param {string | undefined} stack
+ * @param {{ readonly root?: string }} [options]
  */
 export const cleanStack = (stack, { root = '' } = {}) => {
   if (!stack) {

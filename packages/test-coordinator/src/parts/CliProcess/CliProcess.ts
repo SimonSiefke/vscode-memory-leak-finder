@@ -12,9 +12,9 @@ export const set = (rpc: Rpc): void => {
   state.rpc = rpc
 }
 
-export const invoke = async (method: string, ...params: unknown[]): Promise<unknown> => {
+export const invoke = async (method: string, ...params: readonly unknown[]): Promise<void> => {
   if (!state.rpc) {
     throw new Error(`cli process rpc is not available`)
   }
-  return await state.rpc.invoke(method, ...params)
+  await state.rpc.invoke(method, ...params)
 }

@@ -2,7 +2,7 @@ import * as ExpectLocatorSingleElementCondition from '../ExpectLocatorSingleElem
 
 export const toHaveAttribute = (locator: any, key: string, value: any, options = {}) => {
   if (value instanceof RegExp) {
-    // @ts-ignore
+    // @ts-expect-error
     options.isRegex = true
     value = value.toString()
   }

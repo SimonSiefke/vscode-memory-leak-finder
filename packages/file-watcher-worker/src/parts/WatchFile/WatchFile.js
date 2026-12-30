@@ -1,6 +1,4 @@
-/**
- * @param {string} file
- */
+/** @param {string} file */
 export const watchFile = (file) => {
   // TODO
 }

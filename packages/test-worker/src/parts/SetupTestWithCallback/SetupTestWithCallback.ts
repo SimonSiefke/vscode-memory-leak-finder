@@ -1,18 +1,16 @@
 import * as Assert from '../Assert/Assert.ts'
 import * as ImportTest from '../ImportTest/ImportTest.ts'
 import * as TestStage from '../TestStage/TestStage.ts'
+import { testExclusionReason } from '../TestEligibility/TestEligibility.ts'
 
-const hasChatTestFileName = (file: string): boolean => {
-  return (
-    file.includes('/chat-') ||
-    file.includes('\\chat-') ||
-    file.includes('/terminal-inline-chat-') ||
-    file.includes('\\terminal-inline-chat-')
-  )
-}
-
-// @ts-ignore
-export const setupTestWithCallback = async (pageObject, file, forceRun, isGithubActions, allowCopilotAuthInCi, runNetworkTestsAnyway) => {
+export const setupTestWithCallback = async (
+  pageObject: any,
+  file: any,
+  forceRun: any,
+  isGithubActions: any,
+  allowCopilotAuthInCi: any,
+  runNetworkTestsAnyway: any,
+) => {
   Assert.object(pageObject)
   Assert.string(file)
   Assert.boolean(forceRun)
@@ -21,15 +19,7 @@ export const setupTestWithCallback = async (pageObject, file, forceRun, isGithub
   // Assert.boolean(allowCopilotAuthInCi)
   const module = await ImportTest.importTest(file)
   const wasOriginallySkipped = Boolean(module.skip)
-  const isCi = isGithubActions
-  const requiresCopilotAuth = Boolean(module.requiresCopilotAuth) || hasChatTestFileName(file)
-  if (requiresCopilotAuth && isCi && !allowCopilotAuthInCi) {
-    return { error: null, skipped: true, wasOriginallySkipped }
-  }
-  if (module.requiresNetwork && isCi && !runNetworkTestsAnyway) {
-    return { error: null, skipped: true, wasOriginallySkipped }
-  }
-  if (module.skip && !forceRun) {
+  if (testExclusionReason(module, file, { isGithubActions, forceRun, allowCopilotAuthInCi, runNetworkTestsAnyway })) {
     return { error: null, skipped: true, wasOriginallySkipped }
   }
   try {

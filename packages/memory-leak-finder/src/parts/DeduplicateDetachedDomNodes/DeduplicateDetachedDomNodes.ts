@@ -23,7 +23,6 @@ export const deduplicatedDetachedDomNodes = (detachedDomNodes: readonly Record<s
   const deduplicated: DetachedDomNode[] = []
   for (const [key, value] of Object.entries(detachedDomNodeMap)) {
     const count = countMap[key]
-    // @ts-ignore
     const { objectId, subtype, type, ...rest } = /** @type {unknown} */ value
     deduplicated.push({
       ...rest,

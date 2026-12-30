@@ -33,10 +33,10 @@ interface RecordedRequestFile {
   }
   response?: {
     statusCode: number
-    statusMessage?: string | undefined
+    statusMessage?: string
     headers: Record<string, string | string[]>
     body: any
-    wasCompressed?: boolean | undefined
+    wasCompressed?: boolean
   }
 }
 
@@ -47,13 +47,13 @@ interface RecordedRequest {
   response?:
     | {
         statusCode: number
-        statusMessage?: string | undefined
+        statusMessage?: string
         headers: Record<string, string | string[]>
         body: any
-        wasCompressed?: boolean | undefined
+        wasCompressed?: boolean
       }
     | undefined
-  responseType?: string | undefined
+  responseType?: string
   timestamp: number
   url: string
 }

@@ -3,7 +3,6 @@ import type { TestContext } from '../types.ts'
 export const skip = 1
 
 export const setup = async ({ Extensions }: TestContext) => {
-  // @ts-ignore
   await Extensions.add({ expectedName: 'helloworld-sample', path: `packages/e2e/fixtures/sample.show-notification` })
 }
 

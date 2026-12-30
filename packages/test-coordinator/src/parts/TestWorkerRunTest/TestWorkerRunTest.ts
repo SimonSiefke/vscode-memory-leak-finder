@@ -1,14 +1,15 @@
+import type { Rpc } from '@lvce-editor/rpc'
 import * as Assert from '../Assert/Assert.ts'
 import * as TestWorkerCommandType from '../TestWorkerCommandType/TestWorkerCommandType.ts'
 
 export const testWorkerRunTest = (
-  rpc: { invoke: (method: string, ...args: readonly unknown[]) => Promise<unknown> },
+  rpc: Rpc,
   connectionId: number,
   absolutePath: string,
   forceRun: boolean,
-  runMode: unknown,
+  runMode: number,
   platform: string,
-): Promise<unknown> => {
+) => {
   Assert.object(rpc)
   Assert.string(absolutePath)
   Assert.boolean(forceRun)

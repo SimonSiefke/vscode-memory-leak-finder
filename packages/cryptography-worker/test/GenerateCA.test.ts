@@ -88,7 +88,7 @@ test('generateCA - certificate is properly signed', () => {
   const ca = generateCA()
   const cert = forge.pki.certificateFromPem(ca.cert)
   const privateKey = forge.pki.privateKeyFromPem(ca.key)
-  const { publicKey } = cert
+  const publicKey = cert.publicKey as forge.pki.rsa.PublicKey
 
   expect((publicKey as any).n).toBeDefined()
   expect((publicKey as any).e).toBeDefined()
@@ -113,7 +113,7 @@ test('generateCA - private key matches certificate', () => {
   const ca = generateCA()
   const cert = forge.pki.certificateFromPem(ca.cert)
   const privateKey = forge.pki.privateKeyFromPem(ca.key)
-  const { publicKey } = cert
+  const publicKey = cert.publicKey as forge.pki.rsa.PublicKey
 
   expect((publicKey as any).n.equals((privateKey as any).n)).toBe(true)
   expect((publicKey as any).e.equals((privateKey as any).e)).toBe(true)

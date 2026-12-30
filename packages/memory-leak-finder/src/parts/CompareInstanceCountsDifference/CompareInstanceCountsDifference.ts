@@ -1,16 +1,25 @@
-import * as CreateCountMap from '../CreateCountMap/CreateCountMap.ts'
+import type { Dynamic } from '../Types/Types.ts'
 import * as PrettifyInstanceCounts from '../PrettifyInstanceCounts/PrettifyInstanceCounts.ts'
 
-export const compareInstanceCountsDifference = async (before: unknown, after: unknown) => {
-  const beforeMap = CreateCountMap.createCountMap(before as readonly ({ name: string } & { count: number })[], 'name')
-  const leaked: { count: number; name: string; [key: string]: unknown }[] = []
-  for (const element of after as readonly { count: number; name: string; [key: string]: unknown }[]) {
-    const beforeCount = beforeMap[element.name] || 0
-    const afterCount = element.count
+const getCountsByName = (instances: readonly { readonly name: string; readonly count: number }[]): Map<string, number> => {
+  const counts = new Map<string, number>()
+  for (const instance of instances) {
+    counts.set(instance.name, (counts.get(instance.name) ?? 0) + instance.count)
+  }
+  return counts
+}
+
+export const compareInstanceCountsDifference = async (before: Dynamic, after: Dynamic) => {
+  const beforeMap = getCountsByName(before)
+  const afterMap = getCountsByName(after)
+  const leaked: Dynamic[] = []
+  for (const [name, afterCount] of afterMap) {
+    const beforeCount = beforeMap.get(name) ?? 0
     const delta = afterCount - beforeCount
     if (delta > 0) {
       leaked.push({
-        ...element,
+        name,
+        count: afterCount,
         delta,
       })
     }

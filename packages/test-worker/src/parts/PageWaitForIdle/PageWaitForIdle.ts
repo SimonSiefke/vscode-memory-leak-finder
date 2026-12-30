@@ -11,7 +11,7 @@ const NativeIdleTimeout = 1000
 const TransportTimeout = 5000
 let hasWarnedAboutIdleTimeout = false
 
-const getExpression = (canUseIdleCallback: boolean) => {
+const getExpression = (canUseIdleCallback: any) => {
   Assert.boolean(canUseIdleCallback)
   if (canUseIdleCallback) {
     return `await new Promise(resolve => {
@@ -24,7 +24,7 @@ const getExpression = (canUseIdleCallback: boolean) => {
 })`
 }
 
-const waitRpcIdle = (pageObject: any, canUseIdleCallback: boolean) => {
+const waitRpcIdle = (pageObject: any, canUseIdleCallback: any) => {
   const expression = getExpression(canUseIdleCallback)
   return pageObject.utilityContext.evaluate({
     awaitPromise: true,
@@ -35,12 +35,12 @@ const waitRpcIdle = (pageObject: any, canUseIdleCallback: boolean) => {
   })
 }
 
-const waitWithTransportWatchdog = async (promise: any) => {
+const waitWithTransportWatchdog = async (promise: any, transportTimeout = TransportTimeout) => {
   let timeout
   const timeoutPromise = new Promise((_, reject) => {
     timeout = globalThis.setTimeout(() => {
-      reject(new Error(`renderer/CDP idle call timed out after ${TransportTimeout}ms`))
-    }, TransportTimeout)
+      reject(new Error(`renderer/CDP idle call timed out after ${transportTimeout}ms`))
+    }, transportTimeout)
   })
   try {
     return await Promise.race([promise, timeoutPromise])
@@ -53,12 +53,12 @@ export const resetIdleTimeoutWarning = (): void => {
   hasWarnedAboutIdleTimeout = false
 }
 
-export const waitForIdle = async (rpc: any, canUseIdleCallback: boolean, _idleTimeout: any): Promise<IdleResult> => {
+export const waitForIdle = async (rpc: any, canUseIdleCallback: any, _idleTimeout: any): Promise<IdleResult> => {
   try {
     const connectionId = 1
     const pageObject = PageObjectState.getPageObjectContext(connectionId)
 
-    const didTimeout = await waitWithTransportWatchdog(waitRpcIdle(pageObject, canUseIdleCallback))
+    const didTimeout = await waitWithTransportWatchdog(waitRpcIdle(pageObject, canUseIdleCallback), pageObject.idleTransportTimeout)
     if (didTimeout && !hasWarnedAboutIdleTimeout) {
       hasWarnedAboutIdleTimeout = true
       console.warn(`requestIdleCallback used its ${NativeIdleTimeout}ms timeout; continuing with a degraded scheduler yield`)
@@ -67,8 +67,7 @@ export const waitForIdle = async (rpc: any, canUseIdleCallback: boolean, _idleTi
       didTimeout: Boolean(didTimeout),
     }
   } catch (error) {
-    // @ts-ignore
-    if (error && error.message === 'uniqueContextId not found') {
+    if (error && typeof error === 'object' && 'message' in error && error.message === 'uniqueContextId not found') {
       throw new ExpectError(`Please wait for window to be loaded before evaluating, e.g. await expect(window).toBeLoaded()`)
     }
     throw new VError(error, `Failed to check that page is idle`)

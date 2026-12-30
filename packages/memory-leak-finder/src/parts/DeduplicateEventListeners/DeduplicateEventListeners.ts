@@ -1,21 +1,19 @@
+import type { Dynamic } from '../Types/Types.ts'
 import * as GetEventListenerKey from '../GetEventListenerKey/GetEventListenerKey.ts'
-
-export const deduplicateEventListeners = <T extends { [key: string]: unknown }>(
-  eventListeners: readonly T[],
-): readonly (T & { count: number })[] => {
-  const countMap: { [key: string]: number } = Object.create(null)
-  const eventListenerMap: { [key: string]: T } = Object.create(null)
+export const deduplicateEventListeners = (eventListeners: Dynamic) => {
+  const countMap = Object.create(null)
+  const eventListenerMap = Object.create(null)
   for (const eventListener of eventListeners) {
     const key = GetEventListenerKey.getEventListenerKey(eventListener)
     eventListenerMap[key] = eventListener
     countMap[key] ||= 0
     countMap[key]++
   }
-  const deduplicated: (T & { count: number })[] = []
+  const deduplicated: Dynamic[] = []
   for (const [key, value] of Object.entries(eventListenerMap)) {
     const count = countMap[key]
     deduplicated.push({
-      ...value,
+      ...(value as Dynamic),
       count,
     })
   }

@@ -68,7 +68,6 @@ export const press = (options: KeyboardEventInit, element: Element | null = docu
   const allOptions = getAllOptions(options)
   for (const option of allOptions) {
     const event = DispatchEvent.keyDown(element, option)
-    // @ts-ignore
     if (event?.defaultPrevented) {
       return
     }

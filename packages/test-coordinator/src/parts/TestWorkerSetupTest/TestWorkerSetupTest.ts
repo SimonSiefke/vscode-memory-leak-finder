@@ -1,12 +1,13 @@
+import type { Rpc } from '@lvce-editor/rpc'
 import * as Assert from '../Assert/Assert.ts'
 import * as TestWorkerCommandType from '../TestWorkerCommandType/TestWorkerCommandType.ts'
 
 export const testWorkerSetupTest = (
-  rpc: any,
+  rpc: Rpc,
   connectionId: number,
   absolutePath: string,
   forceRun: boolean,
-  timeouts: any,
+  timeouts: unknown,
   isGithubActions: boolean,
   allowCopilotAuthInCi: boolean,
   runNetworkTestsAnyway: boolean,

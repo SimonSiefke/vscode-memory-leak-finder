@@ -1,34 +1,37 @@
 import { IpcError } from '../IpcError/IpcError.js'
 
+/**
+ * @typedef {NodeJS.Process & { send: NonNullable<NodeJS.Process['send']> }} ForkedProcess
+ */
+
+/**
+ * @param {NodeJS.Process} process
+ * @returns {process is ForkedProcess}
+ */
+const hasSend = (process) => {
+  return Boolean(process.send)
+}
+
+/** @returns {ForkedProcess} */
 export const create = () => {
-  if (!process.send) {
+  if (!hasSend(process)) {
     throw new IpcError('process.send is not available')
   }
   return process
 }
 
 /**
- * @param {NodeJS.Process} process
+ * @param {ForkedProcess} process
+ * @returns {import('../IpcChild/IpcChild.js').Ipc}
  */
 export const wrap = (process) => {
   return {
-    /**
-     * @param {unknown} message
-     */
     send(message) {
-      if (!process.send) {
-        throw new IpcError('process.send is not available')
-      }
       process.send(message)
     },
-    /**
-     * @param {string} event
-     * @param {(message: unknown) => void} listener
-     */
     on(event, listener) {
       switch (event) {
         case 'message':
-          // @ts-ignore - process.on exists for NodeJS.Process
           process.on('message', listener)
           break
         default:

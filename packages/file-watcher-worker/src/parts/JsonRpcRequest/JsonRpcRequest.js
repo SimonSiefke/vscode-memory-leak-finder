@@ -1,10 +1,10 @@
-// @ts-ignore
+// @ts-expect-error
 import * as Callback from '../Callback/Callback.js'
 import * as JsonRpcVersion from '../JsonRpcVersion/JsonRpcVersion.js'
 
 /**
  * @param {string} method
- * @param {unknown[]} params
+ * @param {readonly unknown[]} params
  */
 export const create = (method, params) => {
   const { id, promise } = Callback.registerPromise()

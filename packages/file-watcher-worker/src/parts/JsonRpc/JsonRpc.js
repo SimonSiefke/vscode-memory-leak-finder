@@ -1,7 +1,7 @@
 import * as JsonRpcEvent from '../JsonRpcEvent/JsonRpcEvent.js'
 
 /**
- * @param {{ send: (message: unknown) => void }} transport
+ * @param {{ send(message: import('../JsonRpcEvent/JsonRpcEvent.js').JsonRpcEvent): void }} transport
  * @param {string} method
  * @param {...unknown} params
  */

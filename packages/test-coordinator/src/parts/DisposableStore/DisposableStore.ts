@@ -1,5 +1,7 @@
+type Disposable = () => void | Promise<void>
+
 export class DisposableStore {
-  disposables: any
+  disposables: Set<Disposable>
   isDisposed: boolean
 
   constructor() {
@@ -7,7 +9,7 @@ export class DisposableStore {
     this.isDisposed = false
   }
 
-  add(fn: () => void | Promise<void>): void {
+  add(fn: Disposable): void {
     if (!fn) {
       throw new Error(`function must be defined`)
     }

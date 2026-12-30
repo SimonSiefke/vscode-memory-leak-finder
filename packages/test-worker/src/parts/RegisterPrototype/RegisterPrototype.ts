@@ -5,7 +5,7 @@ export const registerPrototype = (constructor: any, object: any) => {
     constructor.prototype[key] = function (...args: any[]) {
       const { context } = this
       Assert.object(context)
-      // @ts-ignore
+      // @ts-expect-error
       return value(context, ...args)
     }
   }

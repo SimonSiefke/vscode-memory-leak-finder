@@ -5,6 +5,7 @@ import * as ConditionErrorMap from '../ConditionErrorMap/ConditionErrorMap.ts'
 import * as DomEventType from '../DomEventType/DomEventType.ts'
 import * as ElementAction from '../ElementAction/ElementAction.ts'
 import * as GetKeyboardEventOptions from '../GetKeyboardEventOptions/GetKeyboardEventOptions.ts'
+import * as IsHtmlElement from '../IsHtmlElement/IsHtmlElement.ts'
 import * as KeyBoardActions from '../KeyBoardActions/KeyBoardActions.ts'
 import * as MultiElementConditionMap from '../MultiElementConditionMap/MultiElementConditionMap.ts'
 import * as QuerySelector from '../QuerySelector/QuerySelector.ts'
@@ -42,21 +43,21 @@ const Time = {
 
 const maxTimeout = 2000
 
-export const performAction = async (locator: Locator, fnName: string, options: unknown): Promise<void> => {
+export const performAction = async (locator: any, fnName: string, options: any): Promise<void> => {
   Assert.object(locator)
   Assert.string(fnName)
   Assert.object(options)
   const startTime = Time.getTimeStamp()
   const endTime = startTime + maxTimeout
   let currentTime = startTime
-  const fn = (ElementAction as unknown as { [key: string]: (element: Element, options: unknown) => void })[fnName]
+  const fn = (ElementAction as Record<string, any>)[fnName]
   if (!fn) {
     throw new Error(`action ${fnName} not found`)
   }
   while (currentTime < endTime) {
     const element = QuerySelector.querySelector(locator.selector)
     if (element) {
-      fn(element, options as any)
+      fn(element, options)
       return
     }
     await Timeout.waitForMutation(document.body, 100)
@@ -65,31 +66,24 @@ export const performAction = async (locator: Locator, fnName: string, options: u
   throw new Error(`element not found ${locator.selector}`)
 }
 
-export const performKeyBoardAction = (fnName: string, options: KeyboardEventInit): void => {
-  if (fnName === 'press') {
-    KeyBoardActions.press(options)
-  } else {
-    throw new Error(`keyboard action ${fnName} not found`)
-  }
+export const performKeyBoardAction = (fnName: string, options: any): void => {
+  const fn = (KeyBoardActions as Record<string, any>)[fnName]
+  fn(options)
 }
 
-type Locator = {
-  readonly selector: string
-}
-
-export const checkSingleElementCondition = async (locator: Locator, fnName: string, options: unknown): Promise<void> => {
+export const checkSingleElementCondition = async (locator: any, fnName: any, options: any) => {
   Assert.object(locator)
   Assert.string(fnName)
   Assert.object(options)
   const startTime = Time.getTimeStamp()
-  const timeout = (options as { timeout?: number }).timeout || maxTimeout
+  const timeout = options.timeout || maxTimeout
   const endTime = startTime + timeout
   let currentTime = startTime
-  const fn = SingleElementConditionMap.getFunction(fnName) as (element: HTMLElement, options: any) => boolean
+  const fn = SingleElementConditionMap.getFunction(fnName)
   while (currentTime < endTime) {
     const element = QuerySelector.querySelector(locator.selector)
     if (element) {
-      const successful = fn(element, options as any)
+      const successful = fn(element, options)
       if (successful) {
         return
       }
@@ -98,24 +92,24 @@ export const checkSingleElementCondition = async (locator: Locator, fnName: stri
     currentTime = Time.getTimeStamp()
   }
   const errorMessageFn = ConditionErrorMap.getFunction(fnName)
-  const message = errorMessageFn(locator, options as any)
+  const message = errorMessageFn(locator, options)
   throw new AssertionError(message)
 }
 
-export const checkHidden = async (locator: Locator, options: { timeout?: number }): Promise<void> => {
+export const checkHidden = async (locator: any, options: any) => {
   Assert.object(locator)
   Assert.object(options)
   const startTime = Time.getTimeStamp()
   const timeout = options.timeout || maxTimeout
   const endTime = startTime + timeout
   let currentTime = startTime
-  const fn = SingleElementConditionMap.getFunction('toBeHidden') as (element: HTMLElement, options: any) => boolean
+  const fn = SingleElementConditionMap.getFunction('toBeHidden')
   while (currentTime < endTime) {
     const element = QuerySelector.querySelector(locator.selector)
     if (!element) {
       return
     }
-    const successful = fn(element, options as any)
+    const successful = fn(element, options)
     if (successful) {
       return
     }
@@ -123,11 +117,11 @@ export const checkHidden = async (locator: Locator, options: { timeout?: number 
     currentTime = Time.getTimeStamp()
   }
   const errorMessageFn = ConditionErrorMap.getFunction('toBeHidden')
-  const message = errorMessageFn(locator, options as any)
+  const message = errorMessageFn(locator, options)
   throw new AssertionError(message)
 }
 
-export const checkTitle = async (expectedTitle: string): Promise<void> => {
+export const checkTitle = async (expectedTitle: any) => {
   Assert.string(expectedTitle)
   const startTime = Time.getTimeStamp()
   const endTime = startTime + maxTimeout
@@ -147,19 +141,15 @@ export const checkTitle = async (expectedTitle: string): Promise<void> => {
   throw new AssertionError(message)
 }
 
-export const checkMultiElementCondition = async (
-  locator: Locator,
-  fnName: string,
-  options: { timeout?: number; count?: number },
-): Promise<void> => {
+export const checkMultiElementCondition = async (locator: any, fnName: any, options: any) => {
   const startTime = Time.getTimeStamp()
   const timeout = options.timeout || maxTimeout
   const endTime = startTime + timeout
   let currentTime = startTime
-  const fn = MultiElementConditionMap.getFunction(fnName) as (elements: readonly Element[], options: any) => boolean
+  const fn = MultiElementConditionMap.getFunction(fnName)
   while (currentTime < endTime) {
     const elements = QuerySelector.querySelectorAll(locator.selector)
-    const successful = fn(elements, options as any)
+    const successful = fn(elements, options)
     if (successful) {
       return
     }
@@ -171,15 +161,7 @@ export const checkMultiElementCondition = async (
   throw new AssertionError(message)
 }
 
-export const pressKeyExponential = async ({
-  key,
-  timeout = maxTimeout,
-  waitFor,
-}: {
-  key: string
-  timeout?: number
-  waitFor: Locator
-}): Promise<void> => {
+export const pressKeyExponential = async ({ key, timeout = maxTimeout, waitFor }: any) => {
   Assert.string(key)
   Assert.object(waitFor)
   const locator = waitFor
@@ -193,7 +175,7 @@ export const pressKeyExponential = async ({
   while (currentTime < endTime) {
     KeyBoardActions.press(keyboardEventOptions)
     const element = QuerySelector.querySelector(locator.selector)
-    if (element && toBeVisible(element, {})) {
+    if (element && toBeVisible(element, {} as any)) {
       return
     }
     current *= exponentialFactor
@@ -204,67 +186,50 @@ export const pressKeyExponential = async ({
   throw new AssertionError(message)
 }
 
-export const typeAndWaitFor = async ({
-  locator,
-  text,
-  timeout = maxTimeout,
-  waitFor,
-}: {
-  locator: Locator
-  text: string
-  timeout?: number
-  waitFor: Locator
-}): Promise<void> => {
+export const typeAndWaitFor = async ({ locator, text, timeout = maxTimeout, waitFor }: any) => {
   Assert.object(locator)
   Assert.string(text)
   Assert.object(waitFor)
-  const exponentialFactor = 2
+  const queryRefreshInterval = 500
   const startTime = Time.getTimeStamp()
   const endTime = startTime + timeout
   let currentTime = startTime
   const toBeVisible = SingleElementConditionMap.getFunction('toBeVisible')
-  let current = 1
-  const fn = ElementAction.setValue
+  const fn = ElementAction['setValue']
+  let typedElement: Element | undefined
+  let lastTypedAt = -Infinity
   while (currentTime < endTime) {
     const waitForElement = QuerySelector.querySelector(waitFor.selector)
-    if (waitForElement && toBeVisible(waitForElement, {})) {
+    if (waitForElement && toBeVisible(waitForElement, {} as any)) {
       return
     }
     const element = QuerySelector.querySelector(locator.selector) as any
-    fn(element, { text: '' })
-    fn(element, { text })
-    current *= exponentialFactor
-    await Timeout.waitForMutation(document.body, current)
+    // Give debounced searches time to finish, but refresh empty/stale results
+    // after workspace changes or asynchronous provider initialization.
+    if (element && (typedElement !== element || element.value !== text || currentTime - lastTypedAt >= queryRefreshInterval)) {
+      fn(element, { text: '' })
+      fn(element, { text })
+      typedElement = element
+      lastTypedAt = currentTime
+    }
+    await Timeout.waitForMutation(document.body, Math.min(100, endTime - currentTime))
     currentTime = Time.getTimeStamp()
   }
   const message = `expected locator "${waitFor.selector}" to be visible within ${timeout}ms when typing "${text}"`
   throw new AssertionError(message)
 }
 
-export const clickExponential = async ({
-  button = '',
-  locator,
-  timeout = maxTimeout,
-  waitFor,
-  waitForHidden,
-}: {
-  button?: string
-  locator: Locator
-  timeout?: number
-  waitFor?: Locator
-  waitForHidden?: Locator
-}): Promise<void> => {
+export const clickExponential = async ({ button = '', locator, timeout = maxTimeout, waitFor, waitForHidden }: any) => {
   const exponentialFactor = 2
   const startTime = Time.getTimeStamp()
   const endTime = startTime + timeout
   let currentTime = startTime
-  const toBeHidden = SingleElementConditionMap.getFunction('toBeHidden') as (element: HTMLElement, options: any) => boolean
+  const toBeHidden = SingleElementConditionMap.getFunction('toBeHidden')
   const toBeVisible = SingleElementConditionMap.getFunction('toBeVisible')
   let current = 1
-  const buttonValue: number = button === 'right' ? 2 : button ? Number.parseInt(button, 10) : 0
-  const clickOptions: MouseEventInit & { button?: number } = {
+  const clickOptions: any = {
     bubbles: true,
-    button: buttonValue,
+    button,
   }
   while (currentTime < endTime) {
     const element = QuerySelector.querySelector(locator.selector)
@@ -273,12 +238,12 @@ export const clickExponential = async ({
     }
     if (waitFor) {
       const visibleElement = QuerySelector.querySelector(waitFor.selector)
-      if (visibleElement && toBeVisible(visibleElement, {})) {
+      if (visibleElement && toBeVisible(visibleElement, {} as any)) {
         return
       }
     } else if (waitForHidden) {
       const hiddenElement = QuerySelector.querySelector(waitForHidden.selector)
-      if (!hiddenElement || toBeHidden(hiddenElement, {})) {
+      if (!hiddenElement || toBeHidden(hiddenElement, {} as any)) {
         return
       }
     }
@@ -295,37 +260,31 @@ export const clickExponential = async ({
   throw new AssertionError(message)
 }
 
-export const pressKey = async (key: string): Promise<void> => {
+export const pressKey = async (key: any) => {
   Assert.string(key)
   const keyboardEventOptions = GetKeyboardEventOptions.getKeyboardEventOptions(key)
   KeyBoardActions.press(keyboardEventOptions)
+  const { activeElement } = document
   if (
     key === 'Enter' &&
-    document.activeElement &&
-    (document.activeElement instanceof HTMLAnchorElement || document.activeElement instanceof HTMLButtonElement)
+    (IsHtmlElement.isHtmlElementWithTagName(activeElement, 'A') || IsHtmlElement.isHtmlElementWithTagName(activeElement, 'BUTTON'))
   ) {
-    document.activeElement.click()
+    activeElement.click()
   }
 }
 
-export const type = (text: string): void => {
+export const type = (text: any) => {
   Assert.string(text)
   const fn = ElementAction.type
-  const activeElement = document.activeElement
-  if (activeElement && (activeElement instanceof HTMLInputElement || activeElement instanceof HTMLTextAreaElement)) {
-    fn(activeElement, { text })
-  }
+  fn(document.activeElement, { text })
 }
 
 export const getValue = (locator: any) => {
-  const element = QuerySelector.querySelector(locator.selector) as HTMLInputElement | HTMLTextAreaElement
+  const element = QuerySelector.querySelector(locator.selector) as HTMLInputElement
   if (!element) {
     throw new Error(`element not found`)
   }
-  if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) {
-    return element.value
-  }
-  throw new Error(`element is not an input or textarea`)
+  return element.value
 }
 
 const insertTextWithRange = (element: HTMLElement, value: string): void => {
@@ -346,22 +305,22 @@ const insertTextWithRange = (element: HTMLElement, value: string): void => {
   element.textContent = `${element.textContent || ''}${value}`
 }
 
-export const contentEditableInsert = ({ value }: { value: string }) => {
+export const contentEditableInsert = ({ value }: any) => {
   const element = document.activeElement
-  const before = element instanceof HTMLElement && element.isContentEditable ? element.textContent : undefined
+  const before = IsHtmlElement.isHtmlElement(element) && element.isContentEditable ? element.textContent : undefined
   // TODO find non-deprecated alternative
   const didInsert = document.execCommand('insertText', false, value)
-  if (didInsert && (before === undefined || value === '' || (element instanceof HTMLElement && element.textContent !== before))) {
+  if (didInsert && (before === undefined || value === '' || (IsHtmlElement.isHtmlElement(element) && element.textContent !== before))) {
     return
   }
-  if (!(element instanceof HTMLElement) || !element.isContentEditable) {
+  if (!IsHtmlElement.isHtmlElement(element) || !element.isContentEditable) {
     return
   }
   insertTextWithRange(element, value)
   element.dispatchEvent(new InputEvent('input', { bubbles: true, data: value, inputType: 'insertText' }))
 }
 
-export const boundingBox = (locator: Locator): { height: number; width: number; x: number; y: number } => {
+export const boundingBox = (locator: any) => {
   const element = QuerySelector.querySelector(locator.selector)
   if (!element) {
     throw new Error(`element not found ${locator.selector}`)
@@ -387,7 +346,7 @@ const getTextFromSheet = (style: HTMLStyleElement) => {
   return all.join('\n')
 }
 
-export const getTextContent = async (locator: Locator, { allowHidden = false }: { allowHidden?: boolean } = {}): Promise<string | null> => {
+export const getTextContent = async (locator: any, { allowHidden = false } = {}) => {
   Assert.object(locator)
   const element = QuerySelector.querySelector(locator.selector)
   if (!element) {
@@ -398,45 +357,45 @@ export const getTextContent = async (locator: Locator, { allowHidden = false }: 
     if (text) {
       return text
     }
-    if (element instanceof HTMLStyleElement) {
-      return getTextFromSheet(element)
+    if (IsHtmlElement.isHtmlElementWithTagName(element, 'STYLE')) {
+      return getTextFromSheet(element as HTMLStyleElement)
     }
     return text
   }
 
   const toBeVisible = SingleElementConditionMap.getFunction('toBeVisible')
-  if (!toBeVisible(element, {})) {
+  if (!toBeVisible(element, {} as any)) {
     throw new Error(`must be visible`)
   }
   const text = element.textContent
   return text
 }
 
-export const getAttribute = async (locator: Locator, attributeName: string): Promise<string | null> => {
+export const getAttribute = async (locator: any, attributeName: any) => {
   Assert.object(locator)
   const element = QuerySelector.querySelector(locator.selector)
   if (!element) {
     throw new Error(`element not found ${locator.selector}`)
   }
   const toBeVisible = SingleElementConditionMap.getFunction('toBeVisible')
-  if (!toBeVisible(element, {})) {
+  if (!toBeVisible(element, {} as any)) {
     throw new Error(`must be visible`)
   }
   const attributeValue = element.getAttribute(attributeName)
   return attributeValue
 }
 
-export const isVisible = async (locator: Locator): Promise<boolean> => {
+export const isVisible = async (locator: any) => {
   Assert.object(locator)
   const element = QuerySelector.querySelector(locator.selector)
   if (!element) {
     return false
   }
   const toBeVisible = SingleElementConditionMap.getFunction('toBeVisible')
-  return toBeVisible(element, {})
+  return toBeVisible(element, {} as any)
 }
 
-export const count = (locator: Locator): number => {
+export const count = (locator: any) => {
   Assert.object(locator)
   const elements = QuerySelector.querySelectorAll(locator.selector)
   const count = elements.length
@@ -449,7 +408,7 @@ const mouseState = {
   y: 0,
 }
 
-const pointerLikeEvent = (element: Element, pointerEventType: string, mouseEventType: string, x: number, y: number): void => {
+const pointerLikeEvent = (element: any, pointerEventType: any, mouseEventType: any, x: any, y: any) => {
   const button = 0
   const buttons = 0
   const bubbles = true
@@ -473,7 +432,7 @@ const pointerLikeEvent = (element: Element, pointerEventType: string, mouseEvent
   })
 }
 
-export const mouseDown = async (): Promise<void> => {
+export const mouseDown = async () => {
   const { x, y } = mouseState
   const element = document.elementFromPoint(x, y)
   if (!element) {
@@ -482,7 +441,7 @@ export const mouseDown = async (): Promise<void> => {
   pointerLikeEvent(element, DomEventType.PointerDown, DomEventType.MouseDown, x, y)
 }
 
-export const mouseMove = async (x: number, y: number): Promise<void> => {
+export const mouseMove = async (x: any, y: any) => {
   Assert.number(x)
   Assert.number(y)
   if (x < 0) {
@@ -500,7 +459,7 @@ export const mouseMove = async (x: number, y: number): Promise<void> => {
   pointerLikeEvent(element, DomEventType.PointerMove, DomEventType.MouseMove, x, y)
 }
 
-export const mouseUp = async (): Promise<void> => {
+export const mouseUp = async () => {
   const { x, y } = mouseState
   const element = document.elementFromPoint(x, y)
   if (!element) {
