@@ -19,16 +19,22 @@ const run = async () => {
     requested = resolve
     timeout = setTimeout(() => reject(new Error('Timeline provider was not requested')), 7000)
   })
-  const registration = vscode.workspace.registerTimelineProvider('file', {
-    id: `lifecycle-${++iteration}`,
-    label: 'Lifecycle timeline',
+  const id = `lifecycle-${++iteration}`
+  const label = 'Lifecycle timeline'
+  const provider = {
     provideTimeline() {
       const item = new vscode.TimelineItem('Lifecycle entry', Date.now())
       item.command = { command: 'timeline-provider-disposal.noop', title: 'Lifecycle', arguments: [new TimelineCommandArgument(iteration)] }
       requested()
       return { items: [item] }
     },
-  })
+  }
+  // The finalized API takes (id, label, scheme, provider); the earlier
+  // proposal took (scheme, provider) with id and label on the provider.
+  const registration =
+    vscode.workspace.registerTimelineProvider.length >= 4
+      ? vscode.workspace.registerTimelineProvider(id, label, 'file', provider)
+      : vscode.workspace.registerTimelineProvider('file', { ...provider, id, label })
   try {
     await vscode.commands.executeCommand('files.openTimeline', uri)
     await ready

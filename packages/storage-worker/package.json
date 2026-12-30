@@ -3,12 +3,12 @@
   "version": "0.0.0-dev",
   "license": "MIT",
   "type": "module",
-  "main": "src/storageWorkerMain.ts",
+  "main": "src/main.js",
   "bin": {
     "storage-worker": "bin/storage-worker.js"
   },
   "scripts": {
-    "test": "node --unhandled-rejections=warn --experimental-vm-modules ../../node_modules/jest/bin/jest.js --detectOpenHandles --forceExit",
+    "test": "node --unhandled-rejections=warn --experimental-vm-modules ../../node_modules/jest/bin/jest.js --detectOpenHandles",
     "test:watch": "node --unhandled-rejections=warn --experimental-vm-modules ../../node_modules/jest/bin/jest.js --watch"
   },
   "jest": {
@@ -24,8 +24,8 @@
     }
   },
   "dependencies": {
-    "@lvce-editor/rpc": "^6.23.0",
+    "@lvce-editor/rpc": "^6.30.0",
     "@lvce-editor/verror": "^1.7.0",
-    "@vscode/sqlite3": "^5.1.14-vscode"
+    "@vscode/sqlite3": "^5.1.15-vscode"
   }
 }

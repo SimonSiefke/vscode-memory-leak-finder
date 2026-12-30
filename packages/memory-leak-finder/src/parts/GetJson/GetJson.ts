@@ -30,7 +30,7 @@ export const getJson = async (port: number): Promise<Dynamic[]> => {
     }
     return targets
   } catch (error) {
-    if (error.message && error.message.includes('Timed out waiting for')) {
+    if (error instanceof Error && error.message.includes('Timed out waiting for')) {
       throw new VError(
         error,
         `Debug port ${port} did not become available within 30 seconds. The utility process may not have started yet. Try triggering the utility process by using the relevant feature (e.g., open an extension for --inspect-extensions, or use terminal for --inspect-ptyhost)`,

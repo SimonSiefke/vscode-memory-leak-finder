@@ -9,6 +9,7 @@ export interface RpcConnection {
   readonly listeners?: UnknownRecord
   readonly onceListeners?: UnknownRecord
   readonly sessionId?: string
+  readonly targetId?: string
   dispose(): void | Promise<void>
   invoke<T = unknown>(method: string, ...params: readonly unknown[]): Promise<T>
   invokeBrowser?<T = unknown>(method: string, ...params: readonly unknown[]): Promise<T>

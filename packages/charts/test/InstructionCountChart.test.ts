@@ -87,3 +87,8 @@ test('keeps unavailable per-test counters visible and escapes names in the repor
     await rm(root, { recursive: true, force: true })
   }
 })
+
+test('instruction count chart uses a log scale that fits the report column', async () => {
+  const { createChart } = await import('../src/parts/CreateInstructionCountChart/CreateInstructionCountChart.ts')
+  expect(createChart()).toEqual(expect.objectContaining({ type: 'bar-chart', xScale: 'log', width: 1120 }))
+})

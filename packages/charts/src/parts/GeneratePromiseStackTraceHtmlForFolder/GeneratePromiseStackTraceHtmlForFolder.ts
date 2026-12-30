@@ -7,6 +7,7 @@ import * as FormatStackTrace from '../FormatStackTrace/FormatStackTrace.ts'
 import * as GetChartConfig from '../GetChartConfig/GetChartConfig.ts'
 import * as GetCodeFrame from '../GetCodeFrame/GetCodeFrame.ts'
 import { launchChartWorker } from '../LaunchChartWorker/LaunchChartWorker.ts'
+import { parseStackLine } from '../ParseStackLine/ParseStackLine.ts'
 import * as ReadJson from '../ReadJson/ReadJson.ts'
 
 const __filename = fileURLToPath(import.meta.url)
@@ -46,30 +47,58 @@ const copyPromiseStackTraceCss = async (folderPath: string): Promise<void> => {
 const getStackLines = (stackTrace: string | string[]): string[] =>
   (Array.isArray(stackTrace) ? stackTrace : stackTrace.split('\n')).filter((line) => line.trim())
 
-const getPromiseStack = (item: any): string[] => {
-  const originalStack = getStackLines(item.originalStack || '')
-  return originalStack.length > 0 ? originalStack : getStackLines(item.stackTrace || '')
+const getPromiseStack = (item: any): { lines: string[]; commits?: readonly unknown[] } => {
+  const lines = getStackLines(item.originalStack || '')
+  if (lines.length > 0) {
+    const commits =
+      Array.isArray(item.originalStackCommits) && item.originalStackCommits.length === lines.length ? item.originalStackCommits : undefined
+    return { lines, commits }
+  }
+  return { lines: getStackLines(item.stackTrace || '') }
 }
 
-const getPromiseTitle = (stackTrace: string | string[]): string => {
-  const firstLine = getStackLines(stackTrace)[0]
-    ?.trim()
-    .replace(/^at\s+/, '')
-    .replace(/^.*\((.*)\)$/, '$1')
-
-  if (!firstLine) {
+const getPromiseTitle = (stackTrace: string[]): string => {
+  const location = stackTrace[0] && parseStackLine(stackTrace[0])
+  if (!location) {
     return 'Promise'
   }
+  return `${basename(location.filePath)}:${location.line}:${location.column}`
+}
 
-  // Format: "src/vs/editor/contrib/find/browser/findWidget.ts:381:69"
-  const match = firstLine.match(/^(.+):(\d+):(\d+)$/)
-  if (match) {
-    const [, filePath, line, column] = match
-    const fileName = basename(filePath)
-    return `${fileName}:${line}:${column}`
+const getGitHubSourceUrl = (frame: string, commit: unknown): string | undefined => {
+  if (typeof commit !== 'string' || !/^[a-f0-9]{40}$/.test(commit)) {
+    return
   }
+  const location = parseStackLine(frame)
+  if (!location || !Number.isSafeInteger(location.line) || location.line < 1) {
+    return
+  }
+  const filePath = location.filePath.replaceAll('\\', '/')
+  if (!filePath.isWellFormed() || !/^(?:src\/vs\/|extensions\/[^/]+\/src\/)/.test(filePath)) {
+    return
+  }
+  const segments = filePath.split('/')
+  if (segments.some((segment) => !segment || segment === '.' || segment === '..')) {
+    return
+  }
+  const encodedPath = segments.map(encodeURIComponent).join('/')
+  return `https://github.com/microsoft/vscode/blob/${commit}/${encodedPath}#L${location.line}`
+}
 
-  return 'Promise'
+const getStackTraceHtml = (stackTrace: string[], commits?: readonly unknown[]): string => {
+  const formattedStack = FormatStackTrace.formatStackTrace(stackTrace)
+  return (formattedStack || '(no stack trace)')
+    .split('\n')
+    .map((frame, index) => {
+      const url = getGitHubSourceUrl(frame, commits?.[index])
+      if (!url) {
+        return EscapeHtml.escapeHtml(frame)
+      }
+      const text = frame.trimStart()
+      const indentation = frame.slice(0, frame.length - text.length)
+      return `${indentation}<a href="${EscapeHtml.escapeHtml(url)}">${EscapeHtml.escapeHtml(text)}</a>`
+    })
+    .join('\n')
 }
 
 const codeFrameAnsiColors: Record<string, string> = {
@@ -154,7 +183,7 @@ export const generatePromiseStackTraceHtmlForFolder = async (
     const chartFile = `${scenario}.svg`
     const svg = await rpc.invoke(
       'Chart.create',
-      items.map((item) => ({ count: item.count || 0, delta: item.delta || 0, name: getPromiseTitle(getPromiseStack(item)) })),
+      items.map((item) => ({ count: item.count || 0, delta: item.delta || 0, name: getPromiseTitle(getPromiseStack(item).lines) })),
       {
         type: 'dual-bar-chart',
         fontSize: 12,
@@ -173,7 +202,7 @@ export const generatePromiseStackTraceHtmlForFolder = async (
     for (let i = 0; i < items.length; i++) {
       const item = items[i]
       // Prefer originalStack (original locations) over stackTrace (minified locations)
-      const stackTrace = getPromiseStack(item)
+      const { lines: stackTrace, commits } = getPromiseStack(item)
       const count = item.count || 0
       const delta = item.delta || 0
       const promiseTitle = getPromiseTitle(stackTrace)
@@ -196,12 +225,11 @@ export const generatePromiseStackTraceHtmlForFolder = async (
         content += '  <p class="CodeFrameUnavailable">Source code unavailable for this location.</p>\n'
       }
 
-      const formattedStackTrace = FormatStackTrace.formatStackTrace(stackTrace)
-      const escapedStackTrace = EscapeHtml.escapeHtml(formattedStackTrace || '(no stack trace)')
+      const stackTraceHtml = getStackTraceHtml(stackTrace, commits)
 
       content += '  <div class="CodeBlock">\n'
       content += '    <h4>Stack trace</h4><pre><code>'
-      content += escapedStackTrace
+      content += stackTraceHtml
       content += '</code></pre>\n'
       content += '  </div>\n'
 
@@ -212,7 +240,7 @@ export const generatePromiseStackTraceHtmlForFolder = async (
 
   if (hasResults) {
     const outPath = join(targetFolderPath, 'index.html')
-    const html = promiseStackTraceStructure.replace('CONTENT', content)
+    const html = promiseStackTraceStructure.replace('CONTENT', () => content)
     await CopyAssetsToFolder.copyAssetsToFolder(targetFolderPath)
     await copyPromiseStackTraceCss(targetFolderPath)
     await writeFile(outPath, html)

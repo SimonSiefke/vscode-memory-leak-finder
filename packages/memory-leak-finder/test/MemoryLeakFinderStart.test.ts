@@ -32,3 +32,31 @@ test('rejects a pending capture when its inspected target crashes', async () => 
   expect(dispose).toHaveBeenCalledTimes(1)
   expect(off).toHaveBeenCalledTimes(1)
 })
+
+test('uses the target of the connection when no target id is given', async () => {
+  let crashListener: ((event: any) => void) | undefined
+  MemoryLeakFinderState.set(91_003, {
+    measure: {
+      compare: jest.fn(),
+      id: 'set-size',
+      releaseResources: () => {},
+      runCompletion: jest.fn(),
+      start: () => new Promise(() => {}),
+      stop: jest.fn(),
+    },
+    pid: 1,
+    rpc: {
+      dispose: jest.fn(),
+      invoke: jest.fn(),
+      off: jest.fn(),
+      on: (_event: string, listener: (event: any) => void) => {
+        crashListener = listener
+      },
+      targetId: 'renderer-target',
+    } as any,
+  })
+
+  const result = start(91_003)
+  crashListener?.({ params: { targetId: 'renderer-target' } })
+  await expect(result).rejects.toThrow('Application crashed: target crashed')
+})

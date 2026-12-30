@@ -153,7 +153,11 @@ export const create = ({ expect, platform, page, VError, electronApp, ideVersion
           hasText: text,
         })
         await expect(menuItem).toBeVisible()
-        await menuItem.click()
+        // A click that lands while the menu is still settling is ignored,
+        // so keep clicking until the menu closes.
+        await menuItem.clickExponential({
+          waitForHidden: menu,
+        })
         await expect(menu).toBeHidden()
         await page.waitForIdle()
       } catch (error) {

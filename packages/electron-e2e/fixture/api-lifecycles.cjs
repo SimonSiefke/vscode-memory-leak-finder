@@ -1,6 +1,8 @@
 const { BrowserWindow, MessageChannelMain, ipcMain, session, Menu, nativeImage } = require('electron')
 const { createServer } = require('node:http')
 
+const retainedImages = []
+
 module.exports = ({ settle, waitForEvent, closeWindow, verifyWebContentsCount }) => {
   let apiSession
   let apiHost
@@ -170,6 +172,12 @@ module.exports = ({ settle, waitForEvent, closeWindow, verifyWebContentsCount })
       }
       if (Menu.getApplicationMenu() !== previous) throw new Error('Application menu was not restored')
       await settle()
+    },
+    nativeImage,
+    retainNativeImage() {
+      const image = nativeImage.createFromBitmap(Buffer.alloc(128 * 128 * 4, 255), { width: 128, height: 128 })
+      image.addRepresentation({ width: 256, height: 256, scaleFactor: 2, buffer: Buffer.alloc(256 * 256 * 4, 255) })
+      retainedImages.push(image)
     },
     async nativeImageCreateTransformRelease() {
       const image = nativeImage.createFromBitmap(Buffer.alloc(512 * 512 * 4, 255), { width: 512, height: 512 })
