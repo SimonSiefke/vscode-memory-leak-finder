@@ -6,11 +6,15 @@ const escapeString = (value: string): string => {
   return JSON.stringify(value)
 }
 
-export const getElectronWindowProcessId = async (electronWebSocketUrl: string, targetId: string): Promise<number | undefined> => {
+export const getElectronWindowProcessId = async (
+  electronWebSocketUrl: string,
+  targetId: string,
+  webSocketCompression: boolean,
+): Promise<number | undefined> => {
   if (!electronWebSocketUrl || !targetId) {
     return undefined
   }
-  const electronRpc = await DebuggerCreateIpcConnection.createConnection(electronWebSocketUrl)
+  const electronRpc = await DebuggerCreateIpcConnection.createConnection(electronWebSocketUrl, { webSocketCompression })
   try {
     const result = await DevtoolsProtocolRuntime.evaluate(electronRpc, {
       expression: `(() => {
