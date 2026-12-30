@@ -79,6 +79,7 @@ export const run = async (platform: string, arch: string, rawArgv: readonly stri
     platform: options.platform,
     processRootStrategy: options.processRootStrategy,
     recordVideo: options.recordVideo,
+    requireGrowthPerRun: options.requireGrowthPerRun,
     restartBetween: options.restartBetween,
     runMode: options.runMode,
     runNetworkTestsAnyway: options.runNetworkTestsAnyway,

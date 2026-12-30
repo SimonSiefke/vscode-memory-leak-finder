@@ -93,6 +93,18 @@ Each test file belongs to exactly one shard. Results from separate jobs can be d
 node packages/build/src/mergeArtifacts.ts
 ```
 
+## Ignore small growth
+
+By default, count measures report any increase as a leak. With `--require-growth-per-run`, a leak is only reported when something
+grew by at least the number of `--runs`:
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --only base --measure map-size --measure-after --runs 17 --require-growth-per-run
+```
+
+This filters out caches and lazy initialization, but also misses leaks that don't happen in every run. Measures that report bytes
+are compared by bytes. Results without comparable numbers are reported as before.
+
 <!--  -->
 
 ## Measures

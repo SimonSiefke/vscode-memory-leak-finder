@@ -23,11 +23,11 @@ const getProcessType = ({ options }: RunContext): string => {
 }
 
 const getComparisonContext = (context: RunContext, retiredResources: unknown) => {
-  const { measure, runs } = context.options
+  const { measure, requireGrowthPerRun, runs } = context.options
   if (measure === 'retired-resource-owners' || measure === 'retiredResourceOwners') {
     return { processType: getProcessType(context), retiredResources, runs }
   }
-  return { runs }
+  return { runs, ...(requireGrowthPerRun && { requireGrowthPerRun }) }
 }
 
 const getMemoryWorkerOptions = (context: RunContext, workers: Workers, excludedTargetIds: readonly string[]) => {
