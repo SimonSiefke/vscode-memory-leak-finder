@@ -14,6 +14,7 @@ export interface LoginOptions {
   readonly downloadUserDataZipFileUrl: string
   readonly enableExtensions: boolean
   readonly enableProxy: boolean
+  readonly launchAgentWindow?: boolean | undefined
   readonly filterValue: string
   readonly headlessMode: boolean
   readonly ide: any
@@ -32,6 +33,7 @@ export interface LoginOptions {
   readonly measureNode: boolean
   readonly measureNodeSubprocess?: boolean
   readonly openDevtools: boolean
+  readonly webSocketCompression: boolean
   readonly pageObjectPathResolved: string
   readonly platform: string
   readonly proxyTestFolderName: string
@@ -60,6 +62,7 @@ export const doLogin = async ({
   downloadUserDataZipFileUrl,
   enableExtensions,
   enableProxy,
+  launchAgentWindow,
   filterValue,
   headlessMode,
   ide,
@@ -76,15 +79,16 @@ export const doLogin = async ({
   inspectSharedProcessPort,
   measure,
   measureNode,
-  measureNodeSubprocess,
+  measureNodeSubprocess = false,
   openDevtools,
+  webSocketCompression,
   pageObjectPathResolved,
   platform,
   proxyTestFolderName,
   recordVideo,
   runMode,
   screencastQuality,
-  subprocessRuntime,
+  subprocessRuntime = 'node',
   timeouts,
   trackFunctions,
   updateUrl,
@@ -106,6 +110,7 @@ export const doLogin = async ({
       downloadUserDataZipFileUrl,
       enableExtensions,
       enableProxy,
+      launchAgentWindow,
       headlessMode,
       ide,
       ideVersion,
@@ -123,6 +128,7 @@ export const doLogin = async ({
       measureNode,
       measureNodeSubprocess,
       openDevtools,
+      webSocketCompression,
       pageObjectPath: pageObjectPathResolved,
       platform,
       proxyTestFolderName,

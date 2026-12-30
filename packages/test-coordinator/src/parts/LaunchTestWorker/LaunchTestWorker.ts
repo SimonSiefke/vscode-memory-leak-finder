@@ -35,6 +35,7 @@ export const launchTestWorker = async (
   inspectSharedProcessPort: number,
   inspectExtensionsPort: number,
   trackFunctions: boolean,
+  webSocketCompression: boolean,
   externalInspectPort: number,
   subprocessRuntime: 'bun' | 'node',
 ) => {
@@ -67,6 +68,7 @@ export const launchTestWorker = async (
       inspectSharedProcessPort,
       inspectExtensionsPort,
       trackFunctions,
+      webSocketCompression,
       externalInspectPort,
       subprocessRuntime,
     )

@@ -16,6 +16,7 @@ export interface PendingDevtoolsConnectionOptions {
   readonly measureId: string
   readonly measureNode: boolean
   readonly pid: number
+  readonly webSocketCompression: boolean
 }
 
 const state: Record<number, PendingDevtoolsConnectionOptions> = Object.create(null)

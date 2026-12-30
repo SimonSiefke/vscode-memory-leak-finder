@@ -122,12 +122,12 @@ test('getClassCount works in node without browser globals', async () => {
     params: {
       awaitPromise: undefined,
       doNotPauseOnExceptionsAndMuteConsole: true,
-      expression: expect.stringContaining('globalThis.Node'),
+      expression: expect.stringContaining('globalThis[name]'),
       includeCommandLineAPI: true,
       objectGroup: 'group-1',
       returnByValue: true,
     },
   })
-  expect(rpc.invocations[6].params.expression).toContain('].filter(Boolean)')
+  expect(rpc.invocations[6].params.expression).toContain(".filter(constructor => typeof constructor === 'function')")
   expect(rpc.invocations[6].params.expression).toContain('queryInstances(globalThis["Object"])')
 })

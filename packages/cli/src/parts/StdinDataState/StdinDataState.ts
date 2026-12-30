@@ -16,6 +16,7 @@ export interface StdinDataState {
   readonly cwd: string
   readonly enableExtensions: boolean
   readonly enableProxy: boolean
+  readonly launchAgentWindow?: boolean | undefined
   readonly exitCode: number
   readonly filter: string
   readonly headless: boolean
@@ -38,6 +39,7 @@ export interface StdinDataState {
   readonly measureNode: boolean
   readonly mode: number
   readonly openDevtools: boolean
+  readonly webSocketCompression: boolean
   readonly pageObjectPath: string
   readonly platform: string
   readonly previousFilters: string[]
@@ -77,6 +79,7 @@ let state: StdinDataState = {
   cwd: Character.EmptyString,
   enableExtensions: false,
   enableProxy: false,
+  launchAgentWindow: false,
   exitCode: 0,
   filter: Character.EmptyString,
   headless: false,
@@ -99,6 +102,7 @@ let state: StdinDataState = {
   measureNode: false,
   mode: ModeType.Waiting,
   openDevtools: false,
+  webSocketCompression: false,
   pageObjectPath: '',
   platform: '',
   previousFilters: [],
@@ -136,6 +140,7 @@ export const setState = (newState: StdinDataState): void => {
     cwd: newState.cwd,
     enableExtensions: newState.enableExtensions,
     enableProxy: newState.enableProxy,
+    launchAgentWindow: newState.launchAgentWindow,
     headless: newState.headless,
     ide: newState.ide,
     ideVersion: newState.ideVersion,

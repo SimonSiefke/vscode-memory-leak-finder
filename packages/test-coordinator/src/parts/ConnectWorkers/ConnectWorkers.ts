@@ -33,6 +33,7 @@ export const connectWorkers = async (
   inspectSharedProcessPort: number,
   inspectExtensionsPort: number,
   trackFunctions: boolean,
+  webSocketCompression: boolean,
   measureNodeSubprocess = false,
   externalInspectPort = 0,
   subprocessRuntime: 'bun' | 'node' = 'node',
@@ -40,7 +41,16 @@ export const connectWorkers = async (
   const promises: Promise<any>[] = []
   if (recordVideo) {
     promises.push(
-      VideoRecording.start(platform, arch, devtoolsWebSocketUrl, attachedToPageTimeout, idleTimeout, screencastQuality, compressVideo),
+      VideoRecording.start(
+        platform,
+        arch,
+        devtoolsWebSocketUrl,
+        attachedToPageTimeout,
+        idleTimeout,
+        screencastQuality,
+        compressVideo,
+        webSocketCompression,
+      ),
     )
   } else {
     promises.push(Promise.resolve(undefined))
@@ -67,37 +77,62 @@ export const connectWorkers = async (
       inspectSharedProcessPort,
       inspectExtensionsPort,
       trackFunctions,
+      webSocketCompression,
       externalInspectPort,
       subprocessRuntime,
     ),
   )
-  const [videoRpc, testWorkerRpc] = await Promise.all(promises)
+  const startMemoryWorker = () =>
+    MemoryLeakWorker.startWorker({
+      attachedToPageTimeout,
+      connectionId,
+      devtoolsWebSocketUrl,
+      electronWebSocketUrl: webSocketUrl,
+      externalInspectPort,
+      inspectExtensions,
+      inspectExtensionsPort,
+      inspectIntegratedBrowser,
+      inspectPtyHost,
+      inspectPtyHostPort,
+      inspectSharedProcess,
+      inspectSharedProcessPort,
+      measureId,
+      measureNode,
+      measureNodeSubprocess,
+      pid,
+      subprocessRuntime,
+      webSocketCompression,
+    })
+  // The renderer measure only needs the page session, so its worker can start
+  // while the test worker waits for the workbench. Shared process, extension
+  // host and pty host targets may only exist once the workbench is ready.
+  const needsMemoryWorker = !inspectIntegratedBrowser && !inspectProcess
+  const canStartMemoryWorkerEarly = needsMemoryWorker && !inspectSharedProcess && !inspectExtensions && !inspectPtyHost
+  const earlyMemoryRpcPromise = canStartMemoryWorkerEarly ? startMemoryWorker() : undefined
+  // Mark a failure as handled until it is awaited below.
+  earlyMemoryRpcPromise?.catch(() => {})
+  let videoRpc
+  let testWorkerRpc
+  try {
+    ;[videoRpc, testWorkerRpc] = await Promise.all(promises)
+  } catch (error) {
+    if (earlyMemoryRpcPromise) {
+      await earlyMemoryRpcPromise.then(
+        (rpc) => rpc.dispose(),
+        () => {},
+      )
+    }
+    throw error
+  }
 
-  const memoryRpc =
-    inspectIntegratedBrowser || inspectProcess
-      ? emptyRpc
-      : await MemoryLeakWorker.startWorker(
-          devtoolsWebSocketUrl,
-          webSocketUrl,
-          connectionId,
-          measureId,
-          attachedToPageTimeout,
-          measureNode,
-          inspectSharedProcess,
-          inspectExtensions,
-          inspectIntegratedBrowser,
-          inspectPtyHost,
-          inspectPtyHostPort,
-          inspectSharedProcessPort,
-          inspectExtensionsPort,
-          pid,
-          [],
-          '',
-          undefined,
-          measureNodeSubprocess,
-          externalInspectPort,
-          subprocessRuntime,
-        )
+  let memoryRpc
+  if (!needsMemoryWorker) {
+    memoryRpc = emptyRpc
+  } else if (earlyMemoryRpcPromise) {
+    memoryRpc = await earlyMemoryRpcPromise
+  } else {
+    memoryRpc = await startMemoryWorker()
+  }
 
   return {
     memoryRpc,

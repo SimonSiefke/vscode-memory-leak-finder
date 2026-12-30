@@ -1,3 +1,4 @@
+import type { Dynamic } from '../Types/Types.ts'
 import * as DebuggerCreateIpcConnection from '../DebuggerCreateIpcConnection/DebuggerCreateIpcConnection.ts'
 import * as CreateBunWebkitRpc from '../CreateBunWebkitRpc/CreateBunWebkitRpc.ts'
 import { getJson } from '../GetJson/GetJson.ts'
@@ -27,9 +28,13 @@ const getWebSocketDebuggerUrl = async (port: number, runtimeName: 'bun' | 'node'
   return target.webSocketDebuggerUrl
 }
 
-export const connectToDevtoolsWithJsonUrl = async (port: number, runtimeName: 'bun' | 'node' = 'node'): Promise<any> => {
+export const connectToDevtoolsWithJsonUrl = async (
+  port: number,
+  webSocketCompression: boolean,
+  runtimeName: 'bun' | 'node' = 'node',
+): Promise<Dynamic> => {
   const webSocketDebuggerUrl = await getWebSocketDebuggerUrl(port, runtimeName)
-  const rpc = await DebuggerCreateIpcConnection.createConnection(webSocketDebuggerUrl)
+  const rpc = await DebuggerCreateIpcConnection.createConnection(webSocketDebuggerUrl, { webSocketCompression })
 
   if (runtimeName === 'bun') {
     return CreateBunWebkitRpc.createBunWebkitRpc(rpc)

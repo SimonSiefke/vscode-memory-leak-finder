@@ -7,6 +7,8 @@ jest.unstable_mockModule('../src/parts/GetMeasureRpc/GetMeasureRpc.ts', () => ({
 jest.unstable_mockModule('../src/parts/GetCombinedMeasure/GetCombinedMeasure.ts', () => ({ getCombinedMeasure: async () => measure }))
 const { connectDevtools } = await import('../src/parts/ConnectDevtools/ConnectDevtools.ts')
 const { start } = await import('../src/parts/MemoryLeakFinderStart/MemoryLeakFinderStart.ts')
+const { prepare } = await import('../src/parts/MemoryLeakFinderPrepare/MemoryLeakFinderPrepare.ts')
+const { releaseResources } = await import('../src/parts/MemoryLeakFinderReleaseResources/MemoryLeakFinderReleaseResources.ts')
 const pending = await import('../src/parts/PendingDevtoolsConnectionState/PendingDevtoolsConnectionState.ts')
 
 test('deferred connection waits until start and retains current RPC options', async () => {
@@ -30,8 +32,12 @@ test('deferred connection waits until start and retains current RPC options', as
     9234,
     'bun',
     true,
+    true,
   )
   expect(getMeasureRpc).not.toHaveBeenCalled()
+  await expect(releaseResources(41)).resolves.toBeUndefined()
+  await expect(prepare(41)).resolves.toBe(false)
+  expect(getMeasureRpc).toHaveBeenCalledTimes(1)
   await expect(start(41, 'target')).resolves.toEqual({ count: 7 })
   expect(getMeasureRpc).toHaveBeenCalledWith(
     'ws://browser',
@@ -49,6 +55,8 @@ test('deferred connection waits until start and retains current RPC options', as
     true,
     9234,
     'bun',
+    true,
   )
   expect(pending.get(41)).toBeUndefined()
+  expect(getMeasureRpc).toHaveBeenCalledTimes(1)
 })

@@ -17,32 +17,63 @@ const matchesProcess = (runtimeInfo: ExternalRuntimeInfo, inspectProcess: string
   return values.some((value) => value.includes(inspectProcess))
 }
 
-export const startWorker = async (
-  devtoolsWebsocketUrl: string,
-  electronWebSocketUrl: string,
-  connectionId: number,
-  measureId: string,
-  attachedToPageTimeout: number,
-  measureNode: boolean,
-  inspectSharedProcess: boolean,
-  inspectExtensions: boolean,
-  inspectIntegratedBrowser: boolean,
-  inspectPtyHost: boolean,
-  inspectPtyHostPort: number,
-  inspectSharedProcessPort: number,
-  inspectExtensionsPort: number,
-  pid: number,
-  excludedTargetIds: readonly string[],
-  inspectProcess = '',
-  testWorkerRpc?: any,
-  measureNodeSubprocess = false,
+export interface StartWorkerOptions {
+  readonly attachedToPageTimeout: number
+  readonly connectionId: number
+  readonly devtoolsWebSocketUrl: string
+  readonly electronWebSocketUrl: string
+  readonly excludedTargetIds?: readonly string[]
+  readonly externalInspectPort?: number
+  readonly inspectExtensions?: boolean
+  readonly inspectExtensionsPort: number
+  readonly inspectIntegratedBrowser?: boolean
+  readonly inspectProcess?: string
+  readonly inspectPtyHost?: boolean
+  readonly inspectPtyHostPort: number
+  readonly inspectSharedProcess?: boolean
+  readonly inspectSharedProcessPort: number
+  readonly measureId: string
+  readonly measureNode?: boolean
+  readonly measureNodeSubprocess?: boolean
+  readonly pid: number
+  readonly subprocessRuntime?: 'bun' | 'node'
+  readonly testWorkerRpc?: any
+  readonly webSocketCompression: boolean
+}
+
+/** Starts a worker that measures the renderer, unless one of the other targets is selected. */
+export const startWorker = async ({
+  attachedToPageTimeout,
+  connectionId,
+  devtoolsWebSocketUrl,
+  electronWebSocketUrl,
+  excludedTargetIds = [],
   externalInspectPort = 0,
-  subprocessRuntime: 'bun' | 'node' = 'node',
-) => {
-  Assert.string(devtoolsWebsocketUrl)
+  inspectExtensions = false,
+  inspectExtensionsPort,
+  inspectIntegratedBrowser = false,
+  inspectProcess = '',
+  inspectPtyHost = false,
+  inspectPtyHostPort,
+  inspectSharedProcess = false,
+  inspectSharedProcessPort,
+  measureId,
+  measureNode = false,
+  measureNodeSubprocess = false,
+  pid,
+  subprocessRuntime = 'node',
+  testWorkerRpc,
+  webSocketCompression,
+}: StartWorkerOptions) => {
+  Assert.string(devtoolsWebSocketUrl)
   const externalRuntimeInfo =
     inspectProcess && testWorkerRpc
-      ? ((await testWorkerRpc.invoke(TestWorkerCommandType.GetExternalRuntimeInfo, connectionId)) as ExternalRuntimeInfo)
+      ? ((await testWorkerRpc.invoke(
+          TestWorkerCommandType.GetExternalRuntimeInfo,
+          connectionId,
+          inspectProcess,
+          pid,
+        )) as ExternalRuntimeInfo)
       : undefined
   if (externalRuntimeInfo && !matchesProcess(externalRuntimeInfo, inspectProcess)) {
     throw new Error(
@@ -59,7 +90,7 @@ export const startWorker = async (
   })
   await rpc.invoke(
     'ConnectDevtools.connectDevtools',
-    devtoolsWebsocketUrl,
+    devtoolsWebSocketUrl,
     electronWebSocketUrl,
     connectionId,
     measureId,
@@ -76,7 +107,8 @@ export const startWorker = async (
     excludedTargetIds,
     Boolean(externalRuntimeInfo) || measureNodeSubprocess,
     externalRuntimeInfo?.inspectPort ?? externalInspectPort,
-    externalRuntimeInfo?.runtimeName ?? subprocessRuntime,
+    externalRuntimeInfo?.runtimeName ?? (measureNodeSubprocess ? subprocessRuntime : ''),
+    webSocketCompression,
     measureNodeSubprocess,
   )
   return rpc

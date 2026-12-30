@@ -14,6 +14,7 @@ export interface StartRunningOptions {
   readonly downloadUserDataZipFileUrl: string
   readonly enableExtensions: boolean
   readonly enableProxy: boolean
+  readonly launchAgentWindow?: boolean | undefined
   readonly filterValue: string
   readonly headlessMode: boolean
   readonly ide: string
@@ -35,6 +36,7 @@ export interface StartRunningOptions {
   readonly measureNode: boolean
   readonly measureNodeSubprocess?: boolean
   readonly openDevtools: boolean
+  readonly webSocketCompression: boolean
   readonly platform: string
   readonly processRootStrategy: string
   readonly recordVideo: boolean
