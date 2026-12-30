@@ -8,8 +8,10 @@ const getNewValue = (value, selectionStart, selectionEnd, text) => {
   return value.slice(0, selectionStart) + text + value.slice(selectionEnd)
 }
 
+// Compare tag names, not prototypes: an element in an auxiliary window can come from
+// another realm, where instanceof against this realm's HTMLInputElement is false.
 export const isInputElement = (element) => {
-  return element && (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement)
+  return Boolean(element) && (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA')
 }
 
 export const type = (element, options) => {
