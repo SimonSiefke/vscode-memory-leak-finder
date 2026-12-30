@@ -106,7 +106,7 @@ export const run = async ({ ChatEditor, Workspace }: TestContext): Promise<void>
     waitForFileChanges: failingTestFiles.map((file) => file.name),
   })
 
-  // @ts-ignore
+  // @ts-expect-error
   const workspacePath = Workspace.getPath()
   await waitForFixedTest(workspacePath)
   assertSourceFileUnchanged(workspacePath)
