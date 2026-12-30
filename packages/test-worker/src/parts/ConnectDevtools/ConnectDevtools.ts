@@ -73,7 +73,7 @@ export const connectDevtools = async (
   })
 
   const livePage: any = LivePage.create({
-    onRebind: async (nextPage) => {
+    onRebind: async (nextPage: any) => {
       pageObjectContext.defaultContext = createDefaultContext(nextPage.sessionRpc, nextPage.utilityContext)
       pageObjectContext.page = livePage
       pageObjectContext.sessionRpc = nextPage.sessionRpc
