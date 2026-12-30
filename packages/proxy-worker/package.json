@@ -3,17 +3,17 @@
   "version": "0.0.0-dev",
   "license": "MIT",
   "type": "module",
-  "main": "src/main.js",
+  "main": "src/main.ts",
   "scripts": {
     "test": "node --unhandled-rejections=warn --experimental-vm-modules ../../node_modules/jest/bin/jest.js --detectOpenHandles --forceExit",
     "test:watch": "node --unhandled-rejections=warn --experimental-vm-modules ../../node_modules/jest/bin/jest.js --watch"
   },
   "dependencies": {
-    "@lvce-editor/assert": "^1.9.0",
-    "@lvce-editor/rpc": "^6.19.3",
+    "@lvce-editor/assert": "^1.12.0",
+    "@lvce-editor/rpc": "^6.30.0",
     "@lvce-editor/verror": "^1.7.0",
-    "execa": "^10.0.1",
-    "http-proxy-agent": "^9.1.0"
+    "execa": "^10.2.1",
+    "http-proxy-agent": "^9.1.1"
   },
   "devDependencies": {}
 }
