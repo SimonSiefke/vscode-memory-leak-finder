@@ -6,7 +6,7 @@ import * as FetchAllInsidersVersions from '../FetchAllInsidersVersions/FetchAllI
 import * as PerformBisect from '../PerformBisect/PerformBisect.ts'
 import * as RunTestsWithCallback from '../RunTestsWithCallback/RunTestsWithCallback.ts'
 
-const callback = async (method, ...params) => {
+const callback = async (method: string, ...params: readonly unknown[]): Promise<void> => {
   await CliProcess.invoke(method, ...params)
 }
 
@@ -30,6 +30,7 @@ export const runTests = async ({
   downloadUserDataZipFileUrl,
   enableExtensions,
   enableProxy,
+  launchAgentWindow,
   filterValue,
   headlessMode,
   ide,
@@ -49,6 +50,7 @@ export const runTests = async ({
   measureAfter,
   measureNode,
   openDevtools,
+  webSocketCompression,
   pageObjectPath,
   platform,
   recordVideo,
@@ -99,6 +101,7 @@ export const runTests = async ({
       downloadUserDataZipFileUrl,
       enableExtensions,
       enableProxy,
+      launchAgentWindow,
       filterValue,
       headlessMode,
       ide,
@@ -118,6 +121,7 @@ export const runTests = async ({
       measureAfter,
       measureNode,
       openDevtools,
+      webSocketCompression,
       pageObjectPath,
       platform,
       recordVideo,
@@ -161,6 +165,7 @@ export const runTests = async ({
     downloadUserDataZipFileUrl,
     enableExtensions,
     enableProxy,
+    launchAgentWindow,
     filterValue,
     getTimeStamp,
     headlessMode,
@@ -181,6 +186,7 @@ export const runTests = async ({
     measureAfter,
     measureNode,
     openDevtools,
+    webSocketCompression,
     pageObjectPath,
     platform,
     recordVideo,

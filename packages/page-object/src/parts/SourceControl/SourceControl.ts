@@ -53,7 +53,32 @@ const getDecorationContent = (text: string, className: string): string => {
 
 export const create = ({ electronApp, expect, ideVersion, page, platform, VError }: CreateParams) => {
   const getRepository = (name: string) => {
-    return page.locator('.sidebar .scm-provider .label-name', { hasExactText: name }).first()
+    return page.locator('.sidebar .scm-provider :is(.label-name, .label > .name)', { hasExactText: name }).first()
+  }
+
+  const commitInputSelector = ':is(.native-edit-context, .inputarea)'
+
+  const focusCommitInput = async () => {
+    const input = page.locator('.sidebar .scm-input')
+    await expect(input).toBeVisible()
+    await page.waitForIdle()
+    const editContext = input.locator(commitInputSelector).first()
+    await editContext.focus()
+    await expect(input).toBeFocused({ descendantSelector: commitInputSelector })
+    return input
+  }
+
+  const getCommitInputLines = () => {
+    return page.locator('.sidebar .scm-input .view-lines')
+  }
+
+  // Monaco renders spaces in view lines as non-breaking spaces.
+  const getCommitInputText = (message: string): string | RegExp => {
+    if (!message) {
+      return ''
+    }
+    const escaped = message.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`).replaceAll(' ', String.raw`[ \u00a0]`)
+    return new RegExp(`^${escaped}$`)
   }
 
   return {
@@ -69,6 +94,17 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         await page.waitForIdle()
       } catch (error) {
         throw new VError(error, `Failed to checkout branch "${branchName}"`)
+      }
+    },
+    async clearCommitMessage() {
+      try {
+        await focusCommitInput()
+        await page.keyboard.press(platform === 'darwin' ? 'Meta+A' : 'Control+A')
+        await page.keyboard.press('Backspace')
+        await page.waitForIdle()
+        await expect(getCommitInputLines()).toHaveText('')
+      } catch (error) {
+        throw new VError(error, `Failed to clear commit message`)
       }
     },
     async closeRepository(name: string) {
@@ -91,6 +127,17 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Failed to close repository "${name}"`)
       }
     },
+    async commitFromInput() {
+      try {
+        await focusCommitInput()
+        await page.keyboard.press(platform === 'darwin' ? 'Meta+Enter' : 'Control+Enter')
+        await page.waitForIdle()
+        // The git extension clears the input box only after the commit succeeded.
+        await expect(getCommitInputLines()).toHaveText('', { timeout: 15_000 })
+      } catch (error) {
+        throw new VError(error, `Failed to commit from input box`)
+      }
+    },
     async disableInlineBlame() {
       try {
         const decoration = page.locator('[class^="ced-1-TextEditorDecorationType"]').nth(1)
@@ -109,8 +156,6 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
       const moreActions = page.locator('.sidebar [aria-label^="Views and More Actions"]')
       await expect(moreActions).toBeVisible()
       await page.waitForIdle()
-      await moreActions.click()
-      await page.waitForIdle()
       const contextMenu = ContextMenu.create({
         electronApp,
         expect,
@@ -119,6 +164,27 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         platform,
         VError,
       })
+      const menu = page.locator('.context-view.monaco-menu-container .actions-container')
+      const item = menu.locator('.action-item', { hasText: name })
+      // Toggle items such as "View as Tree" / "View as List" update shortly
+      // after the previous toggle, so a menu opened right away can still show
+      // the old label. Reopen the menu until the requested item is offered.
+      for (let i = 0; ; i++) {
+        await moreActions.click()
+        await page.waitForIdle()
+        await expect(menu).toBeVisible()
+        try {
+          await expect(item).toBeVisible({ timeout: 1000 })
+          break
+        } catch (error) {
+          if (i === 9) {
+            throw error
+          }
+        }
+        await page.keyboard.press('Escape')
+        await expect(menu).toBeHidden()
+        await page.waitForIdle()
+      }
       await contextMenu.shouldHaveItem(name)
       await page.waitForIdle()
       await contextMenu.select(name)
@@ -198,10 +264,8 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
           VError,
         })
         await contextMenu.shouldHaveItem(`Graph`)
-        // @ts-ignore
-        await contextMenu.uncheck('Graph')
-        await page.waitForIdle()
-        await contextMenu.close()
+        // Selecting the item hides the graph and closes the menu.
+        await contextMenu.select('Graph')
         await page.waitForIdle()
         await expect(graph).toBeHidden()
         await page.waitForIdle()
@@ -263,12 +327,19 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Failed to select branch "${branchName}"`)
       }
     },
-    async shouldHaveHistoryItem(name: string) {
+    async shouldHaveCommitMessage(message: string) {
+      try {
+        await expect(getCommitInputLines()).toHaveText(getCommitInputText(message))
+      } catch (error) {
+        throw new VError(error, `Failed to verify commit message "${message}"`)
+      }
+    },
+    async shouldHaveHistoryItem(name: string, { timeout }: { timeout?: number } = {}) {
       try {
         const history = page.locator('[aria-label="Source Control History"]')
-        await expect(history).toBeVisible()
+        await expect(history).toBeVisible({ timeout })
         const item = history.locator(`.monaco-list-row[aria-label^="${name}"]`)
-        await expect(item).toBeVisible()
+        await expect(item).toBeVisible({ timeout })
       } catch (error) {
         throw new VError(error, `Failed to verify history item`)
       }
@@ -354,12 +425,28 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Failed to check unstaged file`)
       }
     },
-    async shouldNotHaveHistoryItem(name: string) {
+    async shouldNotHaveUnstagedFile(name: string) {
+      try {
+        const file = page.locator(`[role="treeitem"][aria-label^="${name}"]`)
+        await expect(file).toBeHidden({ timeout: 15_000 })
+      } catch (error) {
+        throw new VError(error, `Failed to check that ${name} is not an unstaged file`)
+      }
+    },
+    async shouldNotHaveChange(name: string) {
+      try {
+        const file = page.locator(`.sidebar [role="treeitem"][aria-label^="${name},"]`)
+        await expect(file).toBeHidden({ timeout: 15_000 })
+      } catch (error) {
+        throw new VError(error, `Failed to verify that change "${name}" is hidden`)
+      }
+    },
+    async shouldNotHaveHistoryItem(name: string, { timeout }: { timeout?: number } = {}) {
       try {
         const history = page.locator('[aria-label="Source Control History"]')
         await expect(history).toBeVisible()
         const item = history.locator(`.monaco-list-row[aria-label^="${name}"]`)
-        await expect(item).toBeHidden()
+        await expect(item).toBeHidden({ timeout })
       } catch (error) {
         throw new VError(error, `Failed to verify that history item is hidden`)
       }
@@ -439,9 +526,7 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
           platform,
           VError,
         })
-        // @ts-ignore
         await contextMenu.openSubMenu('Views')
-        // @ts-ignore
         await contextMenu.checkSubItem('Graph')
         await page.waitForIdle()
         // await contextMenu.close()
@@ -464,6 +549,16 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         }
       } catch (error) {
         throw new VError(error, `Failed to stage file`)
+      }
+    },
+    async typeCommitMessage(message: string) {
+      try {
+        await focusCommitInput()
+        await page.keyboard.typeCharacters(message)
+        await page.waitForIdle()
+        await expect(getCommitInputLines()).toHaveText(getCommitInputText(message))
+      } catch (error) {
+        throw new VError(error, `Failed to type commit message "${message}"`)
       }
     },
     async undoLastCommit() {
@@ -511,6 +606,59 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         await page.waitForIdle()
       } catch (error) {
         throw new VError(error, `Failed to view as tree`)
+      }
+    },
+    async stash(message: string) {
+      try {
+        const quickPick = QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError })
+        await quickPick.executeCommand('Git: Stash', { stayVisible: 'dont-care' })
+        await quickPick.submitInput(message)
+      } catch (error) {
+        throw new VError(error, `Failed to stash`)
+      }
+    },
+    async popLatestStash() {
+      try {
+        await QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError }).executeCommand('Git: Pop Latest Stash')
+      } catch (error) {
+        throw new VError(error, `Failed to pop latest stash`)
+      }
+    },
+    async createTag(name: string) {
+      try {
+        const quickPick = QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError })
+        await quickPick.executeCommand('Git: Create Tag...', { stayVisible: 'dont-care' })
+        await quickPick.submitInput(name)
+        await quickPick.submitInput('message')
+      } catch (error) {
+        throw new VError(error, `Failed to create tag ${name}`)
+      }
+    },
+    async deleteTag(name: string) {
+      try {
+        const quickPick = QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError })
+        await quickPick.executeCommand('Git: Delete Tag...', { stayVisible: 'dont-care' })
+        await quickPick.select(` ${name}`)
+      } catch (error) {
+        throw new VError(error, `Failed to delete tag ${name}`)
+      }
+    },
+    async createBranch(name: string) {
+      try {
+        const quickPick = QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError })
+        await quickPick.executeCommand('Git: Create Branch...', { stayVisible: 'dont-care' })
+        await quickPick.submitInput(name)
+      } catch (error) {
+        throw new VError(error, `Failed to create branch ${name}`)
+      }
+    },
+    async deleteBranch(name: string) {
+      try {
+        const quickPick = QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError })
+        await quickPick.executeCommand('Git: Delete Branch...', { stayVisible: 'dont-care' })
+        await quickPick.select(` ${name}`)
+      } catch (error) {
+        throw new VError(error, `Failed to delete branch ${name}`)
       }
     },
   }

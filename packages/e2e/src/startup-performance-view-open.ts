@@ -9,7 +9,6 @@ export const setup = async ({ Editor, SideBar }: TestContext): Promise<void> => 
 
 export const run = async ({ Editor, QuickPick }: TestContext): Promise<void> => {
   await QuickPick.executeCommand('Developer: Startup Performance')
-  // @ts-ignore
   await Editor.shouldHaveFile('Startup Performance')
   await Editor.closeAll()
 }
