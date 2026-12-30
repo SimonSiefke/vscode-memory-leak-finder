@@ -1,13 +1,12 @@
+import WebSocket from 'ws'
 import { createRpc } from '../DebuggerCreateRpcConnection/DebuggerCreateRpcConnection.ts'
 import * as Json from '../Json/Json.ts'
 import { VError } from '../VError/VError.ts'
 import * as WaitForWebsocketToBeOpen from '../WaitForWebSocketToBeOpen/WaitForWebSocketToBeOpen.ts'
 
-export const createConnection = async (wsUrl: string): Promise<any> => {
+export const createConnection = async (wsUrl: string, webSocketCompression: boolean): Promise<any> => {
   try {
-    // @ts-ignore
-    const webSocket = new WebSocket(wsUrl)
-    // @ts-ignore
+    const webSocket = new WebSocket(wsUrl, { perMessageDeflate: webSocketCompression })
     await WaitForWebsocketToBeOpen.waitForWebSocketToBeOpen(webSocket)
     const ipc = {
       get onmessage() {
@@ -16,7 +15,7 @@ export const createConnection = async (wsUrl: string): Promise<any> => {
       set onmessage(listener) {
         const handleMessage = (event: any) => {
           const parsed = JSON.parse(event.data)
-          // @ts-ignore
+          // @ts-expect-error
           listener(parsed)
         }
         webSocket.onmessage = handleMessage
