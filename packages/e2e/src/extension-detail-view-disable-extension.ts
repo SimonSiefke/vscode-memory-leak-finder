@@ -4,7 +4,6 @@ export const skip = 1
 
 export const setup = async ({ Editor, ExtensionDetailView, Extensions }: TestContext): Promise<void> => {
   await Editor.closeAll()
-  // @ts-ignore
   await Extensions.open({
     id: 'vscode.html-language-features',
     name: 'HTML Language Features',
@@ -17,6 +16,5 @@ export const setup = async ({ Editor, ExtensionDetailView, Extensions }: TestCon
 export const run = async ({ ExtensionDetailView }: TestContext): Promise<void> => {
   await ExtensionDetailView.disableExtension()
 
-  // @ts-ignore
   await ExtensionDetailView.enableExtension()
 }
