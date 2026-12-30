@@ -6,7 +6,7 @@ export const launchChartWorker = async () => {
   const chartWorkerPath = join(Root.root, 'packages', 'chart-worker', 'src', 'main.ts')
   const rpc = await NodeWorkerRpcParent.create({
     commandMap: {},
-    // @ts-ignore
+    // @ts-expect-error
     name: 'Chart Worker',
     path: chartWorkerPath,
     stdio: 'inherit',

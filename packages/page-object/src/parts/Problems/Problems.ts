@@ -67,12 +67,14 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
       try {
         const markersPanel = getMarkersPanel()
         await expect(markersPanel).toBeVisible()
-        const moreActions = page.locator('.panel [aria-label="Views and More Actions..."]')
-        await expect(moreActions).toBeVisible()
-        await moreActions.click()
+        // "Move To" is in the context menu of the panel's Problems tab, not in "Views and More Actions...".
+        const problemsTab = page.locator('.panel .composite-bar .action-item:has(.action-label[aria-label^="Problems"])')
+        await expect(problemsTab).toBeVisible()
         const contextMenu = ContextMenu.create({ electronApp, expect, ideVersion, page, platform, VError })
+        await contextMenu.open(problemsTab)
         await contextMenu.openSubMenu('Move To', false)
-        await contextMenu.select('Sidebar', false)
+        await contextMenu.select('Primary Side Bar', false)
+        await expect(page.locator('.part.sidebar .markers-panel')).toBeVisible()
       } catch (error) {
         throw new VError(error, `Failed to move problems to sidebar`)
       }

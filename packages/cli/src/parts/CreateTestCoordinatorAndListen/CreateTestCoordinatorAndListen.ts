@@ -5,9 +5,9 @@ import * as TestCoordinator from '../TestCoordinator/TestCoordinator.ts'
 
 export const createTestCoordinatorAndListen = async (): Promise<Rpc> => {
   const rpc = await TestCoordinator.listen()
-  // @ts-ignore
+  // @ts-expect-error
   rpc.stdout.on('data', HandleTestStdoutData.handleStdoutData)
-  // @ts-ignore
+  // @ts-expect-error
   rpc.stderr.on('data', HandleTestStderrData.handleStderrData)
   return rpc
 }
