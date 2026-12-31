@@ -6,6 +6,7 @@ export const getVscodeArgs = ({
   launchAgentWindow,
   extensionsDir,
   extraLaunchArgs,
+  vscodeAppPath = '',
   inspectExtensions,
   inspectExtensionsPort,
   inspectPtyHost,
@@ -21,6 +22,7 @@ export const getVscodeArgs = ({
   launchAgentWindow?: boolean | undefined
   extensionsDir: string
   extraLaunchArgs: string[]
+  vscodeAppPath?: string
   inspectExtensions: boolean
   inspectExtensionsPort: number
   inspectPtyHost: boolean
@@ -31,7 +33,7 @@ export const getVscodeArgs = ({
   useProxyMock?: boolean
   userDataDir: string
 }): string[] => {
-  const proxyBypassList = '<-loopback>;localhost;127.0.0.1;0.0.0.0;::1'
+  const proxyBypassList = '<-loopback>;localhost;127.0.0.1;0.0.0.0;::1;chatgpt.com;ab.chatgpt.com'
   const args = [
     ...ChromiumSwitches.chromiumSwitches,
     '--wait',
@@ -41,8 +43,6 @@ export const getVscodeArgs = ({
     '--skip-welcome',
     '--skip-release-notes',
     '--disable-workspace-trust',
-    `--extensions-dir=${extensionsDir}`,
-    `--user-data-dir=${userDataDir}`,
     '--enable-proposed-api=simon.speech-session-race-sample',
   ]
   if (launchAgentWindow) {
@@ -52,19 +52,20 @@ export const getVscodeArgs = ({
   if (platform === 'linux') {
     args.push('--ozone-platform=x11')
   }
-
-  // Ignore certificate errors when proxy is enabled (for MITM proxy)
+  if (vscodeAppPath) {
+    args.push(vscodeAppPath)
+  }
+  args.push('--extensions-dir', extensionsDir)
+  args.push('--user-data-dir', userDataDir)
   if (enableProxy) {
     args.push('--ignore-certificate-errors')
     args.push(`--proxy-bypass-list=${proxyBypassList}`)
   }
-
   if (!enableExtensions) {
     args.push('--disable-extensions')
     args.push('--disable-extension=GitHub.copilot')
     args.push('--disable-extension=GitHub.copilot-chat')
   }
-
   if (inspectPtyHost) {
     args.push(`--inspect-ptyhost=${inspectPtyHostPort}`)
   }
