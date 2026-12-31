@@ -1,3 +1,4 @@
+import { createServer } from 'node:net'
 import { connectWorkers } from '../ConnectWorkers/ConnectWorkers.ts'
 import * as PrepareTests from '../PrepareTests/PrepareTests.ts'
 
@@ -37,6 +38,8 @@ export interface PrepareTestsAndAttachOptions {
   readonly inspectSharedProcess: boolean
   readonly inspectSharedProcessPort: number
   readonly measureId: string
+  readonly measureNodeSubprocess?: boolean
+  readonly subprocessRuntime?: 'bun' | 'node'
   readonly measureNode: boolean
   readonly openDevtools: boolean
   readonly webSocketCompression: boolean
@@ -53,6 +56,39 @@ export interface PrepareTestsAndAttachOptions {
   readonly useProxyMock: boolean
   readonly vscodePath: string
   readonly vscodeVersion: string
+}
+
+const listen = async (server: ReturnType<typeof createServer>): Promise<number> => {
+  const { promise, reject, resolve } = Promise.withResolvers<void>()
+  server.once('error', reject)
+  server.listen(0, '127.0.0.1', () => {
+    resolve()
+  })
+  await promise
+  const address = server.address()
+  if (!address || typeof address === 'string') {
+    throw new Error('Failed to determine ephemeral port')
+  }
+  return address.port
+}
+
+const closeServer = async (server: ReturnType<typeof createServer>): Promise<void> => {
+  const { promise, reject, resolve } = Promise.withResolvers<void>()
+  server.close((error) => {
+    if (error) {
+      reject(error)
+      return
+    }
+    resolve()
+  })
+  await promise
+}
+
+const getRandomPort = async (): Promise<number> => {
+  const server = createServer()
+  const port = await listen(server)
+  await closeServer(server)
+  return port
 }
 
 export const prepareTestsAndAttach = async (options: PrepareTestsAndAttachOptions) => {
@@ -85,6 +121,8 @@ export const prepareTestsAndAttach = async (options: PrepareTestsAndAttachOption
     inspectSharedProcessPort,
     measureId,
     measureNode,
+    measureNodeSubprocess = false,
+    subprocessRuntime = 'node',
     openDevtools,
     webSocketCompression,
     pageObjectPath,
@@ -145,6 +183,7 @@ export const prepareTestsAndAttach = async (options: PrepareTestsAndAttachOption
     })
   }
   const result = await state.promise
+  const externalInspectPort = measureNodeSubprocess ? await getRandomPort() : 0
 
   const {
     devtoolsWebSocketUrl,
@@ -188,6 +227,9 @@ export const prepareTestsAndAttach = async (options: PrepareTestsAndAttachOption
     inspectExtensionsPort,
     trackFunctions,
     webSocketCompression,
+    measureNodeSubprocess,
+    externalInspectPort,
+    subprocessRuntime,
   )
   return {
     devtoolsWebSocketUrl,

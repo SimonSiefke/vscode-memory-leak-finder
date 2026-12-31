@@ -123,6 +123,18 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Failed to execute terminal command`)
       }
     },
+    async pressEnter() {
+      try {
+        await page.waitForIdle()
+        const terminal = page.locator('.terminal')
+        const textarea = terminal.locator('.xterm-helper-textarea')
+        await expect(textarea).toBeFocused()
+        await page.keyboard.press('Enter')
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to press Enter in terminal`)
+      }
+    },
     async focusHover() {
       try {
         await page.waitForIdle()

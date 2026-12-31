@@ -33,6 +33,7 @@ export interface RunTestsOptions {
   readonly measure: string
   readonly measureAfter: boolean
   readonly measureNode: boolean
+  readonly measureNodeSubprocess?: boolean
   readonly openDevtools: boolean
   readonly webSocketCompression: boolean
   readonly pageObjectPath: string
@@ -47,6 +48,7 @@ export interface RunTestsOptions {
   readonly runSkippedTestsAnyway: boolean
   readonly screencastQuality: number
   readonly setupOnly: boolean
+  readonly subprocessRuntime?: 'bun' | 'node'
   readonly shardCount?: number | undefined
   readonly shardIndex?: number | undefined
   readonly startupRuns: number

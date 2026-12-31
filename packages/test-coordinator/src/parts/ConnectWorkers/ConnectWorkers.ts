@@ -34,6 +34,9 @@ export const connectWorkers = async (
   inspectExtensionsPort: number,
   trackFunctions: boolean,
   webSocketCompression: boolean,
+  measureNodeSubprocess = false,
+  externalInspectPort = 0,
+  subprocessRuntime: 'bun' | 'node' = 'node',
 ) => {
   const promises: Promise<any>[] = []
   if (recordVideo) {
@@ -75,6 +78,8 @@ export const connectWorkers = async (
       inspectExtensionsPort,
       trackFunctions,
       webSocketCompression,
+      externalInspectPort,
+      subprocessRuntime,
     ),
   )
   const startMemoryWorker = () =>
@@ -83,6 +88,7 @@ export const connectWorkers = async (
       connectionId,
       devtoolsWebSocketUrl,
       electronWebSocketUrl: webSocketUrl,
+      externalInspectPort,
       inspectExtensions,
       inspectExtensionsPort,
       inspectIntegratedBrowser,
@@ -92,7 +98,9 @@ export const connectWorkers = async (
       inspectSharedProcessPort,
       measureId,
       measureNode,
+      measureNodeSubprocess,
       pid,
+      subprocessRuntime,
       webSocketCompression,
     })
   // The renderer measure only needs the page session, so its worker can start

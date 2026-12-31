@@ -23,6 +23,7 @@ export interface StartWorkerOptions {
   readonly devtoolsWebSocketUrl: string
   readonly electronWebSocketUrl: string
   readonly excludedTargetIds?: readonly string[]
+  readonly externalInspectPort?: number
   readonly inspectExtensions?: boolean
   readonly inspectExtensionsPort: number
   readonly inspectIntegratedBrowser?: boolean
@@ -33,7 +34,9 @@ export interface StartWorkerOptions {
   readonly inspectSharedProcessPort: number
   readonly measureId: string
   readonly measureNode?: boolean
+  readonly measureNodeSubprocess?: boolean
   readonly pid: number
+  readonly subprocessRuntime?: 'bun' | 'node'
   readonly testWorkerRpc?: any
   readonly webSocketCompression: boolean
 }
@@ -45,6 +48,7 @@ export const startWorker = async ({
   devtoolsWebSocketUrl,
   electronWebSocketUrl,
   excludedTargetIds = [],
+  externalInspectPort = 0,
   inspectExtensions = false,
   inspectExtensionsPort,
   inspectIntegratedBrowser = false,
@@ -55,7 +59,9 @@ export const startWorker = async ({
   inspectSharedProcessPort,
   measureId,
   measureNode = false,
+  measureNodeSubprocess = false,
   pid,
+  subprocessRuntime = 'node',
   testWorkerRpc,
   webSocketCompression,
 }: StartWorkerOptions) => {
@@ -89,7 +95,7 @@ export const startWorker = async ({
     connectionId,
     measureId,
     attachedToPageTimeout,
-    measureNode,
+    measureNode || measureNodeSubprocess,
     inspectSharedProcess,
     inspectExtensions,
     inspectIntegratedBrowser,
@@ -99,10 +105,11 @@ export const startWorker = async ({
     inspectExtensionsPort,
     pid,
     excludedTargetIds,
-    Boolean(externalRuntimeInfo),
-    externalRuntimeInfo?.inspectPort ?? 0,
-    externalRuntimeInfo?.runtimeName ?? '',
+    Boolean(externalRuntimeInfo) || measureNodeSubprocess,
+    externalRuntimeInfo?.inspectPort ?? externalInspectPort,
+    externalRuntimeInfo?.runtimeName ?? (measureNodeSubprocess ? subprocessRuntime : ''),
     webSocketCompression,
+    measureNodeSubprocess,
   )
   return rpc
 }

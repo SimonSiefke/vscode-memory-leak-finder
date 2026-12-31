@@ -3,6 +3,7 @@ import type { RunContext, TestCounts } from '../RunContext/RunContext.ts'
 import type { RunTestsWithCallbackOptions } from '../RunTestsOptions/RunTestsOptions.ts'
 import type { RunTestsResult } from '../RunTestsResult/RunTestsResult.ts'
 import * as AgentsFixtures from '../AgentsFixtures/AgentsFixtures.ts'
+import { assertSupportedSubprocessMeasure } from '../AssertSupportedSubprocessMeasure/AssertSupportedSubprocessMeasure.ts'
 import * as Assert from '../Assert/Assert.ts'
 import { doLogin } from '../DoLogin/DoLogin.ts'
 import * as GetPageObjectPath from '../GetPageObjectPath/GetPageObjectPath.ts'
@@ -33,6 +34,12 @@ const validateOptions = (options: RunContext['options']): void => {
   Assert.number(options.runs)
   Assert.string(options.measure)
   Assert.boolean(options.measureAfter)
+  assertSupportedSubprocessMeasure(
+    options.checkLeaks,
+    options.measure,
+    options.measureNodeSubprocess ?? false,
+    options.subprocessRuntime ?? 'node',
+  )
   Assert.boolean(options.measureNode)
   Assert.boolean(options.inspectIntegratedBrowser)
   Assert.string(options.inspectProcess)

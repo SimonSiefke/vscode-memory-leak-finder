@@ -45,6 +45,8 @@ export const createPageObjectContext = ({
   workspacePath,
   extensionsPath,
   idleTransportTimeout,
+  externalInspectPort,
+  subprocessRuntime,
 }: any): any => ({
   browserRpc,
   defaultContext: createDefaultContext(sessionRpc, utilityContext),
@@ -63,6 +65,8 @@ export const createPageObjectContext = ({
   ...(workspacePath ? { workspacePath } : {}),
   ...(extensionsPath ? { extensionsPath } : {}),
   ...(idleTransportTimeout ? { idleTransportTimeout } : {}),
+  ...(externalInspectPort ? { externalInspectPort } : {}),
+  ...(subprocessRuntime ? { subprocessRuntime } : {}),
   VError,
 })
 

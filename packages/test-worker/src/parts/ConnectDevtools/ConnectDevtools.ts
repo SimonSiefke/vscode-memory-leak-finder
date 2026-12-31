@@ -31,6 +31,8 @@ export const connectDevtools = async (
   _inspectExtensionsPort: number,
   _trackFunctions: boolean,
   webSocketCompression: boolean,
+  externalInspectPort = 0,
+  subprocessRuntime: 'bun' | 'node' = 'node',
 ) => {
   Assert.number(connectionId)
   Assert.string(devtoolsWebSocketUrl)
@@ -64,8 +66,10 @@ export const connectDevtools = async (
     browserRpc,
     electronObjectId,
     electronRpc,
+    externalInspectPort,
     idleTimeout,
     page: firstWindow,
+    subprocessRuntime,
     sessionRpc,
     utilityContext,
     ideVersion: parsedIdeVersion,

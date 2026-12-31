@@ -71,6 +71,12 @@ export const cliFlagGroups: readonly CliFlagGroup[] = [
   {
     flags: {
       '--measure-node': boolean('Measure the main process instead of the renderer process'),
+      '--measure-node-subprocess': boolean('Measure the subprocess that the scenario starts'),
+      '--subprocess-runtime': {
+        description: 'Runtime of the measured subprocess (default: node)',
+        type: 'string',
+        values: ['node', 'bun'],
+      },
       '--inspect-extensions': boolean('Measure the extension host'),
       '--inspect-extensions-port': port('Debugging port of the extension host (default: 5870)'),
       '--inspect-shared-process': boolean('Measure the shared process'),

@@ -1,3 +1,4 @@
+import * as EnsureConnected from '../EnsureConnected/EnsureConnected.ts'
 import * as MemoryLeakFinderState from '../MemoryLeakFinderState/MemoryLeakFinderState.ts'
 import * as WaitForCrash from '../WaitForCrash/WaitForCrash.ts'
 import type { UnknownRecord } from '../Types/Types.ts'
@@ -20,10 +21,8 @@ const doStart = async (connectionId: number): Promise<unknown> => {
 }
 
 export const start = async (connectionId: number, electronTargetId?: string): Promise<unknown> => {
-  const state = MemoryLeakFinderState.get(connectionId)
-  if (!state) {
-    throw new Error('no measure found')
-  }
+  // Only wait for a deferred connection, so that crashes are observed immediately otherwise.
+  const state = MemoryLeakFinderState.get(connectionId) || (await EnsureConnected.ensureConnected(connectionId))
   const crashInfo = WaitForCrash.waitForCrash(electronTargetId || state.rpc.targetId || '', state.rpc)
   const resultPromise = doStart(connectionId)
   let intermediateResult

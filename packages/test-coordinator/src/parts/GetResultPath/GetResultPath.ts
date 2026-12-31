@@ -13,10 +13,21 @@ const getResultRelativePath = (dirent: string): string => {
 }
 
 const getMeasureFolder = (options: RunTestsOptions): string => {
-  const { inspectExtensions, inspectIntegratedBrowser, inspectProcess, inspectPtyHost, inspectSharedProcess, measure, measureNode } =
-    options
+  const {
+    inspectExtensions,
+    inspectIntegratedBrowser,
+    inspectProcess,
+    inspectPtyHost,
+    inspectSharedProcess,
+    measure,
+    measureNode,
+    measureNodeSubprocess,
+  } = options
   if (isMemoryCityMeasure(measure)) {
     return 'memory-city'
+  }
+  if (measureNodeSubprocess) {
+    return join('node-subprocess', measure)
   }
   if (measureNode) {
     return join('node', measure)

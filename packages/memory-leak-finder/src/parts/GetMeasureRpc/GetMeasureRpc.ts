@@ -19,11 +19,11 @@ export const getMeasureRpc = async (
   excludedTargetIds: readonly string[],
   inspectExternalRuntime = false,
   externalRuntimeInspectPort = 0,
-  _externalRuntimeName = '',
+  externalRuntimeName = '',
   webSocketCompression = false,
 ): Promise<Dynamic> => {
   if (inspectExternalRuntime) {
-    return connectToDevtoolsWithJsonUrl(externalRuntimeInspectPort, webSocketCompression)
+    return connectToDevtoolsWithJsonUrl(externalRuntimeInspectPort, webSocketCompression, externalRuntimeName === 'bun' ? 'bun' : 'node')
   }
   const browserRpc = await DebuggerCreateIpcConnection.createConnection(devtoolsWebSocketUrl, { webSocketCompression })
   if (inspectIntegratedBrowser) {

@@ -62,6 +62,8 @@ export const updateState = async (newState: any): Promise<void> => {
       measure: state.measure,
       measureAfter: state.measureAfter,
       measureNode: state.measureNode || false,
+      measureNodeSubprocess: state.measureNodeSubprocess || false,
+      subprocessRuntime: state.subprocessRuntime,
       openDevtools: state.openDevtools,
       webSocketCompression: state.webSocketCompression,
       platform: state.platform,
