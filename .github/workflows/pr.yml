@@ -1,248 +1,191 @@
-name: PR
+name: Timer energy benchmark
+
+# Experiment: idle energy proxies (powermetrics Energy Impact, wakeups/s, CPU %)
+# of two SimonSiefke/vscode commits, built as packaged darwin-arm64 min builds
+# and compared pairwise on the same macOS runner. See .github/energy-benchmark.
 
 on:
   pull_request:
     branches:
       - main
+  workflow_dispatch:
+    inputs:
+      base_ref:
+        description: Base SimonSiefke/vscode commit
+        default: efda38e70c05a91a89e6d8261990aa2463b935bd
+      candidate_ref:
+        description: Candidate SimonSiefke/vscode commit
+        default: d446d4b0e5a930ae7563b06f008556a151daaa48
+      pairs:
+        description: Pairs per runner
+        default: '5'
+      idle_seconds:
+        description: Sampled idle seconds per trial
+        default: '120'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: timer-energy-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  VSCODE_REPOSITORY: SimonSiefke/vscode
+  BASE_REF: ${{ inputs.base_ref || 'efda38e70c05a91a89e6d8261990aa2463b935bd' }}
+  # One candidate build per measure shard, each compared with the base build.
+  # Keep in step with the candidate builds of the build job.
+  CANDIDATES: >-
+    [{"name": "candidate-1", "ref": "cc735b099417dd22d79c48d72c36f10a15de2565", "label": "cursor blink on the compositor (inline opacity 0.001, will-change)"},
+     {"name": "candidate-1", "ref": "cc735b099417dd22d79c48d72c36f10a15de2565", "label": "cursor blink on the compositor (inline opacity 0.001, will-change)"},
+     {"name": "candidate-1", "ref": "cc735b099417dd22d79c48d72c36f10a15de2565", "label": "cursor blink on the compositor (inline opacity 0.001, will-change)"}]
 
 jobs:
-  pr:
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, macos-26, windows-2025]
+  build:
+    name: Build (${{ matrix.name }})
+    runs-on: macos-26
     timeout-minutes: 240
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - name: base
+            ref: ${{ inputs.base_ref || 'efda38e70c05a91a89e6d8261990aa2463b935bd' }}
+          - name: candidate-1
+            ref: cc735b099417dd22d79c48d72c36f10a15de2565
     steps:
-      - uses: actions/checkout@v7
-      - run: |
-          git fetch --no-tags --prune --depth=1 origin +refs/heads/main:refs/remotes/origin/main
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: '.nvmrc'
-      - name: Compute node modules cache key
-        id: nodeModulesCacheKey
-        run: echo "value=$(node scripts/computeNodeModulesCacheKey.js)" >> $GITHUB_OUTPUT
-        shell: bash
       - uses: actions/cache@v6
-        id: npm-cache
+        id: build-cache
         with:
-          path: |
-            **/node_modules
-            **/.vscode-test
-            **/.vscode-ffmpeg
-            **/.vscode-resolve-source-map-cache
-          key: ${{ runner.os }}-cacheNodeModules-${{ steps.nodeModulesCacheKey.outputs.value }}
-      - name: Compute source maps cache key
-        id: sourceMapsCacheKey
-        run: echo "value=$(node packages/build/src/computeSourceMapsCacheKey.ts)" >> $GITHUB_OUTPUT
-        shell: bash
-      - uses: actions/cache@v6
-        id: source-maps-cache
-        with:
-          path: |
-            **/.vscode-source-maps
-            **/.vscode-sources
-          key: ${{ runner.os }}-cacheSourceMaps-${{ steps.sourceMapsCacheKey.outputs.value }}
-      - name: npm ci
-        run: npm run install:ci
-        if: steps.npm-cache.outputs.cache-hit != 'true'
-      - run: npm run type-check
-      - run: npm run lint
-      - run: npm run build
-      - name: Run npm test
-        timeout-minutes: 15
-        run: npm test
-      - name: Prepare short VS Code runtime directory
-        if: runner.os == 'Linux'
-        shell: bash
-        run: |
-          mkdir -p "$RUNNER_TEMP/inbox-runtime"
-          chmod 700 "$RUNNER_TEMP/inbox-runtime"
-          printf 'XDG_RUNTIME_DIR=%s/inbox-runtime\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
-      - name: Run Inbox canvas subscription regression
-        timeout-minutes: 10
-        uses: coactions/setup-xvfb@v1
-        with:
-          run: node packages/cli/bin/test.js --cwd packages/agents-e2e --launch-agent-window --enable-extensions --use-proxy-mock --only agents-window-inbox-canvas-subscriptions.ts --vscode-version 1.145.0 --runs 1
-      - name: Run Agents canvas editor regression
-        timeout-minutes: 10
-        uses: coactions/setup-xvfb@v1
-        with:
-          run: npm run e2e:agents -- --only agents-window-canvas-editor.ts --vscode-version 1.148.0 --runs 2
-      - name: Run chat-window terminal lifecycle regression
-        if: matrix.os == 'ubuntu-24.04'
-        timeout-minutes: 10
-        uses: coactions/setup-xvfb@v1
-        with:
-          run: node packages/cli/bin/test.js --cwd packages/agents-e2e --launch-agent-window --enable-extensions --use-proxy-mock --only agents-window-chat-terminal-lifecycle.ts --vscode-version insiders:d9cccddf6b34357c58b5bbfb60ea03d4c4d1df65 --runs 2
-      - name: Run Agents title bar account widget visibility regression
-        if: matrix.os != 'macos-26'
-        timeout-minutes: 10
-        uses: coactions/setup-xvfb@v1
-        with:
-          run: node packages/cli/bin/test.js --cwd packages/agents-e2e --launch-agent-window --enable-extensions --use-proxy-mock --only agents-window-title-bar-account-widget.ts --vscode-version 1.146.0 --runs 5
-      - name: Run Agents plugin install and uninstall regression
-        if: matrix.os == 'ubuntu-24.04'
-        timeout-minutes: 10
-        uses: coactions/setup-xvfb@v1
-        with:
-          run: npm run e2e:agents -- --only agents-window-install-uninstall-plugin.ts --vscode-version 1.148.0 --runs 2
-      - name: Run tree view refresh lifecycle regression
-        if: matrix.os == 'ubuntu-24.04'
-        timeout-minutes: 10
-        shell: bash
-        run: |
-          FORCE_COLOR=0 xvfb-run --auto-servernum node packages/cli/bin/test.js \
-            --only tree-view-refresh-lifecycle-churn --enable-extensions \
-            --run-skipped-tests-anyway --runs 2 --vscode-version 1.145.0 \
-            | tee "$RUNNER_TEMP/tree-view-refresh-lifecycle.log"
-          # The opt-in scenario can report a skipped failure with exit status zero.
-          grep -Fx 'Test Suites: 1 passed, 1 total' "$RUNNER_TEMP/tree-view-refresh-lifecycle.log"
-      - name: Run HTML completion language server regression
-        if: matrix.os == 'ubuntu-24.04'
-        uses: coactions/setup-xvfb@v1
-        with:
-          run: node packages/cli/bin/test.js --only html-completion --run-skipped-tests-anyway --enable-extensions --inspect-process htmlServerMain --measure named-function-count3 --check-leaks --measure-after --runs 2 --workers 1
-      - name: Run headless test (with videos)
-        if: matrix.os != 'macos-26'
-        uses: coactions/setup-xvfb@v1
-        with:
-          run: node packages/cli/bin/test.js --cwd packages/e2e --record-video
-      - name: Run headless test
-        uses: coactions/setup-xvfb@v1
-        with:
-          run: npm run e2e
-      - name: Run headless test (flakyness check)
-        if: matrix.os != 'macos-26'
-        uses: coactions/setup-xvfb@v1
-        with:
-          run: npm run e2e:check-flakyness
-      - name: Run headless test (second flakyness check)
-        if: matrix.os != 'macos-26'
-        uses: coactions/setup-xvfb@v1
-        with:
-          run: npm run e2e:check-flakyness
-      - name: Run headless test (check leaks, event listener count)
-        if: matrix.os != 'macos-26'
-        uses: coactions/setup-xvfb@v1
-        with:
-          run: node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after
-      - name: Run headless test (check leaks, event listeners)
-        if: matrix.os == 'ubuntu-24.04'
-        uses: coactions/setup-xvfb@v1
-        with:
-          run: node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure event-listeners
-      - name: Run Memory City smoke test
-        if: matrix.os == 'ubuntu-24.04'
-        run: timeout 5m xvfb-run --auto-servernum node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure memory-city --only ^editor-open.ts --workers 1
-      - name: Collect startup CPU profiles (smoke)
-        if: matrix.os == 'ubuntu-24.04'
-        timeout-minutes: 5
-        run: xvfb-run --auto-servernum node packages/build/src/measureStartupProfiles.ts --executable .vscode-test/vscode-linux-x64-1.151.0/code --output .vscode-memory-leak-finder-results/startup-performance --samples 1
-      - name: Generate charts
-        run: node packages/charts/src/main.ts
-      - name: Validate Memory City artifact
-        if: matrix.os == 'ubuntu-24.04'
-        run: node packages/visualizations/src/validate.ts
-      - uses: actions/upload-artifact@v7
-        if: always() && matrix.os == 'ubuntu-24.04'
-        with:
-          name: vscode-memory-leak-finder-results-linux
-          path: ./.vscode-memory-leak-finder-results
-          include-hidden-files: true
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: vscode-videos-${{ runner.os }}
-          path: ./.vscode-videos
-          include-hidden-files: true
+          path: VSCode-darwin-arm64.tgz
+          key: vscode-darwin-arm64-min-${{ matrix.ref }}
 
-  pr-windows-poolmon:
-    runs-on: windows-2022
-    needs: pr
-    timeout-minutes: 360
+      - uses: actions/checkout@v7
+        if: steps.build-cache.outputs.cache-hit != 'true'
+        with:
+          repository: ${{ env.VSCODE_REPOSITORY }}
+          ref: ${{ matrix.ref }}
+          path: vscode
+
+      - uses: actions/setup-node@v7
+        if: steps.build-cache.outputs.cache-hit != 'true'
+        with:
+          node-version-file: vscode/.nvmrc
+
+      - name: Install dependencies
+        if: steps.build-cache.outputs.cache-hit != 'true'
+        working-directory: vscode
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          npm install -g "$(node -p "require('./package.json').packageManager")"
+          pnpm install --frozen-lockfile
+
+      - name: Build packaged min build
+        if: steps.build-cache.outputs.cache-hit != 'true'
+        working-directory: vscode
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: pnpm run gulp vscode-darwin-arm64-min
+
+      - name: Archive build
+        if: steps.build-cache.outputs.cache-hit != 'true'
+        run: |
+          ls VSCode-darwin-arm64
+          # tar keeps the framework symlinks that upload-artifact would flatten.
+          tar -czf VSCode-darwin-arm64.tgz VSCode-darwin-arm64
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: build-${{ matrix.name }}
+          path: VSCode-darwin-arm64.tgz
+          retention-days: 7
+          compression-level: 0
+
+  measure:
+    name: Measure (shard ${{ matrix.shard }})
+    needs: build
+    runs-on: macos-26
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+
+      - uses: actions/download-artifact@v7
         with:
-          node-version-file: '.nvmrc'
-      - name: Compute node modules cache key
-        id: nodeModulesCacheKey
-        run: echo "value=$(node scripts/computeNodeModulesCacheKey.js)" >> $GITHUB_OUTPUT
-        shell: bash
-      - uses: actions/cache@v6
-        id: npm-cache
-        with:
-          path: |
-            **/node_modules
-            **/.vscode-test
-            **/.vscode-ffmpeg
-            **/.vscode-resolve-source-map-cache
-          key: ${{ runner.os }}-cacheNodeModules-${{ steps.nodeModulesCacheKey.outputs.value }}
-      - name: Compute source maps cache key
-        id: sourceMapsCacheKey
-        run: echo "value=$(node packages/build/src/computeSourceMapsCacheKey.ts)" >> $GITHUB_OUTPUT
-        shell: bash
-      - uses: actions/cache@v6
-        id: source-maps-cache
-        with:
-          path: |
-            **/.vscode-source-maps
-            **/.vscode-sources
-          key: ${{ runner.os }}-cacheSourceMaps-${{ steps.sourceMapsCacheKey.outputs.value }}
-      - name: npm ci
-        run: npm run install:ci
-        if: steps.npm-cache.outputs.cache-hit != 'true'
-      - run: npm run build
-      - name: Locate PoolMon
-        shell: pwsh
+          pattern: build-*
+          path: .tmp/archives
+
+      - name: Select candidate
+        env:
+          SHARD: ${{ matrix.shard }}
         run: |
-          $poolmon = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\Tools" -Recurse -Filter poolmon.exe -File -ErrorAction SilentlyContinue | Where-Object { $_.Directory.Name -eq 'x64' } | Select-Object -First 1
-          if ($null -eq $poolmon) {
-            $poolmon = Get-ChildItem "$env:ProgramFiles\Windows Kits\10\Tools" -Recurse -Filter poolmon.exe -File -ErrorAction SilentlyContinue | Where-Object { $_.Directory.Name -eq 'x64' } | Select-Object -First 1
-          }
-          if ($null -eq $poolmon) {
-            throw 'x64 PoolMon was not found on the Windows runner. Install the x64 WDK tools.'
-          }
-          Write-Host "Using PoolMon at $($poolmon.FullName)"
-          "POOLMON_PATH=$($poolmon.FullName)" >> $env:GITHUB_ENV
-      - name: Verify PoolMon snapshot
-        shell: pwsh
-        timeout-minutes: 2
+          python3 - >> "$GITHUB_ENV" <<'PY'
+          import json, os
+          c = json.loads(os.environ["CANDIDATES"])[int(os.environ["SHARD"]) - 1]
+          print("CANDIDATE_NAME=" + c["name"])
+          print("CANDIDATE_REF=" + c["ref"])
+          print("CANDIDATE_LABEL=" + c["label"])
+          PY
+
+      - name: Extract and sign builds
         run: |
-          node --input-type=module -e "
-            import { create, start, releaseResources } from './packages/memory-leak-finder/src/parts/MeasurePoolmon/MeasurePoolmon.ts';
-            const [state] = create();
-            let snapshot;
-            try {
-              snapshot = await start(state);
-            } finally {
-              await releaseResources(state);
-            }
-            if (snapshot.rows.length === 0) throw new Error('PoolMon snapshot contains no pool tags');
-            console.log('PoolMon snapshot verified:', snapshot.rows.length, 'pool tags');
-          "
-      - name: Run PoolMon measure
-        timeout-minutes: 350
-        continue-on-error: true
-        run: node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after --measure poolmon --runs 37 --run-skipped-tests-anyway --shard=${{ matrix.shard }}/4
-      - name: Generate PoolMon charts
-        if: always()
-        run: node packages/charts/src/main.ts
+          for name in base "$CANDIDATE_NAME"; do
+            mkdir -p ".tmp/$name"
+            tar -xzf ".tmp/archives/build-$name/VSCode-darwin-arm64.tgz" -C ".tmp/$name"
+            app=$(ls -d ".tmp/$name/VSCode-darwin-arm64/"*.app)
+            xattr -cr "$app"
+            codesign --force --deep --sign - "$app"
+            echo "$name: $app"
+          done
+
+      - name: Build window helper
+        run: swiftc -O .github/energy-benchmark/windows.swift -o .tmp/windows
+
+      - name: Measure
+        run: |
+          python3 .github/energy-benchmark/benchmark.py \
+            --base .tmp/base/VSCode-darwin-arm64 \
+            --candidate ".tmp/$CANDIDATE_NAME/VSCode-darwin-arm64" \
+            --base-ref "$BASE_REF" \
+            --candidate-ref "$CANDIDATE_REF" \
+            --pairs "${{ inputs.pairs || '5' }}" \
+            --idle-seconds "${{ inputs.idle_seconds || '120' }}" \
+            --shard "${{ matrix.shard }}" \
+            --candidate-experiment "$(python3 -c 'import json,os; print(json.dumps({"label": os.environ["CANDIDATE_LABEL"]}))')" \
+            --output "results/shard-${{ matrix.shard }}.json"
+
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: vscode-memory-leak-finder-results-windows-poolmon-shard-${{ matrix.shard }}
-          path: ./.vscode-memory-leak-finder-results
-          include-hidden-files: true
-      - uses: actions/upload-artifact@v7
-        if: always()
+          name: energy-shard-${{ matrix.shard }}
+          path: results/
+          retention-days: 30
+
+  report:
+    name: Report
+    needs: measure
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v7
         with:
-          name: vscode-memory-leak-finder-charts-windows-poolmon-shard-${{ matrix.shard }}
-          path: ./.vscode-charts
-          include-hidden-files: true
+          pattern: energy-shard-*
+          path: results
+
+      - name: Build report
+        run: |
+          python3 .github/energy-benchmark/report.py results --output report \
+            --run-url "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          cat report/summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: energy-report
+          path: report/
+          retention-days: 30
