@@ -1,0 +1,24 @@
+{
+  "name": "chat-tab-and-workspace-context",
+  "displayName": "Chat Context",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "chat-tab-and-workspace-context.run",
+        "title": "Chat Context: Run"
+      }
+    ]
+  },
+  "enabledApiProposals": [
+    "chatContextProvider"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ]
+}

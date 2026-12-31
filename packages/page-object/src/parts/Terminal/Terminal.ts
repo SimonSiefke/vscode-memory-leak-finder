@@ -1,3 +1,4 @@
+import { moveMouse } from '../MoveMouse/MoveMouse.ts'
 import * as Panel from '../Panel/Panel.ts'
 import * as QuickPick from '../QuickPick/QuickPick.ts'
 import * as WellKnownCommands from '../WellKnownCommands/WellKnownCommands.ts'
@@ -540,6 +541,41 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         await page.waitForIdle()
       } catch (error) {
         throw new VError(error, `Failed to verify terminal initial hint`)
+      }
+    },
+    async hoverSecondLinkWhileFirstHoverIsLocked({ firstLink, secondLink }: { firstLink: string; secondLink: string }) {
+      const dispatchAlt = async (type: string) => {
+        await page.evaluate({
+          expression: `(() => {
+  const target = document.activeElement || document.body
+  target.dispatchEvent(new KeyboardEvent('${type}', { altKey: ${type === 'keydown'}, bubbles: true, code: 'AltLeft', key: 'Alt', keyCode: 18 }))
+})()`,
+        })
+      }
+      try {
+        const getLink = (text: string) => page.locator('.terminal .xterm-rows > div > span', { hasExactText: text })
+        const first = getLink(firstLink)
+        const second = getLink(secondLink)
+        await expect(first).toBeVisible()
+        await expect(second).toBeVisible()
+        await moveMouse(page, first)
+        const hover = page.locator('.monaco-hover')
+        await expect(hover).toBeVisible()
+        // the hover puts a target element over the link, which is now below the mouse
+        await moveMouse(page, first)
+        // the alt key keeps the hover open while the mouse moves away
+        await dispatchAlt('keydown')
+        await expect(page.locator('.workbench-hover-container.locked')).toBeVisible()
+        await moveMouse(page, second)
+        // the hover of the second link is requested after a delay, but not shown
+        await new Promise((resolve) => setTimeout(resolve, 1500))
+        await expect(hover).toHaveCount(1)
+        await moveMouse(page, page.locator('.part.editor'))
+        await dispatchAlt('keyup')
+        await expect(hover).toBeHidden()
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to hover terminal link ${secondLink} while another hover is locked`)
       }
     },
     async shouldUseGpuAcceleration(enabled: boolean) {

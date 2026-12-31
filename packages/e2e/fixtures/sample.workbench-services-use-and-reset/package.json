@@ -1,0 +1,21 @@
+{
+  "name": "workbench-services-use-and-reset",
+  "displayName": "Services Use",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.0",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "services-use.run",
+        "title": "Services Use: Run"
+      }
+    ]
+  }
+}

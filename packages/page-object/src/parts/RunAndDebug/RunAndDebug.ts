@@ -1,3 +1,4 @@
+import { moveMouse } from '../MoveMouse/MoveMouse.ts'
 import type { CreateParams } from '../CreateParams/CreateParams.ts'
 import * as QuickPick from '../QuickPick/QuickPick.ts'
 import * as WellKnownCommands from '../WellKnownCommands/WellKnownCommands.ts'
@@ -284,6 +285,29 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         await expect(row).toBeVisible()
       } catch (error) {
         throw new VError(error, `Failed to verify watch expression ${expression} with value ${value}`)
+      }
+    },
+    async hideVariableHoverWithMouse() {
+      try {
+        await moveMouse(page, page.locator('.part.editor .view-line').first())
+        await expect(page.locator('.monaco-hover .debug-var-hover-pre')).toBeHidden()
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to hide the variable hover`)
+      }
+    },
+    async showVariableLinkHoverWithMouse({ variableName, variableValue }: { variableName: string; variableValue: string }) {
+      try {
+        const row = page.locator(`.debug-variables [aria-label="${variableName}, value ${variableValue}"]`)
+        await expect(row).toBeVisible()
+        await moveMouse(page, row.locator('.value'))
+        const content = page.locator('.monaco-hover .debug-var-hover-pre')
+        await expect(content).toBeVisible()
+        await expect(content).toHaveText(variableValue)
+        await expect(content.locator('a')).toBeVisible()
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to show the hover of variable ${variableName}`)
       }
     },
     async startRunAndDebug({ debugConfiguration = '', debugLabel = 'Node.js', viaIcon = false } = {}) {

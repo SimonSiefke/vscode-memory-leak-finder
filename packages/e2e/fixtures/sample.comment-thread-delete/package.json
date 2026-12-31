@@ -1,0 +1,25 @@
+{
+  "name": "comment-thread-delete",
+  "displayName": "Comment Thread Delete",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "comment-thread-delete.add",
+        "title": "Comment Thread Delete: Add"
+      },
+      {
+        "command": "comment-thread-delete.delete",
+        "title": "Comment Thread Delete: Delete"
+      }
+    ]
+  }
+}

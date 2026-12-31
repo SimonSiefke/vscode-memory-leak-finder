@@ -1,0 +1,13 @@
+{
+  "name": "notification-source-d",
+  "displayName": "Notification Source D",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.74.0"
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js"
+}

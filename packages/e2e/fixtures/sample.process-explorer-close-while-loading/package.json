@@ -1,0 +1,21 @@
+{
+  "name": "process-explorer-close-while-loading",
+  "displayName": "Process Explorer Close While Loading",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.74.0"
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "processExplorerFixture.openAndClose",
+        "title": "Process Explorer Fixture: Open And Close"
+      }
+    ]
+  }
+}

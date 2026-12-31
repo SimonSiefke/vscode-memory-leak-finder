@@ -1,0 +1,48 @@
+{
+  "name": "chat-file-tree-and-new-chat",
+  "displayName": "Chat File Tree",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "contributes": {
+    "chatParticipants": [
+      {
+        "id": "chat-file-tree.participant",
+        "name": "scaffold",
+        "fullName": "Scaffold",
+        "description": "Answers with a file tree",
+        "isDefault": true,
+        "modes": [
+          "agent",
+          "ask",
+          "edit"
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "chat-file-tree.run",
+        "title": "Chat File Tree: Run"
+      }
+    ],
+    "languageModelChatProviders": [
+      {
+        "vendor": "copilot",
+        "displayName": "Test"
+      }
+    ]
+  },
+  "enabledApiProposals": [
+    "chatParticipantAdditions",
+    "chatParticipantPrivate",
+    "chatProvider",
+    "defaultChatParticipant",
+    "languageModelProxy"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ]
+}

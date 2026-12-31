@@ -1,0 +1,22 @@
+{
+  "name": "sample-test-inline-output",
+  "displayName": "Test Inline Output",
+  "publisher": "vscode-memory-leak-finder",
+  "version": "0.0.0",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "test-inline-output.fill",
+        "title": "Test Inline Output: Fill History"
+      },
+      {
+        "command": "test-inline-output.run",
+        "title": "Test Inline Output: Run"
+      }
+    ]
+  }
+}

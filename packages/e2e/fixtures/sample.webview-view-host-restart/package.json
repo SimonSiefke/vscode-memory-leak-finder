@@ -1,0 +1,30 @@
+{
+  "name": "webview-view-host-restart",
+  "displayName": "Webview View Host Restart",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.0",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "webview-view-host-restart.show",
+        "title": "Webview View Host Restart: Show View"
+      }
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "webviewViewHostRestart.view",
+          "name": "Webview View",
+          "type": "webview"
+        }
+      ]
+    }
+  }
+}

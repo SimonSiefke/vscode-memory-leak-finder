@@ -1,0 +1,50 @@
+{
+  "name": "extension-editors-and-views-in-use-and-restart",
+  "displayName": "Editors And Views In Use",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.0",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "commands": [
+      {
+        "command": "editors-in-use.start",
+        "title": "Editors And Views In Use: Start All"
+      }
+    ],
+    "customEditors": [
+      {
+        "viewType": "editorsInUse.custom",
+        "displayName": "Editors In Use",
+        "selector": [
+          {
+            "filenamePattern": "*.in-use-custom"
+          }
+        ]
+      }
+    ],
+    "notebooks": [
+      {
+        "type": "editors-in-use-notebook",
+        "displayName": "Editors In Use",
+        "selector": [
+          {
+            "filenamePattern": "*.in-use-notebook"
+          }
+        ]
+      }
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "editorsInUse.webview",
+          "name": "Webview In Use",
+          "type": "webview"
+        }
+      ]
+    }
+  }
+}

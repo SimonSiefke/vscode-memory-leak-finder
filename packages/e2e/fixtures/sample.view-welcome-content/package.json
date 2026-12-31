@@ -1,0 +1,22 @@
+{
+  "name": "view-welcome-content",
+  "displayName": "View Welcome Content",
+  "description": "Adds welcome content to the explorer of an empty window and to the debug view",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "contributes": {
+    "viewsWelcome": [
+      {
+        "view": "explorer",
+        "contents": "Create a sample project.\n[Create Project](command:workbench.action.files.newUntitledFile)"
+      },
+      {
+        "view": "debug",
+        "contents": "Create a sample launch configuration.\n[Create Configuration](command:debug.addConfiguration)"
+      }
+    ]
+  }
+}

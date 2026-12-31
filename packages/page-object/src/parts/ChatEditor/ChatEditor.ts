@@ -1281,5 +1281,16 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         await new Promise((resolve) => setTimeout(resolve, 200))
       }
     },
+    async openAttachedNotebookOutput(fileName: string) {
+      try {
+        await page.waitForIdle()
+        const attachment = page.locator(`.chat-attached-context [aria-label^="Attached Notebook output, ${fileName}"]`)
+        await expect(attachment).toBeVisible({ timeout: 10_000 })
+        await attachment.click()
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to open attached notebook output of ${fileName}`)
+      }
+    },
   }
 }

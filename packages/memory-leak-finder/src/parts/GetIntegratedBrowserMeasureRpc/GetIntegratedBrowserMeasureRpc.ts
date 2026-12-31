@@ -13,6 +13,16 @@ const isHttpPageTarget = (target: TargetInfo, excludedTargetIds: ReadonlySet<str
   return target.type === 'page' && !excludedTargetIds.has(target.targetId) && /^https?:\/\//.test(target.url || '')
 }
 
+const isNotebookRendererTarget = (target: TargetInfo, excludedTargetIds: ReadonlySet<string>): boolean => {
+  return target.type === 'iframe' && !excludedTargetIds.has(target.targetId) && /[?&]purpose=notebookRenderer(&|$)/.test(target.url || '')
+}
+
+const isExtensionWebviewTarget = (target: TargetInfo, excludedTargetIds: ReadonlySet<string>): boolean => {
+  return (
+    target.type === 'iframe' && !excludedTargetIds.has(target.targetId) && /^vscode-webview:.*[?&]extensionId=[^&]/.test(target.url || '')
+  )
+}
+
 const formatPageTargets = (targets: readonly TargetInfo[]): string => {
   const pageTargets = targets.filter((target) => target.type === 'page')
   if (pageTargets.length === 0) {
@@ -28,7 +38,10 @@ const formatPageTargets = (targets: readonly TargetInfo[]): string => {
 export const getIntegratedBrowserMeasureRpc = async (browserRpc: Dynamic, excludedTargetIds: readonly string[]): Promise<Dynamic> => {
   const targets = (await DevtoolsProtocolTarget.getTargets(browserRpc)) as readonly TargetInfo[]
   const excluded = new Set(excludedTargetIds)
-  const target = targets.find((entry) => isHttpPageTarget(entry, excluded))
+  const target =
+    targets.find((entry) => isHttpPageTarget(entry, excluded)) ||
+    targets.find((entry) => isNotebookRendererTarget(entry, excluded)) ||
+    targets.find((entry) => isExtensionWebviewTarget(entry, excluded))
   if (!target) {
     throw new Error(`Failed to find new integrated browser HTTP(S) page target. Available page targets: ${formatPageTargets(targets)}`)
   }

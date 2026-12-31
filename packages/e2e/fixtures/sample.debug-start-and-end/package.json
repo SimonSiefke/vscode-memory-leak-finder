@@ -1,0 +1,27 @@
+{
+  "name": "debug-start-and-end",
+  "displayName": "Debug Start And End",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "debuggers": [
+      {
+        "type": "start-and-end",
+        "label": "Start And End"
+      }
+    ],
+    "commands": [
+      {
+        "command": "debug-start-and-end.run",
+        "title": "Debug Start And End: Run"
+      }
+    ]
+  }
+}

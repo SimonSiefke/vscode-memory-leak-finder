@@ -192,6 +192,17 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Failed to leave the notebook cell editor`)
       }
     },
+    // A markdown cell hides its editor and shows the preview again. Escape closes a visible notification first.
+    async leaveMarkdownCellEditor() {
+      try {
+        await page.keyboard.press('Escape')
+        const editor = page.locator('.notebook-editor .markdown-cell-row').first().locator('.monaco-editor')
+        await expect(editor).toBeHidden()
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to leave the markdown cell editor`)
+      }
+    },
     // The list ignores the wheel events of scrollDown, so this uses the keys for the last and first cell.
     async scrollFirstCellOutOfView() {
       try {
@@ -431,6 +442,23 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         await page.waitForIdle()
       } catch (error) {
         throw new VError(error, `Failed to verify that the notebook variables view is hidden`)
+      }
+    },
+    // the focus must be on the cell list and not in a cell editor
+    async undo() {
+      try {
+        await page.keyboard.press('Control+Z')
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to undo in notebook`)
+      }
+    },
+    async redo() {
+      try {
+        await page.keyboard.press('Control+Shift+Z')
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to redo in notebook`)
       }
     },
   }

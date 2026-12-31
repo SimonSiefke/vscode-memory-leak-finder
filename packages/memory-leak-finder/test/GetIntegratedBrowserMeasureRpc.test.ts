@@ -125,3 +125,91 @@ test('getIntegratedBrowserMeasureRpc - errors when no new http page exists', asy
     'Failed to find new integrated browser HTTP(S) page target',
   )
 })
+
+test('getIntegratedBrowserMeasureRpc - selects the notebook output webview when there is no http page', async () => {
+  const attached: string[] = []
+  const rpc = {
+    callbacks: {},
+    connectionClosed: () => false,
+    listeners: {},
+    onceListeners: {},
+    dispose() {},
+    invoke(method: string, params: any) {
+      if (method === 'Target.getTargets') {
+        return {
+          result: {
+            targetInfos: [
+              { targetId: 'workbench', type: 'page', url: 'vscode-file://workbench' },
+              { targetId: 'webview', type: 'iframe', url: 'vscode-webview://a/index.html?id=1&purpose=webviewView' },
+              { targetId: 'notebook', type: 'iframe', url: 'vscode-webview://b/index.html?id=2&purpose=notebookRenderer' },
+            ],
+          },
+        }
+      }
+      if (method === 'Target.attachToTarget') {
+        attached.push(params.targetId)
+        return { result: { sessionId: 'notebook-session' } }
+      }
+      return { result: {} }
+    },
+    invokeWithSession() {
+      return { result: {} }
+    },
+    off() {},
+    on() {},
+    once() {
+      return Promise.resolve({})
+    },
+  }
+
+  const sessionRpc = await getIntegratedBrowserMeasureRpc(rpc, ['workbench'])
+
+  expect(sessionRpc.sessionId).toBe('notebook-session')
+  expect(attached).toEqual(['notebook'])
+})
+
+test('getIntegratedBrowserMeasureRpc - selects an extension webview when there is no http page and no notebook', async () => {
+  const attached: string[] = []
+  const rpc = {
+    callbacks: {},
+    connectionClosed: () => false,
+    listeners: {},
+    onceListeners: {},
+    dispose() {},
+    invoke(method: string, params: any) {
+      if (method === 'Target.getTargets') {
+        return {
+          result: {
+            targetInfos: [
+              { targetId: 'workbench', type: 'page', url: 'vscode-file://workbench' },
+              { targetId: 'webview', type: 'iframe', url: 'vscode-webview://a/index.html?id=1&extensionId=&purpose=webviewView' },
+              {
+                targetId: 'preview',
+                type: 'iframe',
+                url: 'vscode-webview://b/index.html?id=2&extensionId=vscode.media-preview&purpose=customEditor',
+              },
+            ],
+          },
+        }
+      }
+      if (method === 'Target.attachToTarget') {
+        attached.push(params.targetId)
+        return { result: { sessionId: 'preview-session' } }
+      }
+      return { result: {} }
+    },
+    invokeWithSession() {
+      return { result: {} }
+    },
+    off() {},
+    on() {},
+    once() {
+      return Promise.resolve({})
+    },
+  }
+
+  const sessionRpc = await getIntegratedBrowserMeasureRpc(rpc, ['workbench'])
+
+  expect(sessionRpc.sessionId).toBe('preview-session')
+  expect(attached).toEqual(['preview'])
+})

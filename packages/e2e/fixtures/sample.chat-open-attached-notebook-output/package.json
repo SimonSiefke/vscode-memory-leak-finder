@@ -1,0 +1,54 @@
+{
+  "name": "chat-open-attached-notebook-output",
+  "displayName": "Chat Notebook Output",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "contributes": {
+    "chatParticipants": [
+      {
+        "id": "chat-notebook-output.participant",
+        "name": "editor",
+        "fullName": "Editor",
+        "description": "Edits files",
+        "isDefault": true,
+        "modes": [
+          "agent",
+          "ask",
+          "edit"
+        ],
+        "locations": [
+          "panel",
+          "editor",
+          "terminal",
+          "notebook"
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "chat-notebook-output.attach",
+        "title": "Chat Notebook Output: Attach"
+      }
+    ],
+    "languageModelChatProviders": [
+      {
+        "vendor": "copilot",
+        "displayName": "Test"
+      }
+    ]
+  },
+  "enabledApiProposals": [
+    "chatParticipantAdditions",
+    "chatParticipantPrivate",
+    "chatProvider",
+    "defaultChatParticipant",
+    "languageModelProxy"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ]
+}

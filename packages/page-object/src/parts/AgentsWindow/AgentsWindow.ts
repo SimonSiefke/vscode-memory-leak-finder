@@ -347,6 +347,11 @@ export const create = (params: CreateParams) => {
       await rowFor(title).click()
       await this.shouldHaveRequest(title)
     },
+    async openChatWithTerminalCommand(title: string) {
+      await rowFor(title).click()
+      await expect(page.locator(`${sessionRows}.selected`, { hasText: title })).toBeVisible({ timeout: 30_000 })
+      await this.shouldHaveTerminalCommands(1)
+    },
     async shouldHaveCanvasEditor(visible: boolean) {
       const canvas = page.locator(`${workbench} .part.editor .session-canvas-editor`)
       if (visible) await expect(canvas).toBeVisible()
@@ -575,12 +580,13 @@ export const create = (params: CreateParams) => {
       await expect(trigger).toBeVisible({ timeout: 30_000 })
       await page.waitForIdle()
       await trigger.click()
-      await expect(page.locator('.context-view .monaco-menu .action-label').first()).toBeVisible()
+      // Chat also keeps a hidden response-selection menu in the document.
+      await expect(page.locator('.context-view.monaco-menu-container:not(.chat-response-selection-menu) .actions-container')).toBeVisible()
       await page.waitForIdle()
     },
     async closeSessionFilterMenu() {
       await page.keyboard.press('Escape')
-      await expect(page.locator('.context-view .monaco-menu .action-label')).toBeHidden()
+      await expect(page.locator('.context-view.monaco-menu-container:not(.chat-response-selection-menu) .actions-container')).toBeHidden()
       await page.waitForIdle()
     },
     async openAddContextPicker() {

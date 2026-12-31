@@ -1,0 +1,57 @@
+{
+  "name": "chat-new-chat-while-output-renders",
+  "displayName": "Chat Output Renders",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "contributes": {
+    "chatParticipants": [
+      {
+        "id": "chat-output-renders.participant",
+        "name": "diagram",
+        "fullName": "Diagram",
+        "description": "Answers with a diagram",
+        "isDefault": true,
+        "modes": [
+          "agent",
+          "ask",
+          "edit"
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "chat-output-renders.run",
+        "title": "Chat Output Renders: Run"
+      }
+    ],
+    "languageModelChatProviders": [
+      {
+        "vendor": "copilot",
+        "displayName": "Test"
+      }
+    ],
+    "chatOutputRenderers": [
+      {
+        "viewType": "chatOutputRenders.diagram",
+        "codeBlockLanguageIdentifiers": [
+          "slow-diagram"
+        ]
+      }
+    ]
+  },
+  "enabledApiProposals": [
+    "chatOutputRenderer",
+    "chatParticipantAdditions",
+    "chatParticipantPrivate",
+    "chatProvider",
+    "defaultChatParticipant",
+    "languageModelProxy"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "name": "sample-walkthrough-context",
+  "displayName": "Walkthrough Context",
+  "description": "Contributes a walkthrough whose steps are completed by context keys",
+  "publisher": "sample",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "walkthroughs": [
+      {
+        "id": "sampleWalkthrough",
+        "title": "Get Started with Walkthrough Context",
+        "description": "Sample walkthrough",
+        "steps": [
+          {
+            "id": "openFolder",
+            "title": "Open a folder",
+            "description": "Open a folder to start.",
+            "media": {
+              "markdown": "./step.md"
+            },
+            "completionEvents": [
+              "onContext:workspaceFolderCount != 0"
+            ]
+          },
+          {
+            "id": "openEditor",
+            "title": "Open a sample file",
+            "description": "Open a file with the extension sample.",
+            "media": {
+              "markdown": "./step.md"
+            },
+            "completionEvents": [
+              "onContext:resourceExtname == .sample"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

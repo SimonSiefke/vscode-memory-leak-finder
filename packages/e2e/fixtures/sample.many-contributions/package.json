@@ -1,0 +1,307 @@
+{
+  "name": "many-contributions",
+  "displayName": "Many Contributions",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.0",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onCommand:many-contributions.never"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "many-contributions.never",
+        "title": "Many Contributions: Never",
+        "icon": "$(beaker)"
+      }
+    ],
+    "submenus": [
+      {
+        "id": "many-contributions.submenu",
+        "label": "Many Contributions"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "submenu": "many-contributions.submenu"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "many-contributions.never",
+          "group": "navigation",
+          "when": "resourceExtname == .manyc"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "many-contributions.never",
+          "when": "view == manyContributionsTree"
+        }
+      ],
+      "many-contributions.submenu": [
+        {
+          "command": "many-contributions.never"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "many-contributions.never",
+        "key": "ctrl+alt+shift+f11"
+      }
+    ],
+    "configuration": {
+      "title": "Many Contributions",
+      "properties": {
+        "manyContributions.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enabled"
+        }
+      }
+    },
+    "configurationDefaults": {
+      "[manyc]": {
+        "editor.tabSize": 3
+      }
+    },
+    "languages": [
+      {
+        "id": "manyc",
+        "extensions": [
+          ".manyc"
+        ],
+        "aliases": [
+          "Many C"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "manyc",
+        "scopeName": "source.manyc",
+        "path": "./manyc.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "manyc",
+        "path": "./snippets.json"
+      }
+    ],
+    "themes": [
+      {
+        "id": "Many Contributions Dark",
+        "label": "Many Contributions Dark",
+        "uiTheme": "vs-dark",
+        "path": "./theme.json"
+      }
+    ],
+    "iconThemes": [
+      {
+        "id": "many-contributions-icons",
+        "label": "Many Contributions Icons",
+        "path": "./icons.json"
+      }
+    ],
+    "colors": [
+      {
+        "id": "manyContributions.color",
+        "description": "Color",
+        "defaults": {
+          "dark": "#ff0000",
+          "light": "#00ff00"
+        }
+      }
+    ],
+    "semanticTokenTypes": [
+      {
+        "id": "manyType",
+        "description": "Type"
+      }
+    ],
+    "semanticTokenModifiers": [
+      {
+        "id": "manyModifier",
+        "description": "Modifier"
+      }
+    ],
+    "semanticTokenScopes": [
+      {
+        "language": "manyc",
+        "scopes": {
+          "manyType": [
+            "entity.name.many"
+          ]
+        }
+      }
+    ],
+    "jsonValidation": [
+      {
+        "fileMatch": "*.manyc.json",
+        "url": "./schema.json"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "manyContributions",
+          "title": "Many Contributions",
+          "icon": "./icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "manyContributions": [
+        {
+          "id": "manyContributionsTree",
+          "name": "Many Tree"
+        }
+      ],
+      "explorer": [
+        {
+          "id": "manyContributionsExplorer",
+          "name": "Many Explorer"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "manyContributionsTree",
+        "contents": "Nothing here"
+      }
+    ],
+    "walkthroughs": [
+      {
+        "id": "many",
+        "title": "Many Contributions",
+        "description": "Walkthrough",
+        "steps": [
+          {
+            "id": "one",
+            "title": "One",
+            "description": "Step",
+            "media": {
+              "markdown": "./step.md"
+            }
+          }
+        ]
+      }
+    ],
+    "taskDefinitions": [
+      {
+        "type": "manyc",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        }
+      }
+    ],
+    "problemPatterns": [
+      {
+        "name": "manyc",
+        "regexp": "^(.*):(\\d+): (.*)$",
+        "file": 1,
+        "line": 2,
+        "message": 3
+      }
+    ],
+    "problemMatchers": [
+      {
+        "name": "manyc",
+        "owner": "manyc",
+        "fileLocation": "absolute",
+        "pattern": "$manyc"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "manyc",
+        "label": "Many C",
+        "languages": [
+          "manyc"
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "properties": {
+              "program": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "breakpoints": [
+      {
+        "language": "manyc"
+      }
+    ],
+    "customEditors": [
+      {
+        "viewType": "manyContributions.editor",
+        "displayName": "Many Editor",
+        "selector": [
+          {
+            "filenamePattern": "*.manyeditor"
+          }
+        ],
+        "priority": "option"
+      }
+    ],
+    "notebooks": [
+      {
+        "type": "many-notebook",
+        "displayName": "Many Notebook",
+        "selector": [
+          {
+            "filenamePattern": "*.manynb"
+          }
+        ]
+      }
+    ],
+    "notebookRenderer": [
+      {
+        "id": "many-renderer",
+        "displayName": "Many Renderer",
+        "entrypoint": "./renderer.js",
+        "mimeTypes": [
+          "application/x-many"
+        ]
+      }
+    ],
+    "terminal": {
+      "profiles": [
+        {
+          "id": "manyContributions.terminal",
+          "title": "Many Terminal"
+        }
+      ]
+    },
+    "authentication": [
+      {
+        "id": "many-contributions-auth",
+        "label": "Many Auth"
+      }
+    ],
+    "resourceLabelFormatters": [
+      {
+        "scheme": "manyc",
+        "formatting": {
+          "label": "${path}",
+          "separator": "/"
+        }
+      }
+    ]
+  }
+}

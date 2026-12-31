@@ -1,0 +1,40 @@
+{
+  "name": "notebook-rich-outputs",
+  "displayName": "Notebook Rich Outputs",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "notebooks": [
+      {
+        "type": "vmlf-rich-outputs-notebook",
+        "displayName": "Cell outputs fixture notebook",
+        "selector": [
+          {
+            "filenamePattern": "*.vmlf-rich-outputs"
+          }
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "notebook-rich-outputs.open",
+        "title": "Notebook Rich Outputs: Open Notebook"
+      },
+      {
+        "command": "notebook-rich-outputs.add",
+        "title": "Notebook Rich Outputs: Add Cell"
+      },
+      {
+        "command": "notebook-rich-outputs.delete",
+        "title": "Notebook Rich Outputs: Delete Cell"
+      }
+    ]
+  }
+}

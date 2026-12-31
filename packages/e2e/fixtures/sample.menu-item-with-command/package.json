@@ -1,0 +1,24 @@
+{
+  "name": "menu-item-with-command",
+  "displayName": "Menu Item With Command",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.0",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "menu-item-with-command.hello",
+        "title": "Menu Item With Command: Hello"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "menu-item-with-command.hello"
+        }
+      ]
+    }
+  }
+}

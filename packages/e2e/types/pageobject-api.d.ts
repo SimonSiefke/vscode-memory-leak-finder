@@ -112,6 +112,7 @@ export interface AgentsWindow {
   openAutomations(): Promise<void>
   shouldHaveAutomationsHidden(): Promise<void>
   deleteChatAndUndo(title: string): Promise<void>
+  openChatWithTerminalCommand(title: string): Promise<void>
 }
 
 export interface ActivityBar {
@@ -188,6 +189,7 @@ export interface ChatEditor {
   waitForLatestExchange(message: any): Promise<void>
   waitForNewWindow(options: any, electron: any): Promise<number>
   waitForWindowCount(electron: any, expectedCount: any): Promise<void>
+  openAttachedNotebookOutput(fileName: string): Promise<void>
 }
 export interface ColorPicker {
   close(): Promise<void>
@@ -260,6 +262,7 @@ export interface Comments {
   collapseAll(): Promise<void>
   expandAll(): Promise<void>
   shouldBeVisible(): Promise<void>
+  shouldBeHidden(): Promise<void>
 }
 export interface DropDownContextMenu {
   close(): Promise<void>
@@ -445,6 +448,7 @@ export interface Editor {
   openViaCommand(command: string, tabName: string): Promise<void>
   showDebugHoverWithMouse(options: { expectedValue: string; nth?: number; variable: string }): Promise<void>
   shouldHavePendingChatEdits(): Promise<void>
+  shouldHaveInlineTestOutput(text: string, options?: { timeout?: number }): Promise<void>
 }
 export interface EditorFind {
   shouldHaveMatchesCount(text: string): Promise<void>
@@ -591,6 +595,7 @@ export interface ExtensionDetailView {
   shouldHaveHeading(text: any): Promise<void>
   shouldHaveTab(text: any): Promise<void>
   shouldHaveRuntimeStatus(text: string): Promise<void>
+  enableDisabledExtension(): Promise<void>
 }
 export interface ExternalRuntime {
   attachExternalRuntime(options: { command: string; inspectPort: number }): Promise<void>
@@ -727,6 +732,9 @@ export interface Notebook {
   scrollFirstCellIntoView(): Promise<void>
   scrollFirstCellOutOfView(): Promise<void>
   shouldHaveCellCount(count: number): Promise<void>
+  leaveMarkdownCellEditor(): Promise<void>
+  undo(): Promise<void>
+  redo(): Promise<void>
 }
 export interface NotebookInlineChat {
   hide(): Promise<void>
@@ -738,6 +746,8 @@ export interface Notification {
   closeAll(options?: { force?: boolean }): Promise<void>
   shouldHaveItem(expectedMessage: any): Promise<void>
   shouldHaveMessage(expectedMessage: string): Promise<void>
+  openDoNotDisturbMenu(): Promise<void>
+  showCenterWithCount(count: number): Promise<void>
 }
 export interface Outline {
   focus(): Promise<void>
@@ -799,6 +809,8 @@ export interface Profile {
   export(options: any): Promise<void>
   remove(info: any): Promise<void>
   removeOtherProfiles(): Promise<void>
+  removeAndWait(info: any): Promise<void>
+  switchTo(options: { badge: string; name: string }): Promise<void>
 }
 export interface QuickPick {
   fill(value: string): Promise<void>
@@ -856,6 +868,8 @@ export interface RunAndDebug {
   takeCpuProfile(options: any): Promise<void>
   waitForPaused(options?: any): Promise<void>
   waitForPausedOnException(options?: any): Promise<void>
+  hideVariableHoverWithMouse(): Promise<void>
+  showVariableLinkHoverWithMouse(options: { variableName: string; variableValue: string }): Promise<void>
 }
 export interface RunningExtensions {
   show(): Promise<void>
@@ -1115,6 +1129,7 @@ export interface Terminal {
   shouldUseGpuAcceleration(enabled: boolean): Promise<void>
   shouldHaveInitialHint(): Promise<void>
   showWithShellIntegration(): Promise<void>
+  hoverSecondLinkWhileFirstHoverIsLocked(options: { firstLink: string; secondLink: string }): Promise<void>
 }
 export interface TerminalInlineChat {
   hide(): Promise<void>

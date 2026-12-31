@@ -1,0 +1,43 @@
+{
+  "name": "notebook-inline-values",
+  "displayName": "Notebook Inline Values",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "notebooks": [
+      {
+        "type": "vmlf-inline-values-notebook",
+        "displayName": "Inline values fixture notebook",
+        "selector": [
+          {
+            "filenamePattern": "*.vmlf-inline-values"
+          }
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "notebook-inline-values.open",
+        "title": "Notebook Inline Values: Open Notebook"
+      },
+      {
+        "command": "notebook-inline-values.add",
+        "title": "Notebook Inline Values: Add Cell"
+      },
+      {
+        "command": "notebook-inline-values.delete",
+        "title": "Notebook Inline Values: Delete Cell"
+      }
+    ],
+    "configurationDefaults": {
+      "notebook.inlineValues": "auto"
+    }
+  }
+}

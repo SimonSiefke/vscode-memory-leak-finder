@@ -24,6 +24,14 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Failed to expand all comments`)
       }
     },
+    async shouldBeHidden() {
+      try {
+        await expect(comment).toBeHidden({ timeout: 15_000 })
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to verify that the comment is hidden`)
+      }
+    },
     async shouldBeVisible() {
       try {
         await expect(comment).toBeVisible({ timeout: 15_000 })
