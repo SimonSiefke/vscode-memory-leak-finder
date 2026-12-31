@@ -854,7 +854,7 @@ node packages/cli/bin/test.js --cwd packages/e2e  --check-leaks --measure-after 
 
 ### Script compilation evaluation
 
-See [the script-compilation-evaluation measure](docs/measures/script-compilation-evaluation.md) for coverage, result fields, and limitations.
+See [the script-compilation-evaluation measure](packages/docs/site/measures/script-compilation-evaluation.md) for coverage, result fields, and limitations.
 
 ```sh
 node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after --measure script-compilation-evaluation --only base
@@ -976,14 +976,12 @@ node packages/cli/bin/test.js --cwd packages/e2e  --check-leaks --measure-after 
 - packages/e2e: The e2e test scenarios
 - packages/file-watcher-worker: Watch files for changes
 - packages/injected-code: Code injected to the page for e2e tests
-- packages/memory-leak-finder: Library for finding memory leaks
-- packages/memory-leak-worker: Process for finding memory leaks (uses the library from above)
+- packages/memory-leak-finder: Library and worker process for finding memory leaks
 - packages/page-object: Page Object Model to simplify e2e tests
 - packages/source-map-worker: Functions for querying original positions and function names using source maps
-- packages/test-coordinator: Determines which tests to run, launches VSCode, file-watcher-worker, test-worker, memory-leak-worker, video-recording-worker
+- packages/test-coordinator: Determines which tests to run, launches VSCode, file-watcher-worker, test-worker, memory-leak-finder, video-recording-worker
 - packages/test-worker: Runs tests
 - packages/visualizations: Interactive source-mapped memory visualizations
-- packages/test-worker-commands: Functions used by test-worker
 - packages/video-recording-worker: Record screencasts of the tests
 
 ## How does it work
