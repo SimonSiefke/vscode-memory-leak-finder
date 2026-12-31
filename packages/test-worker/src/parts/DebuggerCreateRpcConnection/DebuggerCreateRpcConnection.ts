@@ -5,9 +5,9 @@ import * as ObjectType from '../ObjectType/ObjectType.ts'
  * @param {any} ipc
  * @returns
  */
-export const createRpc = (ipc, canUseIdleCallback) => {
+export const createRpc = (ipc: any, canUseIdleCallback: any) => {
   const callbacks = Object.create(null)
-  const handleMessage = (message) => {
+  const handleMessage = (message: any) => {
     if ('id' in message) {
       if ('result' in message) {
         callbacks[message.id].resolve(message)
@@ -30,7 +30,7 @@ export const createRpc = (ipc, canUseIdleCallback) => {
   return {
     callbacks,
     canUseIdleCallback,
-    invoke(method, params) {
+    invoke(method: any, params: any) {
       const { promise, reject, resolve } = Promise.withResolvers()
       const id = _id++
       callbacks[id] = { reject, resolve }
@@ -41,7 +41,7 @@ export const createRpc = (ipc, canUseIdleCallback) => {
       })
       return promise
     },
-    invokeWithSession(sessionId, method, params) {
+    invokeWithSession(sessionId: any, method: any, params: any) {
       const { promise, reject, resolve } = Promise.withResolvers()
       const id = _id++
       callbacks[id] = { reject, resolve }
@@ -53,7 +53,7 @@ export const createRpc = (ipc, canUseIdleCallback) => {
       })
       return promise
     },
-    invokeWithTarget(targetId, sessionId, method, params) {
+    invokeWithTarget(targetId: any, sessionId: any, method: any, params: any) {
       const { promise, reject, resolve } = Promise.withResolvers()
       const id = _id++
       callbacks[id] = { reject, resolve }
@@ -68,16 +68,16 @@ export const createRpc = (ipc, canUseIdleCallback) => {
     },
     listeners,
     objectType: ObjectType.Rpc,
-    off(event, listener) {
+    off(event: any, listener: any) {
       const handlers = listeners[event]
       if (!handlers) return
       handlers.delete(listener)
       if (!handlers.size) delete listeners[event]
     },
-    on(event, listener) {
+    on(event: any, listener: any) {
       ;(listeners[event] ||= new Set()).add(listener)
     },
-    once(event) {
+    once(event: any) {
       const { promise, resolve } = Promise.withResolvers()
       ;(onceListeners[event] ||= new Set()).add(resolve)
       return promise

@@ -14,7 +14,9 @@ import { parseFromFileFast } from '../ParseFromFileFast/ParseFromFileFast.ts'
  */
 export const parseFromFile = async (
   path: string,
-  options: { onStringsChunk?: OnStringsChunk; parseStrings?: boolean } = { parseStrings: false },
+  options: { onStringsChunk?: OnStringsChunk; parseEdges?: boolean; parseNodes?: boolean; parseStrings?: boolean } = {
+    parseStrings: false,
+  },
 ) => {
   const fastResult = await parseFromFileFast(path, options)
   if (fastResult) {

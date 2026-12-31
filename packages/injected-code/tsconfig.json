@@ -2,8 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "lib": ["esnext", "DOM"],
-    "types": [],
-    "noImplicitAny": false
+    "types": []
   },
   "include": ["src", "test"]
 }

@@ -6,7 +6,7 @@ export const getActiveIntervalCount = async (session: Session): Promise<number> 
     expression: `(() => {
   const getCounts = globalThis.___memoryLeakFinderGetActiveTimerCounts
   if (typeof getCounts !== 'function') {
-    throw new Error('active-interval-count requires workbench timer instrumentation')
+    throw new Error('active-interval-count lost its timer tracking, for example because the page was reloaded')
   }
   return getCounts().intervals
 })()`,
