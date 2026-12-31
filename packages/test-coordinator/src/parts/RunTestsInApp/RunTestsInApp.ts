@@ -111,7 +111,8 @@ export const runTestsInApp = async (
     if (enableProxy) {
       await workers.initializationWorkerRpc.invoke('Launch.setProxyTestFolderName', proxyTestFolderName)
     }
-    const start = i === 0 ? initialStart : Time.now()
+    // The launch is already part of the initialization time when it is reported separately
+    const start = i === 0 && !reportsFirstLaunch ? initialStart : Time.now()
     const state: TestState = { wasOriginallySkipped: false }
     try {
       await runSingleTest(context, workers, test, start, state)
