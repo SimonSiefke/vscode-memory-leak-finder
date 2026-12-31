@@ -88,6 +88,7 @@ export const applySiteLayout = async (basePath = join(Root.root, '.vscode-charts
   </details>
   <a class="SiteBrand" href="${escapeHtml(href('index.html'))}">VS Code Memory Leak Finder</a>
   <span class="SiteDivider" aria-hidden="true">/</span><span class="SitePage">${escapeHtml(title)}</span>
+  <nav class="SiteLinks" aria-label="Main"><a href="${escapeHtml(`${rootHref}/blog/`)}">Blog</a></nav>
 </header>`
     let html = await readFile(filePath, 'utf8')
     // The generator owns these documents; keeping this pass idempotent is useful for local previews.
