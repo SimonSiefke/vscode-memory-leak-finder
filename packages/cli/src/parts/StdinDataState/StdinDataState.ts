@@ -44,6 +44,7 @@ export interface StdinDataState {
   readonly previousFilters: string[]
   readonly processRootStrategy: string
   readonly recordVideo: boolean
+  readonly requireGrowthPerRun: boolean
   readonly restartBetween: boolean
   readonly runMode: number
   readonly runNetworkTestsAnyway: boolean
@@ -105,6 +106,7 @@ let state: StdinDataState = {
   previousFilters: [],
   processRootStrategy: 'launch-pid',
   recordVideo: false,
+  requireGrowthPerRun: false,
   restartBetween: false,
   runMode: TestRunMode.Auto,
   runNetworkTestsAnyway: false,
@@ -160,6 +162,7 @@ export const setState = (newState: StdinDataState): void => {
     previousFilters: newState.previousFilters,
     processRootStrategy: newState.processRootStrategy,
     recordVideo: newState.recordVideo,
+    requireGrowthPerRun: newState.requireGrowthPerRun,
     restartBetween: newState.restartBetween,
     runMode: newState.runMode,
     runNetworkTestsAnyway: newState.runNetworkTestsAnyway,

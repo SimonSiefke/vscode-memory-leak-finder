@@ -13,7 +13,9 @@ import { createHeapSnapshotWriteStream } from '../HeapSnapshotWriteStream/HeapSn
  */
 export const parseFromFile = async (
   path: string,
-  options: { onStringsChunk?: OnStringsChunk; parseStrings?: boolean } = { parseStrings: false },
+  options: { onStringsChunk?: OnStringsChunk; parseEdges?: boolean; parseNodes?: boolean; parseStrings?: boolean } = {
+    parseStrings: false,
+  },
 ) => {
   const readStream = createReadStream(path)
   const writeStream = createHeapSnapshotWriteStream(options)
