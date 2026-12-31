@@ -3,7 +3,14 @@ import * as ImportTest from '../ImportTest/ImportTest.ts'
 import * as TestStage from '../TestStage/TestStage.ts'
 import { testExclusionReason } from '../TestEligibility/TestEligibility.ts'
 
-export const setupTestWithCallback = async (pageObject, file, forceRun, isGithubActions, allowCopilotAuthInCi, runNetworkTestsAnyway) => {
+export const setupTestWithCallback = async (
+  pageObject: any,
+  file: any,
+  forceRun: any,
+  isGithubActions: any,
+  allowCopilotAuthInCi: any,
+  runNetworkTestsAnyway: any,
+) => {
   Assert.object(pageObject)
   Assert.string(file)
   Assert.boolean(forceRun)

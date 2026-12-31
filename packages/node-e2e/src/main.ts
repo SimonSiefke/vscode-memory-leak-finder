@@ -44,6 +44,7 @@ const main = async (): Promise<void> => {
       package: { type: 'string', multiple: true, default: [] },
       'results-dir': { type: 'string' },
       'keep-snapshots': { type: 'boolean', default: false },
+      'require-growth-per-run': { type: 'boolean', default: false },
       'check-leaks': { type: 'boolean', default: false },
       list: { type: 'boolean', default: false },
       help: { type: 'boolean', default: false },
@@ -72,6 +73,8 @@ const main = async (): Promise<void> => {
   --shard <i>/<n>        Measure one of n parts of the selected scenarios
   --results-dir <path>   Override the results directory
   --keep-snapshots       Keep the heap snapshots next to the results
+  --require-growth-per-run
+                         Only report growth of at least the number of --runs
   --check-leaks          Exit with code 1 when the selected measure detects growth
   --list                 Print the scenario names`)
     return
@@ -112,6 +115,7 @@ const main = async (): Promise<void> => {
     settle: positiveInteger(values.settle, '--settle'),
     timeout: positiveInteger(values.timeout, '--timeout'),
     keepSnapshots: values['keep-snapshots'],
+    requireGrowthPerRun: values['require-growth-per-run'],
     packageOverrides: Object.fromEntries(values.package.map(parsePackage)),
     resultsDir,
   }

@@ -1,8 +1,8 @@
 import * as DevtoolsEventType from '../DevtoolsEventType/DevtoolsEventType.ts'
 
-const waitForEventInternal = (sessionRpc, utilityExecutionContextName, contexts, signal?: AbortSignal): Promise<any> => {
+const waitForEventInternal = (sessionRpc: any, utilityExecutionContextName: any, contexts: any, signal?: AbortSignal): Promise<any> => {
   const { promise, resolve } = Promise.withResolvers<any>()
-  const cleanup = (value) => {
+  const cleanup = (value: any) => {
     remove()
     resolve(value)
   }
@@ -10,7 +10,7 @@ const waitForEventInternal = (sessionRpc, utilityExecutionContextName, contexts,
     sessionRpc.off(DevtoolsEventType.RuntimeExecutionContextCreated, handleExecutionContextCreated)
     signal?.removeEventListener('abort', remove)
   }
-  const handleExecutionContextCreated = (event) => {
+  const handleExecutionContextCreated = (event: any) => {
     if (sessionRpc.sessionId && event.sessionId !== sessionRpc.sessionId) return
     const { params } = event
     const { context } = params
@@ -34,7 +34,12 @@ const waitForEventInternal = (sessionRpc, utilityExecutionContextName, contexts,
   return promise
 }
 
-export const waitForUtilityExecutionContext = async (sessionRpc, utilityExecutionContextName, contexts, signal?: AbortSignal) => {
+export const waitForUtilityExecutionContext = async (
+  sessionRpc: any,
+  utilityExecutionContextName: any,
+  contexts: any,
+  signal?: AbortSignal,
+) => {
   const eventPromise = waitForEventInternal(sessionRpc, utilityExecutionContextName, contexts, signal)
   const { id, name, uniqueId } = await eventPromise
   return {
