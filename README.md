@@ -49,6 +49,18 @@ npm run e2e:bun -- --only '^bun-serve-matrix'
 
 See [Node.js and Bun e2e documentation](packages/node-e2e/README.md). These scenarios run on demand and are not part of CI.
 
+## Compare existing heap snapshots
+
+Compare two `.heapsnapshot` files, for example from Chrome DevTools or `v8.writeHeapSnapshot()`, without launching VS Code:
+
+```sh
+node packages/cli/bin/test.js compare-snapshots before.heapsnapshot after.heapsnapshot --min-growth 5
+```
+
+It lists the functions and class instances whose count grew, and `--output <file>` writes the full list as JSON. Plain objects,
+strings and arrays are not included. Heap snapshots don't contain script urls, so locations look like `script 12:34:5`. To get
+source locations, pass `--script-map <file>`, a JSON object from script id to `url` and optional `sourceMapUrl`.
+
 ## Edit telemetry snapshots
 
 See [edit telemetry snapshot coverage](packages/docs/site/scenarios/edit-telemetry-document-snapshots.md)
@@ -92,6 +104,18 @@ Each test file belongs to exactly one shard. Results from separate jobs can be d
 ```sh
 node packages/build/src/mergeArtifacts.ts
 ```
+
+## Ignore small growth
+
+By default, count measures report any increase as a leak. With `--require-growth-per-run`, a leak is only reported when something
+grew by at least the number of `--runs`:
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --only base --measure map-size --measure-after --runs 17 --require-growth-per-run
+```
+
+This filters out caches and lazy initialization, but also misses leaks that don't happen in every run. Measures that report bytes
+are compared by bytes. Results without comparable numbers are reported as before.
 
 <!--  -->
 
@@ -842,7 +866,7 @@ node packages/cli/bin/test.js --cwd packages/e2e  --check-leaks --measure-after 
 
 ### Script compilation evaluation
 
-See [the script-compilation-evaluation measure](docs/measures/script-compilation-evaluation.md) for coverage, result fields, and limitations.
+See [the script-compilation-evaluation measure](packages/docs/site/measures/script-compilation-evaluation.md) for coverage, result fields, and limitations.
 
 ```sh
 node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after --measure script-compilation-evaluation --only base
@@ -964,14 +988,12 @@ node packages/cli/bin/test.js --cwd packages/e2e  --check-leaks --measure-after 
 - packages/e2e: The e2e test scenarios
 - packages/file-watcher-worker: Watch files for changes
 - packages/injected-code: Code injected to the page for e2e tests
-- packages/memory-leak-finder: Library for finding memory leaks
-- packages/memory-leak-worker: Process for finding memory leaks (uses the library from above)
+- packages/memory-leak-finder: Library and worker process for finding memory leaks
 - packages/page-object: Page Object Model to simplify e2e tests
 - packages/source-map-worker: Functions for querying original positions and function names using source maps
-- packages/test-coordinator: Determines which tests to run, launches VSCode, file-watcher-worker, test-worker, memory-leak-worker, video-recording-worker
+- packages/test-coordinator: Determines which tests to run, launches VSCode, file-watcher-worker, test-worker, memory-leak-finder, video-recording-worker
 - packages/test-worker: Runs tests
 - packages/visualizations: Interactive source-mapped memory visualizations
-- packages/test-worker-commands: Functions used by test-worker
 - packages/video-recording-worker: Record screencasts of the tests
 
 ## How does it work
@@ -1314,7 +1336,7 @@ Linux CI collects this measure and publishes `empty-set-count.svg` on the main G
 
 ### Active Timeout Count
 
-Counts outstanding renderer timeouts from the start of workbench instrumentation. Both timer clear APIs remove either kind of handle; fired timeouts are removed while intervals remain active until cleared. The measure automatically prepares an instrumented VS Code copy and does not modify the installed build. Timers created before the workbench starts and timers in other realms are outside this measure.
+Counts outstanding renderer timeouts from the start of workbench instrumentation. Both timer clear APIs remove either kind of handle; fired timeouts are removed while intervals remain active until cleared. The measure automatically prepares an instrumented VS Code copy and does not modify the installed build. Timers created before the workbench starts and timers in other realms are outside this measure. In other pages and in Node.js processes, tracking starts right before measuring, so older timers are not counted.
 
 ```sh
 node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure active-timeout-count
@@ -1324,7 +1346,7 @@ Linux CI collects this measure and publishes `active-timeout-count.svg` on the m
 
 ### Active Interval Count
 
-Counts outstanding renderer intervals from the start of workbench instrumentation. Both timer clear APIs remove either kind of handle; fired timeouts are removed while intervals remain active until cleared. The measure automatically prepares an instrumented VS Code copy and does not modify the installed build. Timers created before the workbench starts and timers in other realms are outside this measure.
+Counts outstanding renderer intervals from the start of workbench instrumentation. Both timer clear APIs remove either kind of handle; fired timeouts are removed while intervals remain active until cleared. The measure automatically prepares an instrumented VS Code copy and does not modify the installed build. Timers created before the workbench starts and timers in other realms are outside this measure. In other pages and in Node.js processes, tracking starts right before measuring, so older timers are not counted.
 
 ```sh
 node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure active-interval-count
