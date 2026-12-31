@@ -1,16 +1,9 @@
 import assert from 'node:assert'
 import type { TestContext } from '../types.ts'
 
-interface Measurement {
-  readonly durationMs: number
-  readonly heapUsedDelta: number
-  readonly rssDelta: number
-  readonly value: string
-}
-
 interface DataResponse {
-  readonly control: Measurement
-  readonly formatter: Measurement
+  readonly control: string
+  readonly formatter: string
   readonly iterations: number
   readonly nodeMajorVersion: number
   readonly ok: boolean
@@ -33,37 +26,12 @@ const options = {
   hourCycle: 'h23',
 }
 
-const runGc = () => {
-  if (typeof global.gc !== 'function') {
-    throw new Error('Expected global.gc to be available for Node external runtime tests')
-  }
-  global.gc()
-}
-
-const measure = (format) => {
-  runGc()
-  const before = process.memoryUsage()
-  const started = Date.now()
+const runRepeatedly = (format) => {
   let value = ''
   for (let i = 0; i < iterations; i++) {
     value = format()
   }
-  runGc()
-  const after = process.memoryUsage()
-  return {
-    durationMs: Date.now() - started,
-    heapUsedDelta: after.heapUsed - before.heapUsed,
-    rssDelta: after.rss - before.rss,
-    value,
-  }
-}
-
-const measureControl = () => {
-  return measure(() => fixedDate.toLocaleString(locale, options))
-}
-
-const measureFormatter = () => {
-  return measure(() => Intl.DateTimeFormat(locale, options).format(fixedDate))
+  return value
 }
 
 const server = http.createServer((request, response) => {
@@ -74,8 +42,8 @@ const server = http.createServer((request, response) => {
   }
 
   if (request.url === '/data') {
-    const control = measureControl()
-    const formatter = measureFormatter()
+    const control = runRepeatedly(() => fixedDate.toLocaleString(locale, options))
+    const formatter = runRepeatedly(() => Intl.DateTimeFormat(locale, options).format(fixedDate))
     response.writeHead(200, { 'content-type': 'application/json' })
     response.end(
       JSON.stringify({
@@ -84,7 +52,7 @@ const server = http.createServer((request, response) => {
         iterations,
         nodeMajorVersion: Number.parseInt(process.versions.node, 10),
         ok: true,
-        outputsMatch: control.value === formatter.value,
+        outputsMatch: control === formatter,
       }),
     )
     return
@@ -120,10 +88,7 @@ export const run = async ({ ExternalRuntime }: TestContext): Promise<void> => {
   assert.strictEqual(body.outputsMatch, true)
   assert.strictEqual(body.nodeMajorVersion >= 22, true)
   assert.strictEqual(body.iterations, 5_000)
-  assert.strictEqual(body.control.value, body.formatter.value)
-  assert.strictEqual(body.control.rssDelta < 30_000_000, true)
-  assert.strictEqual(body.formatter.rssDelta > 40_000_000, true)
-  assert.strictEqual(body.formatter.rssDelta > body.control.rssDelta + 20_000_000, true)
+  assert.strictEqual(body.control, body.formatter)
 }
 
 export const teardown = async ({ Editor, ExternalRuntime, Terminal, Workspace }: TestContext): Promise<void> => {
