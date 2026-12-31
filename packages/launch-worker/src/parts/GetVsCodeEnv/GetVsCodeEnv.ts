@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs'
-import { join } from 'path'
+import { delimiter, join } from 'path'
+import * as Root from '../Root/Root.ts'
 
 export const getVsCodeEnv = ({
   processEnv,
@@ -25,6 +26,10 @@ export const getVsCodeEnv = ({
   if (runtimeDir) {
     env.XDG_RUNTIME_DIR = runtimeDir
   }
+  // The test workspace is inside this checkout. Extensions can open the
+  // enclosing repository through the Git API, even when
+  // git.openRepositoryInParentFolders is never, so stop Git from finding it.
+  env.GIT_CEILING_DIRECTORIES = [processEnv.GIT_CEILING_DIRECTORIES, Root.root].filter(Boolean).join(delimiter)
   delete env.GIT_ASKPASS
   delete env.VSCODE_GIT_ASKPASS_MAIN
   delete env.VSCODE_GIT_ASKPASS_EXTRA_ARGS

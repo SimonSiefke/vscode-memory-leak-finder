@@ -67,6 +67,7 @@ export const updateState = async (newState: any): Promise<void> => {
       platform: state.platform,
       processRootStrategy: state.processRootStrategy,
       recordVideo: state.recordVideo,
+      requireGrowthPerRun: state.requireGrowthPerRun,
       restartBetween: state.restartBetween,
       runMode: state.runMode,
       runNetworkTestsAnyway: state.runNetworkTestsAnyway,
