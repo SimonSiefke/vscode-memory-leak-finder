@@ -1,4 +1,5 @@
 import * as DebuggerCreateSessionRpcConnection from '../DebuggerCreateSessionRpcConnection/DebuggerCreateSessionRpcConnection.ts'
+import * as DevtoolsEventType from '../DevtoolsEventType/DevtoolsEventType.ts'
 import { DevtoolsProtocolRuntime, DevtoolsProtocolTarget } from '../DevtoolsProtocol/DevtoolsProtocol.ts'
 import { waitForAttachedEvent } from '../WaitForAttachedEvent/WaitForAttachedEvent.ts'
 
@@ -47,7 +48,7 @@ export const waitForSession = async (browserRpc: any, attachedToPageTimeout: num
 
   // Chromium can hold a newly opened auxiliary window at its startup barrier.
   // Such windows do not go through electronApp.waitForPage, unlike new workbenches.
-  browserRpc.on('Target.attachedToTarget', (message) => {
+  browserRpc.on(DevtoolsEventType.TargetAttachedToTarget, (message: any) => {
     const childRpc = DebuggerCreateSessionRpcConnection.createSessionRpcConnection(browserRpc, message.params.sessionId)
     void DevtoolsProtocolRuntime.runIfWaitingForDebugger(childRpc).catch(() => {
       // A short-lived target may detach before the resume request arrives.
