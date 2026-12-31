@@ -8,8 +8,8 @@ import { VError } from '../VError/VError.ts'
 
 const pageObjectUrl = new URL('../../../../page-object/src/main.ts', import.meta.url).href
 
-export const createDefaultContext = (sessionRpc, utilityContext) => ({
-  callFunctionOn(options) {
+export const createDefaultContext = (sessionRpc: any, utilityContext: any) => ({
+  callFunctionOn(options: any) {
     return DevtoolsProtocolRuntime.evaluate(sessionRpc, {
       ...options,
       ...(utilityContext.uniqueId ? { uniqueContextId: utilityContext.uniqueId } : { contextId: utilityContext.id }),
@@ -17,14 +17,14 @@ export const createDefaultContext = (sessionRpc, utilityContext) => ({
   },
 })
 
-export const createUtilityContext = (sessionRpc, utilityContext) => ({
-  callFunctionOn(options) {
+export const createUtilityContext = (sessionRpc: any, utilityContext: any) => ({
+  callFunctionOn(options: any) {
     return DevtoolsProtocolRuntime.callFunctionOn(sessionRpc, {
       ...options,
       ...(utilityContext.uniqueId ? { uniqueContextId: utilityContext.uniqueId } : { executionContextId: utilityContext.id }),
     })
   },
-  evaluate(options) {
+  evaluate(options: any) {
     return DevtoolsProtocolRuntime.evaluate(sessionRpc, {
       ...options,
       ...(utilityContext.uniqueId ? { uniqueContextId: utilityContext.uniqueId } : { contextId: utilityContext.id }),

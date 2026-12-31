@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
-import { readFile } from 'node:fs/promises'
+import { readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import type { TestContext } from '../types.ts'
@@ -133,10 +133,27 @@ export const run = async ({ Editor, Workbench, Workspace }: TestContext): Promis
     }
   }
   assert.equal(await isDirty(Workbench), false, 'Undo must restore the saved document')
-  // Use the command for platform-independent saving. A tab can stop showing its
-  // dirty indicator while a save is still running, so also await persistence.
+  // Use the command for platform-independent saving. The document is already
+  // clean and saved with this text, so neither the dirty indicator nor the file
+  // content shows whether the save is still running. If it is, it can save the
+  // text typed by the next iteration, and undoing that never gets clean again.
+  const previousWriteTime = await getWriteTime(Workspace)
   await Editor.save({ viaKeyBoard: false })
+  await shouldHaveBeenWritten(Workspace, previousWriteTime)
   await shouldHaveSavedText(Workspace, baselineText)
+}
+
+const getWriteTime = async (Workspace: TestContext['Workspace']): Promise<number> => {
+  const stats = await stat(join(Workspace.getWorkspacePath(), fileName))
+  return stats.mtimeMs
+}
+
+const shouldHaveBeenWritten = async (Workspace: TestContext['Workspace'], previousWriteTime: number): Promise<void> => {
+  const deadline = Date.now() + 10_000
+  while ((await getWriteTime(Workspace)) === previousWriteTime) {
+    assert.ok(Date.now() < deadline, 'Markdown file was not written')
+    await new Promise((resolve) => setTimeout(resolve, 20))
+  }
 }
 
 export const shouldHaveSavedText = async (Workspace: TestContext['Workspace'], expected: string): Promise<void> => {
