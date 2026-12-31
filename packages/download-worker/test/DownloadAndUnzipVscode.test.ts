@@ -10,7 +10,11 @@ const mockReadJson = jest.fn<(path: string) => Promise<Record<string, unknown>>>
 const mockWriteJson = jest.fn<(path: string, json: Record<string, unknown>) => Promise<void>>()
 const mockRemoveUnusedFiles = jest.fn<(platform: string, binaryPath: string) => Promise<void>>()
 
+const mockSetTimeout = jest.fn<(delay: number) => Promise<void>>()
+
 const originalVscodePath = process.env.VSCODE_PATH
+
+jest.unstable_mockModule('node:timers/promises', () => ({ setTimeout: mockSetTimeout }))
 
 jest.unstable_mockModule('@vscode/test-electron', () => ({
   downloadAndUnzipVSCode: mockDownloadAndUnzipVSCode,
@@ -46,17 +50,19 @@ beforeEach(() => {
   mockReadJson.mockResolvedValue({})
   mockWriteJson.mockResolvedValue()
   mockRemoveUnusedFiles.mockResolvedValue()
+  mockSetTimeout.mockResolvedValue()
 })
 
 afterEach(() => {
   process.env.VSCODE_PATH = originalVscodePath
 })
 
-test('downloadAndUnzipVscode - retries nested transient errors up to three times', async () => {
+test('downloadAndUnzipVscode - retries nested transient errors with increasing delays', async () => {
   const resetError = Object.assign(new Error('read ECONNRESET'), {
     code: 'ECONNRESET',
   })
   const aggregateError = new AggregateError([new Error('request failed'), resetError], 'all download hosts failed')
+  mockDownloadAndUnzipVSCode.mockRejectedValueOnce(aggregateError)
   mockDownloadAndUnzipVSCode.mockRejectedValueOnce(aggregateError)
   mockDownloadAndUnzipVSCode.mockRejectedValueOnce(aggregateError)
   mockDownloadAndUnzipVSCode.mockRejectedValueOnce(aggregateError)
@@ -72,7 +78,8 @@ test('downloadAndUnzipVscode - retries nested transient errors up to three times
   })
 
   expect(result).toBe('/vscode/code')
-  expect(mockDownloadAndUnzipVSCode).toHaveBeenCalledTimes(4)
+  expect(mockDownloadAndUnzipVSCode).toHaveBeenCalledTimes(5)
+  expect(mockSetTimeout.mock.calls).toEqual([[1000], [3000], [9000], [27_000]])
   expect(mockDownloadAndUnzipVSCode).toHaveBeenCalledWith(expect.objectContaining({ platform: 'linux-x64', version: '1.100.0' }))
   expect(mockSetVscodeRuntimePath).toHaveBeenCalledWith('1.100.0', '/vscode/code', 'linux', 'x64')
 })
@@ -135,6 +142,7 @@ test('downloadAndUnzipVscode - does not retry permanent nested download errors a
   )
 
   expect(mockDownloadAndUnzipVSCode).toHaveBeenCalledTimes(1)
+  expect(mockSetTimeout).not.toHaveBeenCalled()
 })
 
 test('downloadAndUnzipVscode - reports nested causes after transient retries are exhausted', async () => {
@@ -146,10 +154,11 @@ test('downloadAndUnzipVscode - reports nested causes after transient retries are
   await expect(
     downloadAndUnzipVscode({ arch: 'x64', insidersCommit: '', platform: 'linux', updateUrl: '', vscodeVersion: '1.100.0' }),
   ).rejects.toThrow(
-    'VS Code 1.100.0 download for linux/x64 failed after 4 attempt(s): AggregateError: all download hosts failed; Error: socket reset (ECONNRESET)',
+    'VS Code 1.100.0 download for linux/x64 failed after 5 attempt(s): AggregateError: all download hosts failed; Error: socket reset (ECONNRESET)',
   )
 
-  expect(mockDownloadAndUnzipVSCode).toHaveBeenCalledTimes(4)
+  expect(mockDownloadAndUnzipVSCode).toHaveBeenCalledTimes(5)
+  expect(mockSetTimeout).toHaveBeenCalledTimes(4)
 })
 
 test('downloadAndUnzipVscode - uses the cached download without retrying', async () => {

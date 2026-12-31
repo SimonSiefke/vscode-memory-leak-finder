@@ -9,8 +9,6 @@ export const getDomTimerCount = async (session: Session, objectGroup: string, id
   const outFile = join(Root.root, '.vscode-heapsnapshots', `dom-timer-count-${id}.json`)
   await HeapSnapshot.takeHeapSnapshot(session, outFile)
   await using rpc = await launchHeapSnapshotWorker()
-  await HeapSnapshotFunctions.loadHeapSnapshot(rpc, outFile)
   const count = await HeapSnapshotFunctions.getDomTimerCountFromHeapSnapshot(rpc, outFile)
-  await HeapSnapshotFunctions.disposeHeapSnapshot(rpc, outFile)
   return count
 }
