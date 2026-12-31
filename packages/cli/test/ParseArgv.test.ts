@@ -836,3 +836,8 @@ test('parseArgv - rejects an unsupported subprocess runtime', () => {
     '--subprocess-runtime must be one of node, bun',
   )
 })
+
+test('requires growth per run only when asked to', () => {
+  expect(ParseArgv.parseArgv('linux', 'x64', ['--measure', 'map-size']).requireGrowthPerRun).toBe(false)
+  expect(ParseArgv.parseArgv('linux', 'x64', ['--measure', 'map-size', '--require-growth-per-run']).requireGrowthPerRun).toBe(true)
+})

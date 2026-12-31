@@ -265,6 +265,10 @@ const parseTimeoutBetween = (argv: readonly string[]): number => {
   return 0
 }
 
+const parseRequireGrowthPerRun = (argv: readonly string[]): boolean => {
+  return argv.includes('--require-growth-per-run')
+}
+
 const parseRestartBetween = (argv: readonly string[]): boolean => {
   return argv.includes('--restart-between')
 }
@@ -538,6 +542,7 @@ export const parseArgv = (processPlatform: string, arch: string, rawArgv: readon
   const processRootStrategy = parseProcessRootStrategy(argv)
   const recordVideo = parseRecordVideo(argv)
   const compressVideo = parseCompressVideo(argv)
+  const requireGrowthPerRun = parseRequireGrowthPerRun(argv)
   const restartBetween = parseRestartBetween(argv)
   const runMode = parseRunMode(argv)
   const runs = parseRuns(argv)
@@ -614,6 +619,7 @@ export const parseArgv = (processPlatform: string, arch: string, rawArgv: readon
     platform,
     processRootStrategy,
     recordVideo,
+    requireGrowthPerRun,
     resolveExtensionSourceMaps,
     resolveVscodeCommitHash,
     restartBetween,

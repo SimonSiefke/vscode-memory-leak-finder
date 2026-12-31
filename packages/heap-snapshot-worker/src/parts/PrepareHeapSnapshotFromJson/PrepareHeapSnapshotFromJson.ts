@@ -4,6 +4,8 @@ import type { Snapshot } from '../Snapshot/Snapshot.ts'
 import { waitForResult } from '../WaitForResult/WaitForResult.ts'
 
 export interface PrepareHeapSnapshotOptions {
+  readonly parseEdges?: boolean
+  readonly parseNodes?: boolean
   readonly parseStrings?: boolean
 }
 

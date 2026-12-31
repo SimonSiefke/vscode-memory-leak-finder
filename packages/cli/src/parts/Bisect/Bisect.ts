@@ -51,6 +51,7 @@ export const bisect = async (options: StartRunningOptions): Promise<BisectResult
       measureNodeSubprocess: options.measureNodeSubprocess,
       processRootStrategy: options.processRootStrategy,
       recordVideo: options.recordVideo,
+      requireGrowthPerRun: options.requireGrowthPerRun,
       restartBetween: options.restartBetween,
       root: options.cwd,
       runMode: options.runMode,

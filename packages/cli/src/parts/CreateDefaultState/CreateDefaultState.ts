@@ -45,6 +45,7 @@ export const createDefaultState = (): StdinDataState => ({
   previousFilters: [],
   processRootStrategy: 'launch-pid',
   recordVideo: false,
+  requireGrowthPerRun: false,
   restartBetween: false,
   runMode: TestRunMode.Auto,
   runNetworkTestsAnyway: false,

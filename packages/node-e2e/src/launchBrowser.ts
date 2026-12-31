@@ -80,6 +80,8 @@ export const launchBrowser = async (refs: readonly ScenarioRef[], cwd: string, p
       '--no-default-browser-check',
       '--disable-background-networking',
       '--disable-extensions',
+      // Without this, Chrome can wait about 25 seconds for the Linux keyring. Other platforms ignore it.
+      '--password-store=basic',
       '--use-angle=swiftshader',
       '--enable-unsafe-swiftshader',
       ...(process.env.CHROME_WEBGPU_SWIFTSHADER === '1'

@@ -9,8 +9,6 @@ export const getLargestArrayCount = async (session: Session, objectGroup: string
   const outFile = join(Root.root, '.vscode-heapsnapshots', `largest-array-count-${id}.json`)
   await HeapSnapshot.takeHeapSnapshot(session, outFile)
   await using rpc = await launchHeapSnapshotWorker()
-  await HeapSnapshotFunctions.loadHeapSnapshot(rpc, outFile)
   const arrays = await HeapSnapshotFunctions.getLargestArraysFromHeapSnapshot(rpc, outFile)
-  await HeapSnapshotFunctions.disposeHeapSnapshot(rpc, outFile)
   return arrays
 }

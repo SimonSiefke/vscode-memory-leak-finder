@@ -73,6 +73,8 @@ const formatUniqueLocations = (
 export interface CompareFunctionsOptions {
   readonly excludeOriginalPaths?: readonly string[]
   readonly minCount?: number
+  /** Show the script id, line and column when the url of a script is unknown. */
+  readonly scriptLocations?: boolean
   readonly scriptMap?: Readonly<Record<number, ScriptInfo>>
 }
 
@@ -102,14 +104,15 @@ const compareCount = (a: CompareResult, b: CompareResult): number => {
   return b.count - a.count
 }
 
-const cleanItem = (item: CompareResult): CleanCompareResult => {
+const cleanItem = (item: CompareResult, scriptLocations: boolean | undefined): CleanCompareResult => {
+  const fallbackLocation = scriptLocations ? `script ${item.scriptId}:${item.line}:${item.column}` : undefined
   return {
     count: item.count,
     delta: item.delta,
     name: item.name,
     originalLocation: item.originalLocation,
     originalName: item.originalName,
-    sourceLocation: item.sourceLocation,
+    sourceLocation: item.sourceLocation || fallbackLocation,
   }
 }
 
@@ -142,7 +145,7 @@ export const compareHeapSnapshotFunctionsInternal2 = async (
   const excludes = options.excludeOriginalPaths || []
   const filtered = filterOutExcluded(enriched, excludes)
   const sorted = filtered.toSorted(compareCount)
-  const cleanItems = sorted.map(cleanItem)
+  const cleanItems = sorted.map((item) => cleanItem(item, options.scriptLocations))
   return cleanItems
 }
 

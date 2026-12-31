@@ -40,6 +40,7 @@ export interface StartRunningOptions {
   readonly platform: string
   readonly processRootStrategy: string
   readonly recordVideo: boolean
+  readonly requireGrowthPerRun: boolean
   readonly restartBetween: boolean
   readonly runMode: number
   readonly runNetworkTestsAnyway: boolean

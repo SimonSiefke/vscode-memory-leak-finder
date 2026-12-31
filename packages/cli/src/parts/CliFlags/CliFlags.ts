@@ -48,6 +48,7 @@ export const cliFlagGroups: readonly CliFlagGroup[] = [
       '--measure': string('name', 'What to measure (default: event-listener-count). Implies --check-leaks'),
       '--check-leaks': boolean('Measure each scenario and report leaks'),
       '--runs': { description: 'How often to repeat the scenario while measuring (default: 1)', min: 1, type: 'integer' },
+      '--require-growth-per-run': boolean('Only report leaks that grow by at least the number of --runs'),
       '--measure-after': boolean('Warm up with a few runs before measuring'),
       '--timeout-between': { description: 'Milliseconds to wait after the runs, before the final measurement', min: 0, type: 'integer' },
       '--restart-between': boolean('Restart the application before each scenario'),
@@ -164,4 +165,16 @@ export const duplicateCodeFlagGroup: CliFlagGroup = {
 export const duplicateCodeFlags: CliFlags = {
   ...cliFlags,
   ...duplicateCodeOnlyFlags,
+}
+
+/** The `compare-snapshots` command doesn't launch VS Code and only takes these options. */
+export const compareSnapshotsFlags: CliFlags = {
+  '--min-growth': { description: 'Only show counts that grew by at least this number (default: 1)', min: 1, type: 'integer' },
+  '--script-map': string('path', 'JSON file with script urls, to show source locations'),
+  '--output': string('path', 'Write all results to this JSON file'),
+}
+
+export const compareSnapshotsFlagGroup: CliFlagGroup = {
+  flags: compareSnapshotsFlags,
+  title: 'Only with compare-snapshots',
 }
