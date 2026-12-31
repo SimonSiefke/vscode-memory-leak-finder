@@ -1,11 +1,11 @@
-import type { Dynamic } from '../Types/Types.ts'
-const isTestWorkerLine = (line: Dynamic) => {
+const isTestWorkerLine = (line: string): boolean => {
   if (line.includes('test-worker/src')) {
     return true
   }
   return false
 }
-const isInternal = (line: Dynamic) => {
+
+const isInternal = (line: string): boolean => {
   if (line.includes('node:')) {
     return true
   }
@@ -32,7 +32,8 @@ const isInternal = (line: Dynamic) => {
   }
   return false
 }
-const cleanLine = (line: Dynamic) => {
+
+const cleanLine = (line: string): string => {
   const trimmedLine = line.trim()
   if (trimmedLine.startsWith('at Module.')) {
     return line.replace('at Module.', 'at ')
@@ -48,10 +49,12 @@ const cleanLine = (line: Dynamic) => {
   }
   return line
 }
-const getCleanLines = (lines: Dynamic) => {
+
+const getCleanLines = (lines: readonly string[]): string[] => {
   return lines.map(cleanLine)
 }
-const getRelevantLines = (lines: Dynamic, stack: Dynamic) => {
+
+const getRelevantLines = (lines: readonly string[], stack: string): readonly string[] => {
   const isAssertionError =
     stack.includes('AssertionError:') ||
     stack.includes('ExpectError:') ||
@@ -73,7 +76,8 @@ const getRelevantLines = (lines: Dynamic, stack: Dynamic) => {
   }
   return relevantLines
 }
-export const cleanStack = (stack: Dynamic, { root = '' }: Dynamic = {}) => {
+
+export const cleanStack = (stack: string | null | undefined, { root = '' }: { root?: string } = {}): string => {
   if (!stack) {
     return ''
   }

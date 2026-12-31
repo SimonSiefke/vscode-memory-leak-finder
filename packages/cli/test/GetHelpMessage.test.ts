@@ -2,7 +2,7 @@ import { expect, test } from '@jest/globals'
 import * as CliFlags from '../src/parts/CliFlags/CliFlags.ts'
 import { getHelpMessage } from '../src/parts/GetHelpMessage/GetHelpMessage.ts'
 
-test.each(Object.entries(CliFlags.duplicateCodeFlags))('describes %s', (name, flag) => {
+test.each(Object.entries({ ...CliFlags.duplicateCodeFlags, ...CliFlags.compareSnapshotsFlags }))('describes %s', (name, flag) => {
   const lines = getHelpMessage().split('\n')
   const index = lines.findIndex((line) => line.trimStart().split(' ')[0] === name && line.startsWith('  -'))
   expect(index).not.toBe(-1)

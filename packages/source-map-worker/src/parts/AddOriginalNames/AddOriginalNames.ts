@@ -1,9 +1,18 @@
+import { existsSync } from 'node:fs'
 import type { IntermediateItem } from '../IntermediateItem/IntermediateItem.ts'
 import type { OriginalPosition } from '../OriginalPosition/OriginalPosition.ts'
 import * as OriginalNameWorker from '../OriginalNameWorker/OriginalNameWorker.ts'
 
+const hasSourceFile = (item: IntermediateItem): boolean => {
+  return item.codePath !== null && existsSync(item.codePath)
+}
+
 const getOriginalNames = async (items: readonly IntermediateItem[], constructorNames: boolean): Promise<readonly string[]> => {
-  await using rpc = await OriginalNameWorker.create()
+  if (!items.some(hasSourceFile)) {
+    // names can only be resolved from source files
+    return items.map(() => '')
+  }
+  const rpc = await OriginalNameWorker.getOrCreate()
   const command = constructorNames ? 'OriginalName.getOriginalConstructorNameFromFiles' : 'OriginalName.getOriginalNameFromFiles'
   const rpcItems = constructorNames
     ? items.map((item) => ({
