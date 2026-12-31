@@ -10,6 +10,9 @@ const sendStringsChunk: OnStringsChunk = (stringsChunk) => {
  * Parses a heap snapshot file and sends the encoded strings in separate messages before the result.
  * Transferring them is free, and parsing them in the receiving thread is faster than cloning the parsed strings.
  */
-export const parseFromFileInWorker = (path: string, options: { parseStrings?: boolean } = {}) => {
+export const parseFromFileInWorker = (
+  path: string,
+  options: { parseEdges?: boolean; parseNodes?: boolean; parseStrings?: boolean } = {},
+) => {
   return parseFromFile(path, { ...options, onStringsChunk: sendStringsChunk })
 }

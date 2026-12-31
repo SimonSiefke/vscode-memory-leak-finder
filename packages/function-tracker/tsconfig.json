@@ -2,8 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "types": ["node", "jest"],
-    "strictNullChecks": true,
-    "noImplicitAny": false
+    "strictNullChecks": true
   },
   "include": ["src", "test", "playground"]
 }
