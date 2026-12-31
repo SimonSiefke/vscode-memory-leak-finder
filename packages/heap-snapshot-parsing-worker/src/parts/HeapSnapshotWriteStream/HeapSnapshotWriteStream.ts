@@ -14,9 +14,13 @@ import * as TokenType from '../TokenType/TokenType.ts'
 
 interface HeapSnapshotWriteStreamOptions {
   readonly onStringsChunk?: OnStringsChunk
+  readonly parseEdges?: boolean
+  readonly parseNodes?: boolean
   readonly parseStrings?: boolean
   readonly validate?: boolean
 }
+
+const CLOSING_BRACKET = 93
 
 class HeapSnapshotWriteStream extends Writable {
   arrayIndex: number
@@ -29,6 +33,8 @@ class HeapSnapshotWriteStream extends Writable {
   metaData: any
   nodes: Uint32Array<ArrayBufferLike>
   options: any
+  parseEdges: boolean
+  parseNodes: boolean
   state: number
   strings: string[]
   stringsEncoder: StringsEncoder
@@ -52,6 +58,8 @@ class HeapSnapshotWriteStream extends Writable {
     this.metaData = {}
     this.nodes = new Uint32Array(0)
     this.options = options
+    this.parseEdges = options.parseEdges ?? true
+    this.parseNodes = options.parseNodes ?? true
     this.state = HeapSnapshotParsingState.SearchingSnapshotMetaData
     this.strings = []
     this.stringsEncoder = createStringsEncoder(options.onStringsChunk ?? this.addStrings)
@@ -86,8 +94,8 @@ class HeapSnapshotWriteStream extends Writable {
       return
     }
 
-    const nodeCount = metaData.data.node_count * metaData.data.meta.node_fields.length
-    const edgeCount = metaData.data.edge_count * metaData.data.meta.edge_fields.length
+    const nodeCount = this.parseNodes ? metaData.data.node_count * metaData.data.meta.node_fields.length : 0
+    const edgeCount = this.parseEdges ? metaData.data.edge_count * metaData.data.meta.edge_fields.length : 0
     this.edges = new Uint32Array(edgeCount)
     this.metaData = metaData
     this.nodes = new Uint32Array(nodeCount)
@@ -157,7 +165,24 @@ class HeapSnapshotWriteStream extends Writable {
     // When not done, we don't need to store leftover data - the parsing state handles it
   }
 
+  /**
+   * Skips an array of numbers, which is much faster than parsing it
+   */
+  skipArrayData(chunk: Uint8Array, nextState: number): void {
+    const endIndex = chunk.indexOf(CLOSING_BRACKET)
+    if (endIndex === -1) {
+      return
+    }
+    this.resetParsingState()
+    this.state = nextState
+    this.handleChunk(chunk.subarray(endIndex + 1))
+  }
+
   writeParsingNodes(chunk: Uint8Array): void {
+    if (!this.parseNodes) {
+      this.skipArrayData(chunk, HeapSnapshotParsingState.ParsingEdgesMetaData)
+      return
+    }
     this.writeArrayData(chunk, this.nodes, HeapSnapshotParsingState.ParsingEdgesMetaData)
   }
 
@@ -171,6 +196,10 @@ class HeapSnapshotWriteStream extends Writable {
       traceFunctionCount > 0
         ? HeapSnapshotParsingState.ParsingTraceFunctionInfosMetaData
         : HeapSnapshotParsingState.ParsingLocationsMetaData
+    if (!this.parseEdges) {
+      this.skipArrayData(chunk, nextState)
+      return
+    }
     this.writeArrayData(chunk, this.edges, nextState)
   }
 
@@ -380,6 +409,8 @@ class HeapSnapshotWriteStream extends Writable {
 /**
  * Creates a new HeapSnapshotWriteStream instance
  * @param {Object} options - Options for the write stream
+ * @param {boolean} [options.parseEdges=true] - Whether to parse edges, otherwise they are empty in the result
+ * @param {boolean} [options.parseNodes=true] - Whether to parse nodes, otherwise they are empty in the result
  * @param {boolean} [options.parseStrings=false] - Whether to parse and return strings
  * @param {Function} [options.onStringsChunk] - Receives the strings as encoded JSON arrays instead of adding them to the result
  * @returns {HeapSnapshotWriteStream} A new HeapSnapshotWriteStream instance

@@ -822,3 +822,8 @@ test('parseArgv - workers accepts an optional count', () => {
 test('parseArgv - rejects a misspelled option', () => {
   expect(() => ParseArgv.parseArgv('linux', 'x64', ['--mesure', 'heap-usage'])).toThrow('Unknown option --mesure. Did you mean --measure?')
 })
+
+test('requires growth per run only when asked to', () => {
+  expect(ParseArgv.parseArgv('linux', 'x64', ['--measure', 'map-size']).requireGrowthPerRun).toBe(false)
+  expect(ParseArgv.parseArgv('linux', 'x64', ['--measure', 'map-size', '--require-growth-per-run']).requireGrowthPerRun).toBe(true)
+})
