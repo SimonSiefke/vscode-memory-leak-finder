@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs'
+import { join } from 'node:path'
 import type { FormattedPath } from '../FormatPath/FormatPath.ts'
 import * as AgentsFixtures from '../AgentsFixtures/AgentsFixtures.ts'
 import * as BrowserPageTargets from '../BrowserPageTargets/BrowserPageTargets.ts'
@@ -78,16 +80,21 @@ const runSingleTest = async (
  */
 export const runTestsInApp = async (context: RunContext, tests: readonly FormattedPath[]): Promise<Workers> => {
   const { initialStart, launchOptions, options } = context
-  const { callback, enableProxy, recordVideo, restartBetween } = options
+  const { callback, cwd, enableProxy, recordVideo, restartBetween } = options
   let workers = createEmptyWorkers()
   let restartAfterFailure = false
   let activeFixture = ''
+  let previousHadScenarioSettings = false
   for (const [i, test] of tests.entries()) {
     const { absolutePath, dirent, relativeDirname } = test
     const proxyTestFolderName = GetProxyTestFolderName.getProxyTestFolderName(absolutePath)
     await callback(TestWorkerEventType.TestRunning, absolutePath, relativeDirname, dirent, /* isFirst */ true)
     const fixture = AgentsFixtures.getLaunchFixture(proxyTestFolderName, options)
-    if (i === 0 || restartBetween || restartAfterFailure || fixture !== activeFixture) {
+    // Startup-only settings must not carry into the next scenario when the suite normally reuses a window.
+    const hasScenarioSettings = existsSync(join(cwd, 'fixtures', proxyTestFolderName, 'settings.json'))
+    const needsSettingsRestart = hasScenarioSettings || previousHadScenarioSettings
+    previousHadScenarioSettings = hasScenarioSettings
+    if (i === 0 || restartBetween || restartAfterFailure || needsSettingsRestart || fixture !== activeFixture) {
       if (i > 0 && recordVideo) {
         await VideoRecording.finalize(workers.videoRpc, `part-${i}`)
       }
