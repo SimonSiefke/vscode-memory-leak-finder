@@ -4,7 +4,7 @@ import { computed } from 'vue'
 import PostMeta from './PostMeta.vue'
 import { data as posts } from './posts.data'
 
-const { frontmatter, isDark, page, site } = useData()
+const { frontmatter, page, site } = useData()
 const route = useRoute()
 const project = 'https://github.com/SimonSiefke/vscode-memory-leak-finder'
 
@@ -23,12 +23,6 @@ const older = computed(() => (index.value === -1 ? undefined : posts[index.value
       <a href="/vscode-memory-leak-finder/docs/" target="_self">Docs</a>
       <a href="/vscode-memory-leak-finder/" target="_self">Charts</a>
       <a :href="project">GitHub</a>
-      <button type="button" class="ThemeButton" :aria-pressed="isDark" aria-label="Dark theme" @click="isDark = !isDark">
-        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-          <circle cx="9" cy="9" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5" />
-          <path d="M9 2.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor" />
-        </svg>
-      </button>
     </nav>
   </header>
 

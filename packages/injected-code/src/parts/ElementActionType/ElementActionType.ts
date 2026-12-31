@@ -1,7 +1,7 @@
 import { dispatchEditContextUpdate } from '../DispatchEditContextUpdate/DispatchEditContextUpdate.ts'
 import * as DispatchEvent from '../DispatchEvent/DispatchEvent.ts'
 
-const getNewValue = (value, selectionStart, selectionEnd, text) => {
+const getNewValue = (value: any, selectionStart: any, selectionEnd: any, text: any) => {
   if (selectionStart === selectionEnd) {
     return value + text
   }
@@ -10,11 +10,11 @@ const getNewValue = (value, selectionStart, selectionEnd, text) => {
 
 // Compare tag names, not prototypes: an element in an auxiliary window can come from
 // another realm, where instanceof against this realm's HTMLInputElement is false.
-export const isInputElement = (element) => {
+export const isInputElement = (element: any) => {
   return Boolean(element) && (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA')
 }
 
-export const type = (element, options) => {
+export const type = (element: any, options: any) => {
   const { selectionEnd, selectionStart } = element
   const oldValue = element.value || ''
   const newValue = getNewValue(oldValue, selectionStart, selectionEnd, options.text)

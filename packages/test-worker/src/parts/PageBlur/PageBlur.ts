@@ -14,7 +14,7 @@ const script = `(async function () {
   browserWindow.blur()
 })()`
 
-export const blur = async ({ electronRpc }) => {
+export const blur = async ({ electronRpc }: any) => {
   try {
     await DevtoolsProtocolRuntime.evaluate(electronRpc, {
       awaitPromise: true,

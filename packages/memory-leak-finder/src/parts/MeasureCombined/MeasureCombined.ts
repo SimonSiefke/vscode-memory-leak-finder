@@ -1,4 +1,5 @@
 import type { Dynamic } from '../Types/Types.ts'
+import { hasGrowthPerRun } from '../HasGrowthPerRun/HasGrowthPerRun.ts'
 import * as MeasureId from '../MeasureId/MeasureId.ts'
 // TODO for large data and multiple measures, it might be bad to store much data in memory
 // better to store before and after data on disk, and when comparing, read it from disk
@@ -33,7 +34,9 @@ export const combine = (...measures: Dynamic[]) => {
       const comparison = await measure.compare(before[measure.id], after[measure.id], context)
       resultMap[measure.id] = comparison
       if (measure.isLeak) {
-        resultMap.isLeak = measure.isLeak(comparison)
+        const isLeak = measure.isLeak(comparison)
+        const tooSmall = context?.requireGrowthPerRun && hasGrowthPerRun(comparison, context.runs) === false
+        resultMap.isLeak = isLeak && !tooSmall
       }
       if (measure.summary) {
         resultMap.summary = measure.summary(comparison)

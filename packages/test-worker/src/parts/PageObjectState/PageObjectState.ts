@@ -4,7 +4,7 @@ export const deletePageObject = (pageObjectId: number): void => {
   delete pageObjects[pageObjectId]
 }
 
-export const getPageObject = (pageObjectId) => {
+export const getPageObject = (pageObjectId: any) => {
   const value = pageObjects[pageObjectId]
   if (!value) {
     throw new Error(`no page object found with id ${[pageObjectId]}`)
@@ -12,7 +12,7 @@ export const getPageObject = (pageObjectId) => {
   return value.pageObject
 }
 
-export const getPageObjectContext = (pageObjectId) => {
+export const getPageObjectContext = (pageObjectId: any) => {
   const value = pageObjects[pageObjectId]
   if (!value) {
     throw new Error(`no page object context found with id ${[pageObjectId]}`)
@@ -20,7 +20,7 @@ export const getPageObjectContext = (pageObjectId) => {
   return value.pageObjectContext
 }
 
-export const set = (pageObjectId, pageObject, pageObjectContext) => {
+export const set = (pageObjectId: any, pageObject: any, pageObjectContext: any) => {
   pageObjects[pageObjectId] = {
     pageObject,
     pageObjectContext,

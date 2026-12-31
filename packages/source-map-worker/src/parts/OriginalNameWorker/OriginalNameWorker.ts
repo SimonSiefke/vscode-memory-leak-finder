@@ -1,7 +1,7 @@
 import { NodeWorkerRpcParent } from '@lvce-editor/rpc'
 import { getOriginalNameWorkerPath } from '../OriginalNameWorkerPath/OriginalNameWorkerPath.ts'
 
-export const create = async () => {
+const create = async () => {
   const rpc = await NodeWorkerRpcParent.create({
     commandMap: {},
     path: getOriginalNameWorkerPath(),
@@ -10,8 +10,21 @@ export const create = async () => {
     invoke(method: string, ...params: readonly any[]): Promise<any> {
       return rpc.invoke(method, ...params)
     },
-    async [Symbol.asyncDispose]() {
-      await rpc.dispose()
-    },
+  }
+}
+
+let workerPromise: ReturnType<typeof create> | undefined
+
+/**
+ * Returns the same worker for all source maps, since loading the parser takes longer than resolving the names.
+ * The worker is terminated together with the source map worker.
+ */
+export const getOrCreate = async (): ReturnType<typeof create> => {
+  workerPromise ??= create()
+  try {
+    return await workerPromise
+  } catch (error) {
+    workerPromise = undefined
+    throw error
   }
 }
