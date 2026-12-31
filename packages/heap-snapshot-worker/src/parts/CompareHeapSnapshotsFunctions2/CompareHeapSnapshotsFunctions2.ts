@@ -11,10 +11,13 @@ export const compareHeapSnapshotFunctions2 = async (
   options: CompareFunctionsOptions,
 ): Promise<readonly CleanCompareResult[]> => {
   const [snapshotA, snapshotB] = await Promise.all([
+    // only the locations are needed to count the functions before
     prepareHeapSnapshot(pathA, {
-      parseStrings: true,
+      parseEdges: false,
+      parseNodes: false,
     }),
     prepareHeapSnapshot(pathB, {
+      parseEdges: false,
       parseStrings: true,
     }),
   ])

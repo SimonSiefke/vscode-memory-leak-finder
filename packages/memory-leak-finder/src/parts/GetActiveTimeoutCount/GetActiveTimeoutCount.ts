@@ -6,7 +6,7 @@ export const getActiveTimeoutCount = async (session: Session): Promise<number> =
     expression: `(() => {
   const getCounts = globalThis.___memoryLeakFinderGetActiveTimerCounts
   if (typeof getCounts !== 'function') {
-    throw new Error('active-timeout-count requires workbench timer instrumentation')
+    throw new Error('active-timeout-count lost its timer tracking, for example because the page was reloaded')
   }
   return getCounts().timeouts
 })()`,

@@ -13,7 +13,7 @@ const state = {
   events: [] as any[],
 }
 
-export const waitForEvent = async ({ frameId, name, timeout = TimeoutConstants.PageEvent }) => {
+export const waitForEvent = async ({ frameId, name, timeout = TimeoutConstants.PageEvent }: any) => {
   try {
     for (const event of state.events) {
       if (event.frameId === frameId && event.name === name) {
