@@ -22,6 +22,7 @@ export interface RpcConnection {
 export type Session = RpcConnection
 
 export interface MeasureContext extends UnknownRecord {
+  readonly requireGrowthPerRun?: boolean
   readonly runs?: number
   readonly rpc?: RpcConnection
   readonly threshold?: number

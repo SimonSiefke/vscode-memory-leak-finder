@@ -13,7 +13,7 @@ export const createConnection = async (wsUrl: string, webSocketCompression: bool
         return webSocket.onmessage
       },
       set onmessage(listener) {
-        const handleMessage = (event) => {
+        const handleMessage = (event: any) => {
           const parsed = JSON.parse(event.data)
           // @ts-expect-error
           listener(parsed)
@@ -24,7 +24,7 @@ export const createConnection = async (wsUrl: string, webSocketCompression: bool
        *
        * @param {any} message
        */
-      send(message) {
+      send(message: any) {
         webSocket.send(Json.stringify(message))
       },
     }
