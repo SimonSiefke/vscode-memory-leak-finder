@@ -81,6 +81,7 @@ export const initialStart = async (options: ReturnType<typeof ParseArgv.parseArg
     platform: options.platform,
     processRootStrategy: options.processRootStrategy,
     recordVideo: options.recordVideo,
+    requireGrowthPerRun: options.requireGrowthPerRun,
     restartBetween: options.restartBetween,
     runMode: options.runMode,
     runNetworkTestsAnyway: options.runNetworkTestsAnyway,
