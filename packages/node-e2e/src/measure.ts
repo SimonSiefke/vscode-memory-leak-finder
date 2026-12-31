@@ -23,6 +23,7 @@ import * as FinalizationRegistryHoldings from '../../memory-leak-finder/src/part
 import * as IndexeddbConnectionGrowth from '../../memory-leak-finder/src/parts/MeasureIndexeddbConnectionGrowth/MeasureIndexeddbConnectionGrowth.ts'
 import { compareBunSnapshots } from './compareBunSnapshots.ts'
 import { compareOpenFiles } from './compareOpenFiles.ts'
+import { hasGrowthPerRun } from '../../memory-leak-finder/src/parts/HasGrowthPerRun/HasGrowthPerRun.ts'
 import type { StoreSurvivors } from './asyncLocalStorageSurvivors.ts'
 import { installPackages, type Packages } from './installPackages.ts'
 import { launch, stopChild } from './launch.ts'
@@ -41,6 +42,8 @@ export interface MeasureOptions {
   readonly settle: number
   readonly resultsDir: string
   readonly keepSnapshots: boolean
+  /** Ignore growth that is smaller than the number of runs. The function and memory measures always do. */
+  readonly requireGrowthPerRun?: boolean
   readonly timeout: number
   /** Package versions or local paths that replace the ones of the scenarios. */
   readonly packageOverrides?: Packages
@@ -144,7 +147,7 @@ const collectGarbage = async ({ evaluate, rpc }: Pick<App, 'evaluate' | 'rpc'>) 
 }
 
 const measureListeners =
-  <Baseline, Result>(
+  <Baseline, Result extends { readonly isLeak: boolean; readonly summary: string }>(
     start: (session: Session) => Promise<Baseline>,
     finish: (session: Session, before: Baseline) => Promise<Result>,
     prepare?: (session: Session) => Promise<void>,
@@ -167,7 +170,9 @@ const measureListeners =
       await run(runs)
       const result = await finish(rpc, before)
       await evaluate('nodeE2E.teardown()')
-      return { ...base, ...result }
+      const { isLeak, summary, ...reports } = result
+      const tooSmall = options.requireGrowthPerRun && Object.values(reports).every((report) => hasGrowthPerRun(report, runs) === false)
+      return { ...base, ...result, isLeak: isLeak && !tooSmall }
     })
 
 interface ListenerMeasure {

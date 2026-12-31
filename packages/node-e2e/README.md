@@ -55,6 +55,7 @@ A finding in a shared scenario can also exist in Node.js. Run the scenario with 
 - `--concurrency <n>`: processes running at the same time (3).
 - `--shard <i>/<n>`: run one part of the scenarios.
 - `--check-leaks`: exit with code 1 when something grows.
+- `--require-growth-per-run`: ignore growth that is smaller than `--runs`, such as a cache that fills up once.
 - `--keep-snapshots`: keep the heap snapshots for inspection.
 
 `--help` prints the rest.
