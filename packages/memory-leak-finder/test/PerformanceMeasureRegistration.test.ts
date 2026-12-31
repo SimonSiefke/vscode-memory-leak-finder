@@ -13,6 +13,8 @@ test('registers performance measures with kebab-case and camelCase names', () =>
   expect(getMeasure(module, 'synchronousDomReadCountWithStackTraces').id).toBe('synchronousDomReadCountWithStackTraces')
   expect(getMeasure(module, 'module-resolution-lookups').id).toBe('moduleResolutionLookups')
   expect(getMeasure(module, 'moduleResolutionLookups').id).toBe('moduleResolutionLookups')
+  expect(getMeasure(module, 'startup-phase-durations').id).toBe('startupPhaseDurations')
+  expect(getMeasure(module, 'startupPhaseDurations').id).toBe('startupPhaseDurations')
   expect(getMeasure(module, 'module-resolution').id).toBe('moduleResolution')
   expect(getMeasure(module, 'moduleResolution').id).toBe('moduleResolution')
   expect(getMeasure(module, 'synchronous-file-system').id).toBe('synchronousFileSystem')
