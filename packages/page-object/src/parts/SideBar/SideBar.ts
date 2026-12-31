@@ -66,6 +66,34 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Failed to move side bar right`)
       }
     },
+    async resizeWithSecondMouseButton() {
+      try {
+        await page.waitForIdle()
+        const sideBar = page.locator('.part.sidebar')
+        const box = await sideBar.boundingBox()
+        if (!box) {
+          throw new Error('Unable to find bounding box of side bar')
+        }
+        const isLeft = (await sideBar.getAttribute('class')).includes('left')
+        const x = isLeft ? box.x + box.width : box.x
+        const y = box.y + box.height / 2
+        await page.mouse.mockPointerEvents()
+        await page.mouse.move(x, y)
+        await page.mouse.down()
+        await expect(page.locator('.monaco-sash.vertical.active')).toBeVisible()
+        await page.mouse.down({ button: 'right' })
+        // move the divider away and back, so that the side bar has the same size after each run
+        for (const offset of [30, 60, 90, 120, 90, 60, 30, 0]) {
+          await page.mouse.move(isLeft ? x + offset : x - offset, y)
+          await page.waitForIdle()
+        }
+        await page.mouse.up()
+        await expect(page.locator('.monaco-sash.vertical.active')).toBeHidden()
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to resize side bar with a second mouse button`)
+      }
+    },
     async shouldBeHidden() {
       try {
         const sideBar = page.locator('.part.sidebar')
@@ -102,6 +130,28 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         await expect(sideBar).toBeVisible()
       } catch (error) {
         throw new VError(error, `Failed to verify that side bar is visible`)
+      }
+    },
+    async shouldHaveTreeItem(name: string) {
+      try {
+        const row = page.locator('.part.sidebar .monaco-list-row', { hasText: name })
+        await expect(row).toBeVisible({ timeout: 10_000 })
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to verify that side bar has tree item "${name}"`)
+      }
+    },
+    async shouldHaveView(name: string, visible: boolean) {
+      try {
+        const header = page.locator('.part.sidebar .pane-header', { hasText: name })
+        if (visible) {
+          await expect(header).toBeVisible({ timeout: 10_000 })
+        } else {
+          await expect(header).toHaveCount(0)
+        }
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to verify view "${name}" in side bar`)
       }
     },
     async shouldSecondaryBeVisible() {

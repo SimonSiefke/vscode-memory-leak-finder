@@ -1,0 +1,52 @@
+{
+  "name": "chat-progress-task",
+  "displayName": "Inline Chat Answer",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "contributes": {
+    "chatParticipants": [
+      {
+        "id": "inline-chat-answer.participant",
+        "name": "inline-chat-answer",
+        "fullName": "Inline Chat Answer",
+        "description": "Answers with text and without an edit",
+        "isDefault": true,
+        "modes": [
+          "agent",
+          "ask",
+          "edit"
+        ],
+        "locations": [
+          "editor",
+          "panel"
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "inline-chat-answer.run",
+        "title": "Inline Chat Answer: Run"
+      }
+    ],
+    "languageModelChatProviders": [
+      {
+        "vendor": "copilot",
+        "displayName": "Test"
+      }
+    ]
+  },
+  "enabledApiProposals": [
+    "chatParticipantAdditions",
+    "chatParticipantPrivate",
+    "chatProvider",
+    "defaultChatParticipant",
+    "languageModelProxy"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ]
+}

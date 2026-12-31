@@ -61,5 +61,18 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Failed to open Call Hierarchy`)
       }
     },
+    async openWithoutResults() {
+      try {
+        const quickPick = QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError })
+        await quickPick.executeCommand('Peek Call Hierarchy')
+        const widget = getWidget()
+        await expect(widget).toBeVisible()
+        await expect(widget).toHaveAttribute('data-state', 'message')
+        await expect(widget.locator('.message')).toHaveText('No results')
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to open Call Hierarchy without results`)
+      }
+    },
   }
 }

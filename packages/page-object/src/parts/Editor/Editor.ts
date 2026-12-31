@@ -230,6 +230,16 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Failed to close active editor group`)
       }
     },
+    async shouldHavePendingChatEdits() {
+      try {
+        // the block above a changed line that shows the original text, notebooks are rendered outside of .part.editor
+        const original = page.locator('.chat-editing-original-zone').first()
+        await expect(original).toBeVisible({ timeout: 10_000 })
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to verify that the editor has pending chat edits`)
+      }
+    },
     async shouldHaveEditorGroupCount(count: number) {
       try {
         await expect(page.locator('.editor-group-container')).toHaveCount(count)
@@ -394,6 +404,27 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         await page.waitForIdle()
       } catch (error) {
         throw new VError(error, `Failed to disable version lens`)
+      }
+    },
+    async dropText(text: string) {
+      try {
+        await page.waitForIdle()
+        await page.evaluate({
+          expression: `(() => {
+            const target = document.querySelector('.editor-instance .view-lines')
+            if (!target) {
+              throw new Error('Editor not found')
+            }
+            const { left, top } = target.getBoundingClientRect()
+            const dataTransfer = new DataTransfer()
+            dataTransfer.setData('text/plain', ${JSON.stringify(text)})
+            target.dispatchEvent(
+              new DragEvent('drop', { bubbles: true, cancelable: true, clientX: left + 8, clientY: top + 8, dataTransfer, shiftKey: true }),
+            )
+          })()`,
+        })
+      } catch (error) {
+        throw new VError(error, `Failed to drop text into editor`)
       }
     },
     async duplicateSelection() {
@@ -601,6 +632,15 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Failed to go to file ${file}`)
       }
     },
+    async goToNextSymbolFromResult() {
+      try {
+        await page.waitForIdle()
+        await page.keyboard.press(KeyBindings.F12)
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to go to next symbol`)
+      }
+    },
     async goToSourceDefinition({ hasDefinition }: { hasDefinition: boolean }) {
       try {
         const quickPick = QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError })
@@ -787,6 +827,9 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
       }
     },
     async moveToNewWindow() {
+      return this.openNewWindowViaCommand(WellKnownCommands.MoveEditorToNewWindow)
+    },
+    async openNewWindowViaCommand(command: string) {
       try {
         const electron = Electron.create({ electronApp, expect, ideVersion, page, platform, VError })
 
@@ -803,7 +846,7 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
           platform,
           VError,
         })
-        await quickPick.executeCommand(WellKnownCommands.MoveEditorToNewWindow)
+        await quickPick.executeCommand(command)
 
         // Wait for a new window ID to appear using the same logic as Workbench.waitForWindowToShow
         const newWindowId = await this.waitForNewWindow(windowIdsBefore, electron)
@@ -821,7 +864,7 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
           },
         }
       } catch (error) {
-        throw new VError(error, `Failed to move editor to new window`)
+        throw new VError(error, `Failed to open new window with command "${command}"`)
       }
     },
     async newEditorGroupBottom() {
@@ -1636,6 +1679,16 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Failed to verify spark`)
       }
     },
+    async shouldHaveInlineTestOutput(text: string, { timeout = 10_000 }: { timeout?: number } = {}) {
+      try {
+        await page.waitForIdle()
+        const output = page.locator('.editor-instance .test-message-inline-content', { hasText: text })
+        await expect(output).toBeVisible({ timeout })
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to verify inline test output ${text}`)
+      }
+    },
     async shouldHaveSquigglyError() {
       try {
         await page.waitForIdle()
@@ -1991,15 +2044,19 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Failed to create three columns layout`)
       }
     },
-    async toggleBreakpoint() {
+    async toggleBreakpoint({ viaKeyBoard = false } = {}) {
       try {
         const glyphMarginWidgets = page.locator('.glyph-margin-widgets')
         await expect(glyphMarginWidgets).toBeVisible()
         const breakpoints = glyphMarginWidgets.locator('.codicon-debug-breakpoint')
         const breakpointCount = await breakpoints.count()
         const newBreakpointCount = breakpointCount === 0 ? 1 : 0
-        const quickPick = QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError })
-        await quickPick.executeCommand(WellKnownCommands.ToggleBreakpoint)
+        if (viaKeyBoard) {
+          await page.keyboard.press(KeyBindings.F9)
+        } else {
+          const quickPick = QuickPick.create({ electronApp, expect, ideVersion, page, platform, VError })
+          await quickPick.executeCommand(WellKnownCommands.ToggleBreakpoint)
+        }
         await page.waitForIdle()
         await expect(breakpoints).toHaveCount(newBreakpointCount)
       } catch (error) {
@@ -2381,6 +2438,19 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         await page.waitForIdle()
       } catch (error) {
         throw new VError(error, `Failed to open editor with command "${command}"`)
+      }
+    },
+    async showDebugHoverWithMouse({ expectedValue, nth = 0, variable }: { expectedValue: string; nth?: number; variable: string }) {
+      try {
+        const token = page.locator('.editor-instance .view-line [class^="mtk"]', { hasText: variable }).nth(nth)
+        await expect(token).toBeVisible()
+        await token.hover()
+        const value = page.locator('.debug-hover-widget .value')
+        await expect(value).toBeVisible()
+        await expect(value).toHaveText(expectedValue)
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to show debug hover for ${variable}`)
       }
     },
   }

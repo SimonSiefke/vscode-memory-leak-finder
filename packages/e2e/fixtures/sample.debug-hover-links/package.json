@@ -1,0 +1,35 @@
+{
+  "name": "debug-hover-links",
+  "displayName": "Debug Hover Links",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "breakpoints": [
+      {
+        "language": "javascript"
+      }
+    ],
+    "debuggers": [
+      {
+        "type": "hover-links",
+        "label": "Hover Links",
+        "languages": [
+          "javascript"
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "debug-hover-links.start",
+        "title": "Debug Hover Links: Start"
+      }
+    ]
+  }
+}

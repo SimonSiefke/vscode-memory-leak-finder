@@ -1,0 +1,39 @@
+{
+  "name": "view-container-toggle",
+  "displayName": "View Container Toggle",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "view-container-toggle.toggle",
+        "title": "View Container Toggle: Toggle"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "view-container-toggle",
+          "title": "Toggled Container",
+          "icon": "icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "view-container-toggle": [
+        {
+          "id": "view-container-toggle.view",
+          "name": "Toggled View",
+          "when": "view-container-toggle.visible"
+        }
+      ]
+    }
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ]
+}

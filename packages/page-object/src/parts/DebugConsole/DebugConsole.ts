@@ -1,4 +1,5 @@
 import type { CreateParams } from '../CreateParams/CreateParams.ts'
+import * as ContextMenu from '../ContextMenu/ContextMenu.ts'
 import * as Panel from '../Panel/Panel.ts'
 import * as QuickPick from '../QuickPick/QuickPick.ts'
 import * as WellKnownCommands from '../WellKnownCommands/WellKnownCommands.ts'
@@ -154,6 +155,20 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         await page.waitForIdle()
       } catch (error) {
         throw new VError(error, `Failed to verify logpoint output: ${expectedMessage}`)
+      }
+    },
+    async moveToSideBar() {
+      try {
+        const tab = page.locator('.panel .composite-bar .action-item:has(.action-label[aria-label^="Debug Console"])')
+        await expect(tab).toBeVisible()
+        const contextMenu = ContextMenu.create({ electronApp, expect, ideVersion, page, platform, VError })
+        await contextMenu.open(tab)
+        await contextMenu.openSubMenu('Move To', false)
+        await contextMenu.select('Primary Side Bar', false)
+        await expect(page.locator('.part.sidebar .repl')).toBeVisible()
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to move debug console to side bar`)
       }
     },
     async show() {

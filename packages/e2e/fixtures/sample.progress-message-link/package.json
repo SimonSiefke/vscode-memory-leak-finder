@@ -1,0 +1,29 @@
+{
+  "name": "progress-message-link",
+  "displayName": "Progress Message Link",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "progress-message-link.start",
+        "title": "Progress Message Link: Start"
+      },
+      {
+        "command": "progress-message-link.download",
+        "title": "Progress Message Link: Download"
+      },
+      {
+        "command": "progress-message-link.install",
+        "title": "Progress Message Link: Install"
+      }
+    ]
+  }
+}

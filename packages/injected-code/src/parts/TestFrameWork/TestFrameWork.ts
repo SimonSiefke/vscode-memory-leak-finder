@@ -408,8 +408,7 @@ const mouseState = {
   y: 0,
 }
 
-const pointerLikeEvent = (element: any, pointerEventType: any, mouseEventType: any, x: any, y: any) => {
-  const button = 0
+const pointerLikeEvent = (element: any, pointerEventType: any, mouseEventType: any, x: any, y: any, button: number = 0) => {
   const buttons = 0
   const bubbles = true
   actuallyDispatchEvent(element, pointerEventType, {
@@ -432,13 +431,13 @@ const pointerLikeEvent = (element: any, pointerEventType: any, mouseEventType: a
   })
 }
 
-export const mouseDown = async () => {
+export const mouseDown = async (button = 0) => {
   const { x, y } = mouseState
   const element = document.elementFromPoint(x, y)
   if (!element) {
     throw new Error(`no element found at mouse position ${x} ${y}`)
   }
-  pointerLikeEvent(element, DomEventType.PointerDown, DomEventType.MouseDown, x, y)
+  pointerLikeEvent(element, DomEventType.PointerDown, DomEventType.MouseDown, x, y, button)
 }
 
 export const mouseMove = async (x: any, y: any) => {

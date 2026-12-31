@@ -36,6 +36,25 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Failed to verify original text ${text}`)
       }
     },
+    async toggleInlineNotebookView({ inline }: { inline: boolean }) {
+      try {
+        await page.waitForIdle()
+        const contextMenu = ContextMenu.create({ electronApp, expect, ideVersion, page, platform, VError })
+        const moreActions = page.locator('.part.editor .tabs-and-actions-container .editor-actions [aria-label^="More Actions"]')
+        await expect(moreActions).toBeVisible()
+        await moreActions.click()
+        await contextMenu.select('Toggle Inline View', false)
+        const list = page.locator('.notebook-text-diff-editor .notebook-diff-list-view')
+        if (inline) {
+          await expect(list).toBeHidden()
+        } else {
+          await expect(list).toBeVisible()
+        }
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to toggle inline notebook diff view`)
+      }
+    },
     async open({
       cell1Content,
       cell2Content,
@@ -340,6 +359,61 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new Error(`stage action not found, visible labels: ${JSON.stringify(visibleLabels)}`)
       } catch (error) {
         throw new VError(error, `Failed to stage change containing "${text}"`)
+      }
+    },
+    async openNotebook({ file1, file2 }: { file1: string; file2: string }) {
+      try {
+        const explorer = Explorer.create({ electronApp, expect, ideVersion, page, platform, VError })
+        const contextMenu = ContextMenu.create({ electronApp, expect, ideVersion, page, platform, VError })
+        await explorer.focus()
+        await explorer.openContextMenu(file1)
+        await contextMenu.select('Select for Compare')
+        await explorer.openContextMenu(file2)
+        await contextMenu.select('Compare with Selected')
+        const list = page.locator('.notebook-text-diff-editor .notebook-diff-list-view')
+        await expect(list).toBeVisible()
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to open notebook diff editor`)
+      }
+    },
+    async shouldHaveNotebookOutputMetadata() {
+      try {
+        const lines = page.locator('.notebook-text-diff-editor .output-view-container-metadata .editor.modified .view-lines')
+        await expect(lines).toBeVisible()
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to verify notebook output metadata`)
+      }
+    },
+    async shouldHaveNotebookItemCount(count: number) {
+      try {
+        const rows = page.locator('.notebook-text-diff-editor .notebook-diff-list-view .monaco-list-row')
+        await expect(rows).toHaveCount(count)
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to verify that the notebook diff has ${count} items`)
+      }
+    },
+    async setNotebookMetadataExpanded(expanded: boolean) {
+      try {
+        // the notebook metadata is always the first item
+        const row = page.locator('.notebook-text-diff-editor .notebook-diff-list-view .monaco-list-row[data-index="0"]')
+        const header = row.locator('.input-header-container')
+        // the notebook is only shown when the extension host has started
+        await expect(header).toBeVisible({ timeout: 30_000 })
+        await header.locator('.property-status').click()
+        const icon = header.locator(`.property-folding-indicator .codicon-notebook-${expanded ? 'expanded' : 'collapsed'}`)
+        await expect(icon).toBeVisible()
+        const lines = row.locator('.cell-diff-editor-container .editor.modified .view-lines')
+        if (expanded) {
+          await expect(lines).toBeVisible()
+        } else {
+          await expect(lines).toBeHidden()
+        }
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to set notebook metadata expanded to ${expanded}`)
       }
     },
   }

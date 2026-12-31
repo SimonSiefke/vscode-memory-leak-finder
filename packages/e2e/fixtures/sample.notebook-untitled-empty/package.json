@@ -1,0 +1,29 @@
+{
+  "name": "notebook-untitled-empty",
+  "displayName": "Notebook Untitled Empty",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "contributes": {
+    "notebooks": [
+      {
+        "type": "untitled-empty-test",
+        "displayName": "Untitled Empty Test",
+        "selector": [
+          {
+            "filenamePattern": "*.untitled-empty-test"
+          }
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "notebook-untitled-empty.open",
+        "title": "Notebook Untitled Empty: Open"
+      }
+    ]
+  }
+}

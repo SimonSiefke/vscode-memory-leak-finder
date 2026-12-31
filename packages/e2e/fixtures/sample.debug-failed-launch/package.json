@@ -1,0 +1,27 @@
+{
+  "name": "debug-failed-launch",
+  "displayName": "Debug Failed Launch",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "debuggers": [
+      {
+        "type": "failed-launch",
+        "label": "Failed Launch"
+      }
+    ],
+    "commands": [
+      {
+        "command": "debug-failed-launch.run",
+        "title": "Debug Failed Launch: Run"
+      }
+    ]
+  }
+}

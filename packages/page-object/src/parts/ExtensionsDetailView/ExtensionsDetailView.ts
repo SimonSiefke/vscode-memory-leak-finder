@@ -3,6 +3,14 @@ import type { CreateParams } from '../CreateParams/CreateParams.ts'
 
 export const create = ({ electronApp, expect, ideVersion, page, platform, VError }: CreateParams) => {
   return {
+    async shouldHaveRuntimeStatus(text: string) {
+      try {
+        await expect(page.locator('.extension-editor .runtime-status', { hasText: text })).toBeVisible({ timeout: 10_000 })
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Expected runtime status to contain ${text}`)
+      }
+    },
     async disableExtension() {
       try {
         const extensionEditor = page.locator('.extension-editor')

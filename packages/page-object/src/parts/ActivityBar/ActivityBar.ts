@@ -122,9 +122,24 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
           platform,
           VError,
         })
-        await contextMenu.open(activityBarItem)
-        await contextMenu.openSubMenu('Move To', false)
-        await contextMenu.select('Panel', false)
+        await page.waitForIdle()
+        const maxTries = 3
+        for (let i = 0; i < maxTries; i++) {
+          try {
+            await contextMenu.open(activityBarItem)
+            await contextMenu.openSubMenu('Move To', false)
+            await contextMenu.select('Panel', false)
+            await expect(page.locator('.part.panel .search-view')).toBeVisible()
+            break
+          } catch (error) {
+            // the click on the submenu item is sometimes ignored, or the menu closes when the search view takes the focus
+            if (i === maxTries - 1) {
+              throw error
+            }
+            await page.keyboard.press('Escape')
+            await page.waitForIdle()
+          }
+        }
       } catch (error) {
         throw new VError(error, `Failed to move search to panel`)
       }
@@ -231,6 +246,19 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
       return this.showView({
         ariaLabel: 'Source Control',
       })
+    },
+    async shouldHaveItem(name: string, visible: boolean) {
+      try {
+        const item = page.locator(`.part.activitybar .action-label[aria-label="${name}"]`)
+        if (visible) {
+          await expect(item).toBeVisible({ timeout: 10_000 })
+        } else {
+          await expect(item).toHaveCount(0)
+        }
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to verify activity bar item "${name}"`)
+      }
     },
     async showTooltipExplorer() {
       try {

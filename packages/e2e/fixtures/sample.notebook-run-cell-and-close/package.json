@@ -1,0 +1,32 @@
+{
+  "name": "notebook-run-cell-and-close",
+  "displayName": "Notebook Run Cell",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "notebooks": [
+      {
+        "type": "vmlf-run-cell-notebook",
+        "displayName": "Run cell fixture notebook",
+        "selector": [
+          {
+            "filenamePattern": "*.vmlf-run-cell"
+          }
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "notebook-run-cell.run",
+        "title": "Notebook Run Cell: Open And Run"
+      }
+    ]
+  }
+}

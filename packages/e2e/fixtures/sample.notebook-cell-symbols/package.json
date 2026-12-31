@@ -1,0 +1,37 @@
+{
+  "name": "notebook-cell-symbols",
+  "displayName": "Notebook Cell Symbols",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "notebooks": [
+      {
+        "type": "vmlf-cell-symbols-notebook",
+        "displayName": "Cell symbols fixture notebook",
+        "selector": [
+          {
+            "filenamePattern": "*.vmlf-cell-symbols"
+          }
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "notebook-cell-symbols.ready",
+        "title": "Notebook Cell Symbols: Show Ready Message"
+      }
+    ],
+    "configurationDefaults": {
+      "notebook.outline.showCodeCells": true,
+      "notebook.outline.showCodeCellSymbols": true,
+      "notebook.outline.showMarkdownHeadersOnly": false
+    }
+  }
+}

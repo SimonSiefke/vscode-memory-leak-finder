@@ -1,0 +1,19 @@
+{
+  "name": "output-channel-create-and-dispose",
+  "displayName": "Output Channel Create And Dispose",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "outputChannelCreateAndDispose.run",
+        "title": "Create And Dispose",
+        "category": "Output Channel Sample"
+      }
+    ]
+  }
+}

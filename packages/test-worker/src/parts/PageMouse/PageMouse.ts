@@ -18,13 +18,17 @@ export const mockPointerEvents = async (rpc: any, utilityContext: any) => {
     },
   )
 }
-export const down = async (rpc: any, utilityContext: any) => {
+export const down = async (rpc: any, utilityContext: any, { button = 'left' }: { button?: 'left' | 'right' } = {}) => {
   Assert.object(rpc)
   await EvaluateInUtilityContext.evaluateInUtilityContext(
     {
-      arguments: [],
+      arguments: [
+        {
+          value: button === 'right' ? 2 : 0,
+        },
+      ],
       awaitPromise: true,
-      functionDeclaration: '(key) => test.mouseDown(key)',
+      functionDeclaration: '(button) => test.mouseDown(button)',
     },
     {
       rpc,

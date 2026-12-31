@@ -10,6 +10,21 @@ export const create = ({ expect, page, VError }: CreateParams) => {
         throw new VError(error, `Failed to click status bar item ${label}`)
       }
     },
+    async clickLanguageStatusLink(label: string) {
+      try {
+        await page.waitForIdle()
+        const item = page.locator(`${this.getSelector('status.languageStatus')} .statusbar-item-label`)
+        await expect(item).toBeVisible()
+        await item.click()
+        const link = page.locator('.hover-language-status a.monaco-link', { hasText: label })
+        await expect(link).toBeVisible()
+        await page.waitForIdle()
+        await link.click()
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to click language status link "${label}"`)
+      }
+    },
     getSelector(id: string) {
       const selector = `#${id.replaceAll('.', '\\.')}`
       return selector
@@ -62,10 +77,10 @@ export const create = ({ expect, page, VError }: CreateParams) => {
             throw new VError(error, `Failed to click status bar item "${id}"`)
           }
         },
-        async shouldHaveText(text: string) {
+        async shouldHaveText(text: string, { timeout }: { timeout?: number } = {}) {
           try {
-            await expect(item).toBeVisible()
-            await expect(item).toHaveText(text)
+            await expect(item).toBeVisible({ timeout })
+            await expect(item).toHaveText(text, { timeout })
           } catch (error) {
             throw new VError(error, `Failed to verify that status bar item "${id}" has text "${text}"`)
           }
@@ -128,13 +143,13 @@ export const create = ({ expect, page, VError }: CreateParams) => {
         throw new VError(error, `Failed to show status bar item`)
       }
     },
-    async shouldHaveItem(id: string, visible: boolean) {
+    async shouldHaveItem(id: string, visible: boolean, { timeout }: { timeout?: number } = {}) {
       try {
         const item = page.locator(this.getSelector(id))
         if (visible) {
-          await expect(item).toBeVisible()
+          await expect(item).toBeVisible({ timeout })
         } else {
-          await expect(item).toBeHidden()
+          await expect(item).toBeHidden({ timeout })
         }
       } catch (error) {
         throw new VError(error, `Expected status bar item "${id}" visible to be ${visible}`)

@@ -1,0 +1,22 @@
+{
+  "name": "sample-test-runs",
+  "displayName": "Test Runs",
+  "publisher": "vscode-memory-leak-finder",
+  "version": "0.0.0",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "test-runs.fill",
+        "title": "Test Runs: Fill History"
+      },
+      {
+        "command": "test-runs.run",
+        "title": "Test Runs: Run"
+      }
+    ]
+  }
+}

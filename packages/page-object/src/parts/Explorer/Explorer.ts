@@ -139,6 +139,33 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
         throw new VError(error, `Failed to expand explorer folder`)
       }
     },
+    async openFindWithMatchInFolder(text: string, folderName: string) {
+      try {
+        await this.focus()
+        await page.keyboard.press('F3')
+        const view = page.locator('.explorer-folders-view')
+        const input = view.locator('.monaco-tree-type-filter .monaco-findInput input')
+        await expect(input).toBeVisible()
+        await expect(input).toBeFocused()
+        await input.type(text)
+        const folder = view.locator(`.monaco-list-row[aria-label^="${folderName}"]`)
+        await expect(folder.locator('.highlight-badge .monaco-count-badge')).toBeVisible()
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to find ${text} in explorer folder ${folderName}`)
+      }
+    },
+    async closeFind() {
+      try {
+        const view = page.locator('.explorer-folders-view')
+        await page.keyboard.press('Escape')
+        await expect(view.locator('.monaco-tree-type-filter .monaco-findInput input')).toBeHidden()
+        await expect(view.locator('.highlight-badge')).toHaveCount(0)
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to close explorer find`)
+      }
+    },
     async focus() {
       try {
         await page.waitForIdle()
@@ -211,6 +238,47 @@ export const create = ({ electronApp, expect, ideVersion, page, platform, VError
       } catch (error) {
         throw new VError(error, `Failed to create new folder`)
       }
+    },
+    async showView(name: string) {
+      try {
+        const header = page.locator(`.part.sidebar .pane-header[aria-label^="${name}"]`)
+        // the menu item can be clicked twice while the menu is closing, then the view is back in its old state
+        for (let i = 0; i < 3 && !(await header.isVisible()); i++) {
+          await this.toggleView(name)
+        }
+        await expect(header).toBeVisible()
+        if ((await header.getAttribute('aria-expanded')) !== 'true') {
+          await header.click()
+        }
+        await expect(header).toHaveAttribute('aria-expanded', 'true')
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to show view "${name}" in explorer`)
+      }
+    },
+    async hideView(name: string) {
+      try {
+        const header = page.locator(`.part.sidebar .pane-header[aria-label^="${name}"]`)
+        if (await header.isVisible()) {
+          // this menu item only hides the view, so it doesn't matter when it is clicked twice
+          await header.click({ button: 'right' })
+          const contextMenu = ContextMenu.create({ electronApp, expect, ideVersion, page, platform, VError })
+          await contextMenu.select(`Hide '${name}'`)
+        }
+        await expect(header).toBeHidden()
+        await page.waitForIdle()
+      } catch (error) {
+        throw new VError(error, `Failed to hide view "${name}" in explorer`)
+      }
+    },
+    async toggleView(name: string) {
+      await page.waitForIdle()
+      const contextMenu = ContextMenu.create({ electronApp, expect, ideVersion, page, platform, VError })
+      const moreActions = page.locator('.part.sidebar [aria-label^="Views and More Actions"]')
+      await expect(moreActions).toBeVisible()
+      await moreActions.click()
+      await contextMenu.select(name)
+      await page.waitForIdle()
     },
     not: {
       async toHaveItem(direntName: string) {

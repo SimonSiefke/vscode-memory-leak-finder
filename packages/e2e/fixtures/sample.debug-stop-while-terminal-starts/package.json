@@ -1,0 +1,28 @@
+{
+  "name": "debug-stop-while-terminal-starts",
+  "displayName": "Debug Stop While Terminal Starts",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "contributes": {
+    "debuggers": [
+      {
+        "type": "terminal-stop-test",
+        "label": "Terminal stop test"
+      }
+    ],
+    "commands": [
+      {
+        "command": "debug-stop-while-terminal-starts.setup",
+        "title": "Debug Stop While Terminal Starts: Setup"
+      },
+      {
+        "command": "debug-stop-while-terminal-starts.run",
+        "title": "Debug Stop While Terminal Starts: Run"
+      }
+    ]
+  }
+}

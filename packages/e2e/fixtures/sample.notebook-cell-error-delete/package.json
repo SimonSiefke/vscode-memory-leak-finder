@@ -1,0 +1,43 @@
+{
+  "name": "notebook-cell-error-delete",
+  "displayName": "Notebook Cell Error",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "enabledApiProposals": [
+    "notebookCellExecution"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "notebooks": [
+      {
+        "type": "vmlf-cell-error-notebook",
+        "displayName": "Cell error fixture notebook",
+        "selector": [
+          {
+            "filenamePattern": "*.vmlf-cell-error"
+          }
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "notebook-cell-error.open",
+        "title": "Notebook Cell Error: Open Notebook"
+      },
+      {
+        "command": "notebook-cell-error.run",
+        "title": "Notebook Cell Error: Run Failing Cell"
+      },
+      {
+        "command": "notebook-cell-error.delete",
+        "title": "Notebook Cell Error: Delete Failing Cell"
+      }
+    ]
+  }
+}

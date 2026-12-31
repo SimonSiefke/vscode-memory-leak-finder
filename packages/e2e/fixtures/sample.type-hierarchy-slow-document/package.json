@@ -1,0 +1,13 @@
+{
+  "name": "type-hierarchy-slow-document",
+  "displayName": "Type Hierarchy Slow Document",
+  "publisher": "memory-leak-fixtures",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ]
+}
