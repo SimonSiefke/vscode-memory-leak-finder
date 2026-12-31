@@ -1324,7 +1324,7 @@ Linux CI collects this measure and publishes `empty-set-count.svg` on the main G
 
 ### Active Timeout Count
 
-Counts outstanding renderer timeouts from the start of workbench instrumentation. Both timer clear APIs remove either kind of handle; fired timeouts are removed while intervals remain active until cleared. The measure automatically prepares an instrumented VS Code copy and does not modify the installed build. Timers created before the workbench starts and timers in other realms are outside this measure.
+Counts outstanding renderer timeouts from the start of workbench instrumentation. Both timer clear APIs remove either kind of handle; fired timeouts are removed while intervals remain active until cleared. The measure automatically prepares an instrumented VS Code copy and does not modify the installed build. Timers created before the workbench starts and timers in other realms are outside this measure. In other pages and in Node.js processes, tracking starts right before measuring, so older timers are not counted.
 
 ```sh
 node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure active-timeout-count
@@ -1334,7 +1334,7 @@ Linux CI collects this measure and publishes `active-timeout-count.svg` on the m
 
 ### Active Interval Count
 
-Counts outstanding renderer intervals from the start of workbench instrumentation. Both timer clear APIs remove either kind of handle; fired timeouts are removed while intervals remain active until cleared. The measure automatically prepares an instrumented VS Code copy and does not modify the installed build. Timers created before the workbench starts and timers in other realms are outside this measure.
+Counts outstanding renderer intervals from the start of workbench instrumentation. Both timer clear APIs remove either kind of handle; fired timeouts are removed while intervals remain active until cleared. The measure automatically prepares an instrumented VS Code copy and does not modify the installed build. Timers created before the workbench starts and timers in other realms are outside this measure. In other pages and in Node.js processes, tracking starts right before measuring, so older timers are not counted.
 
 ```sh
 node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure active-interval-count

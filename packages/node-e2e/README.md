@@ -121,6 +121,16 @@ npm run e2e:node -- --measure animation-frame-growth --only 'control-animation-f
 
 Counts pending requestAnimationFrame callbacks. A callback leaves the count before it runs, and cancellation removes it too. A loop that reschedules itself leaves one pending callback. The browser runner installs hooks before warmup to distinguish stable loops from accumulating loops. Cached scheduling methods can bypass the hooks.
 
+### Active timers
+
+```sh
+npm run e2e:node -- --measure active-interval-count --only 'control-active-timers/interval,control-active-timers/cleared' --check-leaks
+```
+
+Counts intervals that were not cleared. `active-timeout-count` counts timeouts that neither fired nor were cleared. Both work in
+Node.js and Chrome. The hooks are installed before the warmup, so only timers created through the global functions after that are
+counted. Timers from `node:timers` imports, and calls through a function that was saved earlier, are not counted.
+
 ### Abort signal listeners
 
 ```sh

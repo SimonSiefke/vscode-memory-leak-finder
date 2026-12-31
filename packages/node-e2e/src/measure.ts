@@ -14,6 +14,8 @@ import * as WebgpuResourcesGrowth from '../../memory-leak-finder/src/parts/Measu
 import { create as createScriptHandler } from '../../memory-leak-finder/src/parts/ScriptHandler/ScriptHandler.ts'
 import * as CanvasBackingStoreBytes from '../../memory-leak-finder/src/parts/MeasureCanvasBackingStoreBytes/MeasureCanvasBackingStoreBytes.ts'
 import * as EsmModuleGrowth from '../../memory-leak-finder/src/parts/MeasureEsmModuleGrowth/MeasureEsmModuleGrowth.ts'
+import * as ActiveIntervalCount from '../../memory-leak-finder/src/parts/MeasureActiveIntervalCount/MeasureActiveIntervalCount.ts'
+import * as ActiveTimeoutCount from '../../memory-leak-finder/src/parts/MeasureActiveTimeoutCount/MeasureActiveTimeoutCount.ts'
 import * as AnimationFrameGrowth from '../../memory-leak-finder/src/parts/MeasureAnimationFrameGrowth/MeasureAnimationFrameGrowth.ts'
 import * as EmitterGrowth from '../../memory-leak-finder/src/parts/MeasureEventEmitterListenerGrowth/MeasureEventEmitterListenerGrowth.ts'
 import * as FetchBodySurvivors from '../../memory-leak-finder/src/parts/MeasureFetchBodySurvivors/MeasureFetchBodySurvivors.ts'
@@ -245,6 +247,23 @@ export const measureAbortListeners = measureListeners(countAbortListeners, async
 })
 
 listenerMeasures.set('abort-signal-listener-count', { nodeOnly: false, measure: measureAbortListeners })
+
+const measureActiveTimers = (label: string, timers: typeof ActiveIntervalCount | typeof ActiveTimeoutCount) =>
+  measureListeners(
+    (session) => timers.start(session, ''),
+    async (session, before) => {
+      const after = await timers.stop(session, '')
+      const delta = after - before
+      return { isLeak: delta > 0, [timers.id]: { before, after, delta }, summary: `${label}: ${before} → ${after} (delta ${delta})` }
+    },
+    timers.prepare,
+  )
+
+export const measureActiveIntervals = measureActiveTimers('Active intervals', ActiveIntervalCount)
+listenerMeasures.set('active-interval-count', { nodeOnly: false, measure: measureActiveIntervals })
+
+export const measureActiveTimeouts = measureActiveTimers('Active timeouts', ActiveTimeoutCount)
+listenerMeasures.set('active-timeout-count', { nodeOnly: false, measure: measureActiveTimeouts })
 
 export const measureWebglResourcesGrowth = measureListeners(
   WebglResourcesGrowth.start,
