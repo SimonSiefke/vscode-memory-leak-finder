@@ -462,6 +462,15 @@ const parseWebSocketCompression = (argv: readonly string[]): boolean => {
   return argv.includes('--enable-websocket-compression')
 }
 
+// source-map-support parses the source maps of whole extensions, which takes
+// hundreds of megabytes and makes heap snapshots of the extension host crash.
+const parseMockSourceMapSupport = (argv: readonly string[], inspectExtensions: boolean): boolean => {
+  if (argv.includes('--no-mock-source-map-support')) {
+    return false
+  }
+  return inspectExtensions || argv.includes('--mock-source-map-support')
+}
+
 const parseResolveExtensionSourceMaps = (argv: readonly string[]): boolean => {
   return argv.includes('--resolve-extension-source-maps')
 }
@@ -544,6 +553,7 @@ export const parseArgv = (processPlatform: string, arch: string, rawArgv: readon
   const timeouts = parseTimeouts(argv)
   const trackFunctions = parseTrackFunctions(argv)
   const openDevtools = parseOpenDevtools(argv)
+  const mockSourceMapSupport = parseMockSourceMapSupport(argv, inspectExtensions)
   const webSocketCompression = parseWebSocketCompression(argv)
   const resolveExtensionSourceMaps = parseResolveExtensionSourceMaps(argv)
   const useProxyMock = parseUseProxyMock(argv)
@@ -594,6 +604,7 @@ export const parseArgv = (processPlatform: string, arch: string, rawArgv: readon
     measureAfter,
     measureNode,
     openDevtools,
+    mockSourceMapSupport,
     webSocketCompression,
     pageObjectPath,
     platform,

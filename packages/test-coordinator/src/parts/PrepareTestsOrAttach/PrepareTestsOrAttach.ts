@@ -39,6 +39,7 @@ export interface PrepareTestsAndAttachOptions {
   readonly measureId: string
   readonly measureNode: boolean
   readonly openDevtools: boolean
+  readonly mockSourceMapSupport: boolean
   readonly webSocketCompression: boolean
   readonly pageObjectPath: string
   readonly platform: string
@@ -86,6 +87,7 @@ export const prepareTestsAndAttach = async (options: PrepareTestsAndAttachOption
     measureId,
     measureNode,
     openDevtools,
+    mockSourceMapSupport,
     webSocketCompression,
     pageObjectPath,
     platform,
@@ -129,6 +131,7 @@ export const prepareTestsAndAttach = async (options: PrepareTestsAndAttachOption
       inspectSharedProcessPort,
       measureId,
       openDevtools,
+      mockSourceMapSupport,
       webSocketCompression,
       pageObjectPath,
       platform,

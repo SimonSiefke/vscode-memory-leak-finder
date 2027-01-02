@@ -38,6 +38,7 @@ export interface StdinDataState {
   readonly measureNode: boolean
   readonly mode: number
   readonly openDevtools: boolean
+  readonly mockSourceMapSupport: boolean
   readonly webSocketCompression: boolean
   readonly pageObjectPath: string
   readonly platform: string
@@ -100,6 +101,7 @@ let state: StdinDataState = {
   measureNode: false,
   mode: ModeType.Waiting,
   openDevtools: false,
+  mockSourceMapSupport: false,
   webSocketCompression: false,
   pageObjectPath: '',
   platform: '',
@@ -156,6 +158,7 @@ export const setState = (newState: StdinDataState): void => {
     measure: newState.measure,
     measureAfter: newState.measureAfter,
     measureNode: newState.measureNode,
+    mockSourceMapSupport: newState.mockSourceMapSupport,
     mode: newState.mode,
     pageObjectPath: newState.pageObjectPath,
     platform: newState.platform,

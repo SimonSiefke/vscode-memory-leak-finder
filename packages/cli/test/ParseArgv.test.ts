@@ -827,3 +827,14 @@ test('requires growth per run only when asked to', () => {
   expect(ParseArgv.parseArgv('linux', 'x64', ['--measure', 'map-size']).requireGrowthPerRun).toBe(false)
   expect(ParseArgv.parseArgv('linux', 'x64', ['--measure', 'map-size', '--require-growth-per-run']).requireGrowthPerRun).toBe(true)
 })
+
+test.each([
+  [[], false],
+  [['--inspect-extensions'], true],
+  [['--measure', 'memory-city'], true],
+  [['--inspect-shared-process'], false],
+  [['--mock-source-map-support'], true],
+  [['--inspect-extensions', '--no-mock-source-map-support'], false],
+])('parseArgv - mock source-map-support: %j', (argv, expected) => {
+  expect(ParseArgv.parseArgv(process.platform, process.arch, argv).mockSourceMapSupport).toBe(expected)
+})

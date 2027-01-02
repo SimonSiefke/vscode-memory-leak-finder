@@ -35,6 +35,7 @@ export const connectElectron = async (
   trackFunctions: boolean,
   openDevtools: boolean,
   measureId?: string,
+  mockSourceMapSupport = false,
 ) => {
   const debuggerPausedPromise = waitForDebuggerToBePaused(electronRpc)
   await Promise.all([
@@ -81,6 +82,7 @@ export const connectElectron = async (
     trackFunctions,
     openDevtools,
     measureId,
+    mockSourceMapSupport,
   )
 
   await DevtoolsProtocolRuntime.runIfWaitingForDebugger(electronRpc)

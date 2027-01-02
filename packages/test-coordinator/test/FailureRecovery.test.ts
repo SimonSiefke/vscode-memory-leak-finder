@@ -78,6 +78,7 @@ const options = () => ({
   measureAfter: false,
   measureNode: false,
   openDevtools: false,
+  mockSourceMapSupport: false,
   webSocketCompression: false,
   pageObjectPath: '',
   platform: 'linux',

@@ -6,6 +6,8 @@ import { monkeyPatchElectronHeadlessMode } from '../MonkeyPatchElectronHeadlessM
 import { getMonkeyPatchElectronSafeStorageScript } from '../MonkeyPatchElectronSafeStorageScript/MonkeyPatchElectronSafeStorageScript.ts'
 import * as MonkeyPatchElectronIpcMain from '../MonkeyPatchElectronScript/MonkeyPatchElectronIpcMain.ts'
 import * as MonkeyPatchElectronScript from '../MonkeyPatchElectronScript/MonkeyPatchElectronScript.ts'
+import { getMonkeyPatchElectronUtilityProcessScript } from '../MonkeyPatchElectronUtilityProcessScript/MonkeyPatchElectronUtilityProcessScript.ts'
+import { mockSourceMapSupportEntryPath } from '../MockSourceMapSupportEntryPath/MockSourceMapSupportEntryPath.ts'
 import { openDevtoolsScript } from '../OpenDevtoolsScript/OpenDevtoolsScript.ts'
 
 const isIpcMessagesMeasure = (measureId: string): boolean => {
@@ -27,6 +29,7 @@ export const applyMonkeyPatches = async (
   trackFunctions: boolean,
   openDevtools: boolean,
   measureId?: string,
+  mockSourceMapSupport = false,
 ): Promise<string> => {
   // TODO do this in parallel
 
@@ -38,6 +41,13 @@ export const applyMonkeyPatches = async (
   if (measureId && isIpcMessagesMeasure(measureId)) {
     await DevtoolsProtocolRuntime.callFunctionOn(electronRpc, {
       functionDeclaration: MonkeyPatchElectronIpcMain.monkeyPatchElectronIpcMain,
+      objectId: electronObjectId,
+    })
+  }
+
+  if (mockSourceMapSupport) {
+    await DevtoolsProtocolRuntime.callFunctionOn(electronRpc, {
+      functionDeclaration: getMonkeyPatchElectronUtilityProcessScript({ entryPath: mockSourceMapSupportEntryPath }),
       objectId: electronObjectId,
     })
   }

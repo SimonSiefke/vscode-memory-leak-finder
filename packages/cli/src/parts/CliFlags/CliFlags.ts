@@ -60,6 +60,8 @@ export const cliFlagGroups: readonly CliFlagGroup[] = [
       '--bisect': boolean('Search for the version that introduced a leak. Requires --check-leaks'),
       '--track-functions': boolean('Instrument the application code to track function calls'),
       '--resolve-extension-source-maps': boolean('Map locations in extensions to their original source'),
+      '--mock-source-map-support': boolean('Disable source-map-support (default with --inspect-extensions)'),
+      '--no-mock-source-map-support': boolean('Keep source-map-support enabled'),
       '--process-root-strategy': {
         description: 'Which process tree to measure (default: launch-pid)',
         type: 'string',

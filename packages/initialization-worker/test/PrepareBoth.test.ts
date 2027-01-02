@@ -95,6 +95,7 @@ test('prepareBoth returns real electron process id from runtime evaluation', asy
     1,
     'cpuPerformanceCountersFromStart',
     1234,
+    false,
   )
 
   expect(result.pid).toBe(9876)
@@ -109,7 +110,7 @@ test('prepareBoth logs the launch phase and diagnostics when a launch step fails
   })
   try {
     await expect(
-      prepareBoth('', true, 1000, { on() {}, start() {} } as any, '1.0.0', false, false, false, 1, 'measure', 1234),
+      prepareBoth('', true, 1000, { on() {}, start() {} } as any, '1.0.0', false, false, false, 1, 'measure', 1234, false),
     ).rejects.toThrow('inspector closed')
   } finally {
     consoleError.mockRestore()
@@ -131,7 +132,7 @@ test('prepareBoth rejects and closes the inspector when DevTools times out befor
   const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {})
   try {
     await expect(
-      prepareBoth('', true, 1000, { on() {}, start() {} } as any, '1.0.0', false, false, false, 1, 'measure', 1234),
+      prepareBoth('', true, 1000, { on() {}, start() {} } as any, '1.0.0', false, false, false, 1, 'measure', 1234, false),
     ).rejects.toThrow('Timed out waiting for DevTools')
     expect(consoleError).toHaveBeenCalledTimes(1)
     expect(consoleError).toHaveBeenCalledWith(expect.stringContaining('preparing the paused main process: Timed out waiting for DevTools'))

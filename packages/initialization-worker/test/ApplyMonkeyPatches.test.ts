@@ -100,3 +100,15 @@ test('applyMonkeyPatches - applies ipc monkey patch for ipc messages from start 
   )
   expect(ipcPatchCall).toBeDefined()
 })
+
+test.each([true, false])('applyMonkeyPatches - patches utility processes only when source-map-support is mocked: %s', async (mock) => {
+  const scripts: string[] = []
+  const electronRpc = {
+    invoke: async (_method: string, params: any) => {
+      scripts.push(params.functionDeclaration || '')
+      return { result: { result: { objectId: 'id', type: 'function' } } }
+    },
+  }
+  await applyMonkeyPatches(electronRpc as any, 'electron-object', 'require-object', '', false, false, false, 'measure', mock)
+  expect(scripts.some((script) => script.includes('utilityProcess.fork = '))).toBe(mock)
+})

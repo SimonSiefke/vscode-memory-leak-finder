@@ -38,6 +38,7 @@ export interface PrepareBothOptions {
   readonly isFirstConnection: boolean
   readonly measureId: string
   readonly openDevtools: boolean
+  readonly mockSourceMapSupport: boolean
   readonly webSocketCompression: boolean
   readonly platform: string
   readonly preparedVscodePath: string
@@ -76,6 +77,7 @@ export const prepareBoth = async (options: PrepareBothOptions): Promise<PrepareB
     isFirstConnection,
     measureId,
     openDevtools,
+    mockSourceMapSupport,
     webSocketCompression,
     platform,
     preparedVscodePath,
@@ -113,6 +115,7 @@ export const prepareBoth = async (options: PrepareBothOptions): Promise<PrepareB
     isFirstConnection,
     measureId,
     openDevtools,
+    mockSourceMapSupport,
     webSocketCompression,
     platform,
     preparedVscodePath,

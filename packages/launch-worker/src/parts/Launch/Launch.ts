@@ -36,6 +36,7 @@ export interface LaunchOptions {
   readonly isFirstConnection: boolean
   readonly measureId: string
   readonly openDevtools: boolean
+  readonly mockSourceMapSupport: boolean
   readonly webSocketCompression: boolean
   readonly platform: string
   readonly preparedVscodePath: string
@@ -113,6 +114,7 @@ export const launch = async (options: LaunchOptions): Promise<any> => {
     inspectSharedProcessPort,
     measureId,
     openDevtools,
+    mockSourceMapSupport,
     webSocketCompression,
     platform,
     preparedVscodePath,
@@ -196,6 +198,7 @@ export const launch = async (options: LaunchOptions): Promise<any> => {
     connectionId,
     measureId,
     pid,
+    mockSourceMapSupport,
   )
 
   return {
