@@ -69,6 +69,7 @@ export const run = async (platform: string, arch: string, rawArgv: readonly stri
     insidersCommit: options.insidersCommit,
     inspectExtensions: options.inspectExtensions,
     inspectExtensionsPort: options.inspectExtensionsPort,
+    mockSourceMapSupport: options.mockSourceMapSupport,
     inspectIntegratedBrowser: options.inspectIntegratedBrowser,
     inspectProcess: options.inspectProcess,
     inspectPtyHost: options.inspectPtyHost,

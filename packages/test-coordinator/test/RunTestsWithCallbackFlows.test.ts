@@ -125,6 +125,7 @@ const options: RunTestsWithCallbackOptions = {
   measureAfter: false,
   measureNode: false,
   openDevtools: false,
+  mockSourceMapSupport: false,
   pageObjectPath: '',
   platform: 'linux',
   recordVideo: false,

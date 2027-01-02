@@ -24,6 +24,7 @@ export const prepareBoth = async (
   connectionId: number,
   measureId: string,
   pid: number,
+  mockSourceMapSupport: boolean,
 ): Promise<any> => {
   const stream = new PortReadStream(port)
   const watchdog = createLaunchWatchdog({ pid })
@@ -39,7 +40,7 @@ export const prepareBoth = async (
     electronRpc = rpc
 
     watchdog.setPhase('preparing the paused main process')
-    const result = await connectElectron(rpc, secretsPath, headlessMode, trackFunctions, openDevtools, measureId)
+    const result = await connectElectron(rpc, secretsPath, headlessMode, trackFunctions, openDevtools, measureId, mockSourceMapSupport)
 
     watchdog.setPhase('resuming the main process')
     await DevtoolsProtocolDebugger.resume(rpc)

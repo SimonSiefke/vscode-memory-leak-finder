@@ -32,6 +32,7 @@ export interface LoginOptions {
   readonly measure: string
   readonly measureNode: boolean
   readonly openDevtools: boolean
+  readonly mockSourceMapSupport: boolean
   readonly webSocketCompression: boolean
   readonly pageObjectPathResolved: string
   readonly platform: string
@@ -78,6 +79,7 @@ export const doLogin = async ({
   measure,
   measureNode,
   openDevtools,
+  mockSourceMapSupport,
   webSocketCompression,
   pageObjectPathResolved,
   platform,
@@ -123,6 +125,7 @@ export const doLogin = async ({
       measureId: measure,
       measureNode,
       openDevtools,
+      mockSourceMapSupport,
       webSocketCompression,
       pageObjectPath: pageObjectPathResolved,
       platform,

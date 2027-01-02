@@ -48,6 +48,7 @@ export const bisect = async (options: StartRunningOptions): Promise<BisectResult
       measure: options.measure,
       measureAfter: options.measureAfter,
       measureNode: options.measureNode,
+      mockSourceMapSupport: options.mockSourceMapSupport,
       processRootStrategy: options.processRootStrategy,
       recordVideo: options.recordVideo,
       requireGrowthPerRun: options.requireGrowthPerRun,

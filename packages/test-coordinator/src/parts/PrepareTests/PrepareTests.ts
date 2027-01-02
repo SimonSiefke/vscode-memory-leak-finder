@@ -28,6 +28,7 @@ export interface PrepareTestsOptions {
   readonly inspectSharedProcessPort: number
   readonly measureId: string
   readonly openDevtools: boolean
+  readonly mockSourceMapSupport: boolean
   readonly webSocketCompression: boolean
   readonly pageObjectPath: string
   readonly platform: string
@@ -68,6 +69,7 @@ export const prepareTests = async (options: PrepareTestsOptions) => {
     inspectSharedProcessPort,
     measureId,
     openDevtools,
+    mockSourceMapSupport,
     webSocketCompression,
     platform,
     preparedVscodePath,
@@ -108,6 +110,7 @@ export const prepareTests = async (options: PrepareTestsOptions) => {
       isFirstConnection,
       measureId,
       openDevtools,
+      mockSourceMapSupport,
       webSocketCompression,
       platform,
       preparedVscodePath,
