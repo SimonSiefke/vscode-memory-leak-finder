@@ -18,6 +18,9 @@ const workerPort = parentPort
 // Helper function to get transferrable objects for zero-copy transfer
 const getTransferList = (result: Record<string, any> | undefined) => {
   const transferList: ArrayBuffer[] = []
+  if (Array.isArray(result)) {
+    return result.map((chunk) => chunk.data.buffer as ArrayBuffer)
+  }
   if (result && typeof result === 'object') {
     if (result.nodes && result.nodes.buffer) {
       transferList.push(result.nodes.buffer)

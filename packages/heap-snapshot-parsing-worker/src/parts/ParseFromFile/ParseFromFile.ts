@@ -2,6 +2,7 @@ import { createReadStream } from 'node:fs'
 import { pipeline } from 'node:stream/promises'
 import type { OnStringsChunk } from '../StringsEncoder/StringsEncoder.ts'
 import { createHeapSnapshotWriteStream } from '../HeapSnapshotWriteStream/HeapSnapshotWriteStream.ts'
+import { parseFromFileFast } from '../ParseFromFileFast/ParseFromFileFast.ts'
 
 /**
  * Parses a heap snapshot file and returns the parsed data with transferable arrays
@@ -17,9 +18,12 @@ export const parseFromFile = async (
     parseStrings: false,
   },
 ) => {
+  const fastResult = await parseFromFileFast(path, options)
+  if (fastResult) {
+    return fastResult
+  }
   const readStream = createReadStream(path)
   const writeStream = createHeapSnapshotWriteStream(options)
   await pipeline(readStream, writeStream)
-  const result = writeStream.getResult()
-  return result
+  return writeStream.getResult()
 }
