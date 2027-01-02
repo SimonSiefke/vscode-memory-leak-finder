@@ -3,6 +3,7 @@ import type { MeasureInstance, RpcConnection } from '../Types/Types.ts'
 export interface MemoryLeakFinderState {
   after?: unknown
   before?: unknown
+  readonly inspectExtensions?: boolean
   readonly measure: MeasureInstance
   readonly pid: number
   readonly rpc: RpcConnection

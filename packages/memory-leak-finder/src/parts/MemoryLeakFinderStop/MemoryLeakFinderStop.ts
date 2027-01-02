@@ -1,4 +1,5 @@
 import * as MemoryLeakFinderState from '../MemoryLeakFinderState/MemoryLeakFinderState.ts'
+import { releaseSourceMaps } from '../ReleaseSourceMaps/ReleaseSourceMaps.ts'
 import * as WaitForCrash from '../WaitForCrash/WaitForCrash.ts'
 import type { UnknownRecord } from '../Types/Types.ts'
 
@@ -11,11 +12,14 @@ const doStop = async (connectionId: number): Promise<unknown> => {
   if (!state) {
     throw new Error(`no measure found`)
   }
-  const { measure, rpc } = state
+  const { inspectExtensions, measure, rpc } = state
   if (rpc && typeof rpc.connectionClosed === 'function' && rpc.connectionClosed()) {
     return { connectionClosed: true }
   }
   try {
+    if (inspectExtensions) {
+      await releaseSourceMaps(rpc)
+    }
     return await measure.stop()
   } finally {
     await measure.releaseResources()

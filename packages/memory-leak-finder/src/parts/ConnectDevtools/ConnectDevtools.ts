@@ -57,5 +57,5 @@ export const connectDevtools = async (
     electronWebSocketUrl,
     webSocketCompression,
   )
-  MemoryLeakFinderState.set(connectionId, { measure, pid, rpc: measureRpc })
+  MemoryLeakFinderState.set(connectionId, { inspectExtensions, measure, pid, rpc: measureRpc })
 }

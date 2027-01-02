@@ -60,3 +60,36 @@ test('uses the target of the connection when no target id is given', async () =>
   crashListener?.({ params: { targetId: 'renderer-target' } })
   await expect(result).rejects.toThrow('Application crashed: target crashed')
 })
+
+test.each([true, false])('releases source maps before the capture only in the extension host: %s', async (inspectExtensions) => {
+  const calls: string[] = []
+  const capture = async () => {
+    calls.push('capture')
+  }
+  MemoryLeakFinderState.set(91010, {
+    inspectExtensions,
+    measure: {
+      compare: jest.fn(),
+      id: 'named-function-count3',
+      releaseResources: () => {},
+      runCompletion: jest.fn(),
+      start: capture,
+      stop: capture,
+    },
+    pid: 1,
+    rpc: {
+      connectionClosed: () => false,
+      dispose: jest.fn(),
+      invoke: async (method: string) => {
+        calls.push(method)
+        return { result: { result: { type: 'undefined' } } }
+      },
+      off: jest.fn(),
+      on: jest.fn(),
+    } as any,
+  })
+
+  await start(91010)
+
+  expect(calls).toEqual(inspectExtensions ? ['Runtime.evaluate', 'Runtime.releaseObjectGroup', 'capture'] : ['capture'])
+})
