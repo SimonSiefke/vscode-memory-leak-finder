@@ -2,6 +2,7 @@ import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import * as AgentWindowMock from '../AgentWindowMock/AgentWindowMock.ts'
 import * as GetScenarioExtensionArgs from '../GetScenarioExtensionArgs/GetScenarioExtensionArgs.ts'
+import * as ApplyScenarioSettings from '../ApplyScenarioSettings/ApplyScenarioSettings.ts'
 import { copyFile, mkdir, rm, stat } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import type { CallgrindConfig } from '../CallgrindConfig/CallgrindConfig.ts'
@@ -344,6 +345,13 @@ export const launchVsCode = async ({
           )
         : undefined
     if (agentMock) addDisposable(agentMock.dispose)
+
+    await ApplyScenarioSettings.applyScenarioSettings(
+      join(Root.root, 'packages', 'e2e', 'fixtures'),
+      proxyTestFolderName,
+      enableExtensions,
+      settingsPath,
+    )
 
     // Start proxy server if enabled
     // Note: enableProxy might be undefined if RPC call doesn't pass it correctly
