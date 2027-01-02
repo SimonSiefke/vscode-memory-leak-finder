@@ -14,6 +14,7 @@ import * as PrepareTrackedVscode from '../PrepareTrackedVscode/PrepareTrackedVsc
 import { runStartupSamples } from '../RunStartupSamples/RunStartupSamples.ts'
 import { runTestsInApp } from '../RunTestsInApp/RunTestsInApp.ts'
 import * as SetupOnly from '../SetupOnly/SetupOnly.ts'
+import * as ShouldShowInitializingMessage from '../ShouldShowInitializingMessage/ShouldShowInitializingMessage.ts'
 import * as StartupMeasure from '../StartupMeasure/StartupMeasure.ts'
 import * as TestWorkerEventType from '../TestWorkerEventType/TestWorkerEventType.ts'
 import * as Time from '../Time/Time.ts'
@@ -84,23 +85,17 @@ const prepareTrackedVscode = async (options: RunTestsWithCallbackOptions): Promi
   })
 }
 
-const skipIncompatibleTests = async (
+const reportSkippedTests = async (
   tests: readonly FormattedPath[],
   options: RunTestsWithCallbackOptions,
   counts: TestCounts,
-): Promise<readonly FormattedPath[]> => {
-  const runnableTests: FormattedPath[] = []
+): Promise<void> => {
   for (const test of tests) {
-    if (!AgentsFixtures.isIncompatible(test, options)) {
-      runnableTests.push(test)
-      continue
-    }
     const { absolutePath, dirent, relativeDirname } = test
     await options.callback(TestWorkerEventType.TestRunning, absolutePath, relativeDirname, dirent, /* isFirst */ true)
     await options.callback(TestWorkerEventType.TestSkipped, absolutePath, relativeDirname, dirent, 0)
     counts.skipped++
   }
-  return runnableTests
 }
 
 const runTests = async (options: RunContext['options']): Promise<RunTestsResult> => {
@@ -135,13 +130,23 @@ const runTests = async (options: RunContext['options']): Promise<RunTestsResult>
   }
 
   const initialStart = Time.now()
-  await callback(TestWorkerEventType.HandleInitializing)
+  const showInitializingMessage = await ShouldShowInitializingMessage.shouldShowInitializingMessage(options)
+  if (showInitializingMessage) {
+    await callback(TestWorkerEventType.HandleInitializing)
+  }
   const preparedVscodePath = await prepareTrackedVscode(options)
-  await callback(TestWorkerEventType.HandleInitialized, getTimeStamp() - initialStart)
 
-  const testStart = getTimeStamp()
-  await callback(TestWorkerEventType.TestsStarting, total)
-  const runnableTests = await skipIncompatibleTests(tests, options, counts)
+  const runnableTests = tests.filter((test) => !AgentsFixtures.isIncompatible(test, options))
+  const incompatibleTests = tests.filter((test) => AgentsFixtures.isIncompatible(test, options))
+  let testStart = getTimeStamp()
+  const startTests = async (): Promise<void> => {
+    if (showInitializingMessage) {
+      await callback(TestWorkerEventType.HandleInitialized, getTimeStamp() - initialStart)
+    }
+    testStart = getTimeStamp()
+    await callback(TestWorkerEventType.TestsStarting, total)
+    await reportSkippedTests(incompatibleTests, options, counts)
+  }
   const context: RunContext = {
     connectionId,
     counts,
@@ -152,13 +157,19 @@ const runTests = async (options: RunContext['options']): Promise<RunTestsResult>
 
   const startupMeasureInfo = StartupMeasure.getStartupMeasureInfo(measure)
   if (startupMeasureInfo && startupRuns > 1) {
+    await startTests()
     const workers = await runStartupSamples(context, runnableTests, startupMeasureInfo)
     const duration = Time.now() - testStart
     await disposeWorkers(workers)
     return createResult(counts, filterValue, total, duration)
   }
 
-  const workers = await runTestsInApp(context, runnableTests)
+  // Launching the first app downloads VS Code when it is missing, which is part of the initialization
+  const isInitializedByLaunch = showInitializingMessage && runnableTests.length > 0
+  if (!isInitializedByLaunch) {
+    await startTests()
+  }
+  const workers = await runTestsInApp(context, runnableTests, isInitializedByLaunch ? startTests : undefined)
   const duration = Time.now() - testStart
   if (recordVideo && runnableTests.length > 0) {
     await VideoRecording.finalize(workers.videoRpc)

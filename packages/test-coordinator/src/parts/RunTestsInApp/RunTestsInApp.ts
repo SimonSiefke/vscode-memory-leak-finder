@@ -75,8 +75,13 @@ const runSingleTest = async (
 /**
  * Runs tests one after another, sharing one app between them where possible.
  * Returns the workers of the last app, which the caller has to dispose.
+ * `onFirstLaunch` is called once the first app is ready, before its test is reported as running.
  */
-export const runTestsInApp = async (context: RunContext, tests: readonly FormattedPath[]): Promise<Workers> => {
+export const runTestsInApp = async (
+  context: RunContext,
+  tests: readonly FormattedPath[],
+  onFirstLaunch?: () => Promise<void>,
+): Promise<Workers> => {
   const { initialStart, launchOptions, options } = context
   const { callback, enableProxy, recordVideo, restartBetween } = options
   let workers = createEmptyWorkers()
@@ -85,7 +90,10 @@ export const runTestsInApp = async (context: RunContext, tests: readonly Formatt
   for (const [i, test] of tests.entries()) {
     const { absolutePath, dirent, relativeDirname } = test
     const proxyTestFolderName = GetProxyTestFolderName.getProxyTestFolderName(absolutePath)
-    await callback(TestWorkerEventType.TestRunning, absolutePath, relativeDirname, dirent, /* isFirst */ true)
+    const reportsFirstLaunch = i === 0 && onFirstLaunch !== undefined
+    if (!reportsFirstLaunch) {
+      await callback(TestWorkerEventType.TestRunning, absolutePath, relativeDirname, dirent, /* isFirst */ i === 0)
+    }
     const fixture = AgentsFixtures.getLaunchFixture(proxyTestFolderName, options)
     if (i === 0 || restartBetween || restartAfterFailure || fixture !== activeFixture) {
       if (i > 0 && recordVideo) {
@@ -96,10 +104,15 @@ export const runTestsInApp = async (context: RunContext, tests: readonly Formatt
       restartAfterFailure = false
       activeFixture = fixture
     }
+    if (reportsFirstLaunch) {
+      await onFirstLaunch()
+      await callback(TestWorkerEventType.TestRunning, absolutePath, relativeDirname, dirent, /* isFirst */ true)
+    }
     if (enableProxy) {
       await workers.initializationWorkerRpc.invoke('Launch.setProxyTestFolderName', proxyTestFolderName)
     }
-    const start = i === 0 ? initialStart : Time.now()
+    // The launch is already part of the initialization time when it is reported separately
+    const start = i === 0 && !reportsFirstLaunch ? initialStart : Time.now()
     const state: TestState = { wasOriginallySkipped: false }
     try {
       await runSingleTest(context, workers, test, start, state)

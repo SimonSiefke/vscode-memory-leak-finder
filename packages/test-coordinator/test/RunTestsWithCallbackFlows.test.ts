@@ -4,6 +4,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import type { RunTestsWithCallbackOptions } from '../src/parts/RunTestsOptions/RunTestsOptions.ts'
+import * as TestWorkerEventType from '../src/parts/TestWorkerEventType/TestWorkerEventType.ts'
 
 // Covers the order of operations of the flows that launch several apps or
 // several memory workers for one scenario.
@@ -285,4 +286,31 @@ test.each([
   run.mockResolvedValue([{ id: 'a', run: 1 }])
   await runTestsWithCallback({ ...options, ...overrides, measure: 'retired-resource-owners' })
   expect(compare.mock.calls[0][2]).toEqual({ processType, retiredResources: [{ id: 'a', run: 1 }], runs: 1 })
+})
+
+test('the first launch is reported as initialization and does not count towards the test', async () => {
+  const launch = prepare.getMockImplementation()!
+  prepare.mockImplementationOnce(async (launchOptions) => {
+    await new Promise((resolve) => setTimeout(resolve, 500))
+    return launch(launchOptions)
+  })
+  await runTestsWithCallback({ ...options, checkLeaks: false })
+  expect(callback.mock.calls.map(([type]) => type)).toEqual([
+    TestWorkerEventType.HandleInitializing,
+    TestWorkerEventType.HandleInitialized,
+    TestWorkerEventType.TestsStarting,
+    TestWorkerEventType.TestRunning,
+    TestWorkerEventType.TestPassed,
+  ])
+  const duration = callback.mock.calls.at(-1)![4]
+  expect(duration).toBeLessThan(500)
+})
+
+test('no initialization is reported when there is nothing to download', async () => {
+  await runTestsWithCallback({ ...options, checkLeaks: false, vscodePath: '/test/code' })
+  expect(callback.mock.calls.map(([type]) => type)).toEqual([
+    TestWorkerEventType.TestsStarting,
+    TestWorkerEventType.TestRunning,
+    TestWorkerEventType.TestPassed,
+  ])
 })
