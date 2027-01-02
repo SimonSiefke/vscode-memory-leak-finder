@@ -44,6 +44,9 @@ test('cpu profile measure lifecycle starts and stops the profiler', async () => 
   expect(after.scriptMap).toEqual({})
   expect(result.isLeak).toBe(false)
   expect(result.metrics.totalTimeMs).toBe(3)
+  expect(result.sourceSelfTime).toEqual({ 'file:///work.js': 3 })
+  expect(result.rows).toEqual([{ durationMs: 3, name: 'file:///work.js' }])
+  expect(MeasureCpuProfile.summary(result)).toContain('file:///work.js | 3')
   expect(result.topSelfTime[0]).toMatchObject({
     functionName: 'work',
     hitCount: 2,

@@ -530,6 +530,15 @@ node packages/cli/bin/test.js --cwd packages/e2e --measure-after --measure linux
 
 The report ranks changed sites by byte delta and includes before and after byte and call counts. For sites marked `accurate: false`, use the deltas because the absolute counters are unreliable. Growth of at least 64 KiB at any one site flags a suspected leak. Kernel caches and unrelated workloads can cause growth. Repeat the measurement on a quiet system to check whether growth persists.
 
+### Cpu profile summary
+
+See [the cpu-profile-summary measure](packages/docs/site/measures/cpu-profile-summary.md) for coverage, result fields, and limitations.
+
+```sh
+node packages/cli/bin/test.js --cwd packages/e2e --check-leaks --measure-after --measure cpu-profile --only base
+npm run build-charts
+```
+
 ### Linux allocation stacks (BCC)
 
 ```sh

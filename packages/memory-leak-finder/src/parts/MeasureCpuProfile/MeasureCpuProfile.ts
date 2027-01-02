@@ -6,6 +6,7 @@ import {
   getV8SpecificMeasureSummary,
   type V8SpecificMeasuresWorker,
 } from '../LaunchV8SpecificMeasuresWorker/LaunchV8SpecificMeasuresWorker.ts'
+import { getCpuProfileSourceSummary } from '../CpuProfileSourceSummary/CpuProfileSourceSummary.ts'
 import * as MeasureId from '../MeasureId/MeasureId.ts'
 import * as TargetId from '../TargetId/TargetId.ts'
 import { DevtoolsProtocolProfiler } from '../DevtoolsProtocol/DevtoolsProtocol.ts'
@@ -49,8 +50,14 @@ export const releaseResources = async (session: Session, state: CpuProfileState)
   }
 }
 
-export const compare = (before: Dynamic, after: Dynamic) => {
-  return compareInV8SpecificMeasuresWorker('CpuProfile.compare', before, after)
+export const compare = async (before: Dynamic, after: Dynamic) => {
+  const result = await compareInV8SpecificMeasuresWorker('CpuProfile.compare', before, after)
+  const { sourceSelfTime } = await getCpuProfileSourceSummary(after?.profile || after, after?.scriptMap)
+  const rows = Object.entries(sourceSelfTime)
+    .map(([name, durationMs]) => ({ name, durationMs }))
+    .sort((a, b) => b.durationMs - a.durationMs)
+  // The summary from the worker is looked up by the identity of the result
+  return Object.assign(result, { rows, sourceSelfTime })
 }
 
 export const isLeak = () => {
@@ -58,5 +65,6 @@ export const isLeak = () => {
 }
 
 export const summary = (result: Dynamic) => {
-  return getV8SpecificMeasureSummary(result)
+  const sourceRows = (result?.rows || []).slice(0, 20).map((row: Dynamic) => `${row.name} | ${row.durationMs}`)
+  return [getV8SpecificMeasureSummary(result), 'Source self time (ms):', ...sourceRows].join('\n')
 }
